@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import {withMove} from './public-site.mjs';
 import {dirname} from 'node:path';
 import {collect} from './collect.mjs';
+import {countries,updateRegions} from './regions.mjs';
 import '../visibility.js';
 const {origin:moderator,validate,testFor}=globalThis.ZDVisibility;
 import {spotlight,hub,detail,json,hubLinks,origin,listing,steamKeys,epicCalendar,collection,ratingHtml} from './templates.mjs';
@@ -32,10 +33,11 @@ const blocked=testFor(moderation.rules);
 const games=data.games.filter(g=>!blocked(g)),upcoming=data.upcoming.filter(g=>!blocked(g));
 if(!data.games.length||new Set(data.games.map(g=>g.slug)).size!==data.games.length)throw Error('Empty or duplicate catalog');
 for(const g of data.games)if(!/^[a-z0-9-]+$/.test(g.slug)||!g.title||!g.url.startsWith('https://'))throw Error('Invalid game');
-const controls='<script id="zd-visibility" type="application/json">'+json(moderation)+'</script><script src="/free-games/visibility.js?v=1"></script><script src="/free-games/moderate.js?v=1"></script>';
+if(refresh||process.argv.includes('--regions'))await updateRegions(games,now);
+const controls='<script defer src="/free-games/regions.js?v=1" data-countries="'+countries.join(' ')+'"></script><script id="zd-visibility" type="application/json">'+json(moderation)+'</script><script src="/free-games/visibility.js?v=1"></script><script src="/free-games/moderate.js?v=1"></script>';
 const stamp=spotlight(games,upcoming,now);
 let root=source;
-for(const [k,content] of Object.entries({collection:`<script type="application/ld+json">${json({'@context':'https://schema.org',...collection(stamp.data.games,origin,'Раздачи игр на ПК сегодня')})}</script>`,list:listing(stamp.data.games),feature:`<div class="frame zd-discover" id="today">${stamp.featured}</div>`,calendar:`<div class="frame zd-discover">${stamp.calendar}${hubLinks}</div>`,payload:`<script id="zd-data" type="application/json">${json(stamp.data)}</script><script src="discovery.js?v=moderation1"></script><script>${ratingHtml.toString()}</script>`})){
+for(const [k,content] of Object.entries({collection:`<script type="application/ld+json">${json({'@context':'https://schema.org',...collection(stamp.data.games,origin,'Раздачи игр на ПК сегодня')})}</script>`,list:listing(stamp.data.games),feature:`<div class="frame zd-discover" id="today">${stamp.featured}</div>`,calendar:`<div class="frame zd-discover">${stamp.calendar}${hubLinks}</div>`,payload:`<script id="zd-data" type="application/json">${json(stamp.data)}</script><script src="discovery.js?v=regions1"></script><script>${ratingHtml.toString()}</script>`})){
   const block=new RegExp('<!--zd:'+k+'-->[\\s\\S]*?<!--/zd:'+k+'-->');
   if(!block.test(root))throw Error('Missing slot '+k);
   root=root.replace(block,()=>`<!--zd:${k}-->\n${content}\n<!--/zd:${k}-->`);

@@ -1,0 +1,149 @@
+// A single picker serves the live catalog, static lists, daily feature and game pages.
+(()=>{
+'use strict';
+const script=document.currentScript;
+const countries=script.dataset.countries.split(' ');
+const first=countries.slice(0,5);
+const names=new Intl.DisplayNames('ru',{type:'region'});
+const label=cc=>({BY:'Беларусь',KG:'Кыргызстан',MD:'Молдова'})[cc]||names.of(cc);
+const snapshots=JSON.parse(document.getElementById('zd-data').textContent);
+const games=new Map([...snapshots.games,...(snapshots.media||[])].map(g=>[g.slug,g]));
+const choiceKey='zd_region_v1';
+const status={yes:'Есть раздача',no:'Недоступно',unknown:'Нет данных'};
+const symbol={yes:'✓',no:'−',unknown:'?'};
+let preferred='',dialog,source;
+try{preferred=localStorage.getItem(choiceKey)||''}catch{}
+if(!countries.includes(preferred))preferred='';
+function fresh(g){
+  const now=Date.now(),r=g?.regions;
+  const end=Date.parse(g?.end||(g?.day?g.day+'T21:00Z':''));
+  if(g?.expired||end<=now||!r||!Number.isFinite(r.checked)||r.checked>now+300000||now-r.checked>=86400000)return null;
+  return r;
+}
+function state(data,cc){
+  return data?.no.includes(cc)?'no':data?.yes.includes(cc)?'yes':'unknown';
+}
+function flag(cc){
+  const file=first.includes(cc)?'flags':'flags-more';
+  const icon=new URL('art/'+file+'.svg#country-'+cc,script.src);
+  return '<svg class="region-flag" aria-hidden="true" viewBox="0 0 640 480"><use href="'+icon.href+'"/></svg>';
+}
+const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function info(slot){
+  return games.get(slot.dataset.zdRegions)||{title:slot.closest('.gc')?.querySelector('.gc-title')?.textContent||'Раздача'};
+}
+function render(slot){
+  const game=info(slot),data=fresh(game);
+  const order=preferred?[preferred,...first.filter(cc=>cc!==preferred)].slice(0,5):first;
+  const note=preferred?status[state(data,preferred)]:data?'Где забрать':'Нет данных';
+  const full=order.map(cc=>label(cc)+' — '+status[state(data,cc)]);
+  const button=slot.firstElementChild||document.createElement('button');
+  button.type='button';
+  button.className='region-bar'+(data?'':' is-neutral')+(preferred?' has-choice':'');
+  button.setAttribute('aria-haspopup','dialog');
+  button.setAttribute('aria-label','Страны раздачи '+game.title+'. '+full.join('. ')+'. Открыть все страны');
+  const flags=order.map((cc,i)=>{
+    const s=state(data,cc);
+    return '<span class="region-item '+s+'" title="'+escape(full[i])+'">'+flag(cc)+'<i>'+symbol[s]+'</i></span>';
+  });
+  const text='<span class="region-label">'+note+'</span>';
+  button.innerHTML=(preferred?flags.shift()+text:text)+'<span class="region-flags">'+flags.join('')+'</span>'+
+    '<svg class="region-open" aria-hidden="true" viewBox="0 0 20 20"><path d="m7 4 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  if(!button.parentElement)slot.append(button);
+  slot.dataset.fresh=data?'1':'0';
+}
+function mount(root=document){root.querySelectorAll('[data-zd-regions]').forEach(render)}
+function createPicker(){
+  const el=document.createElement('dialog');
+  el.className='region-dialog';
+  el.setAttribute('aria-labelledby','region-heading');
+  el.setAttribute('aria-describedby','region-note');
+  el.innerHTML='<header><div><p id="region-game"></p><h2 id="region-heading">Где забрать игру</h2></div>'+
+    '<button type="button" class="region-close" aria-label="Закрыть" autofocus><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 4 12 12M16 4 4 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></header>'+
+    '<p id="region-note"></p><input type="search" aria-label="Поиск страны" placeholder="Найти страну" autocomplete="off">'+
+    '<p class="region-hint">Выбери страну аккаунта, чтобы видеть её первой на всех карточках.</p>'+
+    '<div class="region-list"></div><footer><button type="button" class="region-reset">Сбросить выбор</button>'+
+    '<a target="_blank" rel="noopener noreferrer">Проверить в магазине ↗</a></footer>';
+  document.body.append(el);
+  const input=el.querySelector('input');
+  input.addEventListener('input',()=>fill(input.value));
+  el.addEventListener('click',event=>{
+    const pick=event.target.closest('[data-country]');
+    if(pick||event.target.closest('.region-reset')){
+      preferred=pick?.dataset.country||'';
+      try{if(preferred)localStorage.setItem(choiceKey,preferred);else localStorage.removeItem(choiceKey)}catch{}
+      mount();el.close();
+    }else if(event.target.closest('.region-close'))el.close();
+    else if(event.target===el){
+      const b=el.getBoundingClientRect();
+      if(event.clientX<b.left||event.clientX>b.right||event.clientY<b.top||event.clientY>b.bottom)el.close();
+    }
+  });
+  el.addEventListener('close',()=>{
+    if(!source?.isConnected&&source?.dataset.zdRegions){
+      const slot=[...document.querySelectorAll('[data-zd-regions]')].find(x=>x.dataset.zdRegions===source.dataset.zdRegions&&x.offsetWidth);
+      slot?.firstElementChild?.focus({preventScroll:true});
+    }
+    source=null;
+  });
+  return el;
+}
+function fill(filter=''){
+  const game=info(source),data=fresh(game);
+  const q=filter.toLocaleLowerCase('ru').trim();
+  const matches=cc=>(label(cc)+' '+cc+(cc==='US'?' США Америка':cc==='GB'?' Англия Великобритания':cc==='BY'?' Белоруссия РБ':cc==='RU'?' РФ':cc==='KG'?' Киргизия':cc==='KZ'?' РК':'')).toLocaleLowerCase('ru').includes(q);
+  const section=(heading,list)=>{
+    const rows=list.filter(matches).map(cc=>{
+      const code=state(data,cc);
+      return '<button type="button" data-country="'+cc+'" aria-pressed="'+(cc===preferred)+'">'+flag(cc)+
+        '<span>'+escape(label(cc))+'</span><span class="region-state '+code+'"><i aria-hidden="true">'+symbol[code]+'</i>'+status[code]+'</span></button>';
+    }).join('');
+    return rows?'<h3>'+heading+'</h3>'+rows:'';
+  };
+  const list=dialog.querySelector('.region-list');
+  list.innerHTML=(section('СНГ и соседние страны',countries.slice(0,12))+section('Другие страны',countries.slice(12).sort((a,b)=>label(a).localeCompare(label(b),'ru'))))||
+    '<p>Страны нет в списке. Проверь условия в магазине.</p>';
+  list.scrollTop=0;
+}
+function syncDialog(){
+  const game=info(source),data=fresh(game);
+  dialog.dataset.fresh=data?'1':'0';
+  dialog.querySelector('#region-game').textContent=game.title;
+  dialog.querySelector('#region-note').textContent=data?
+    ('По данным '+(game.store==='Epic Games'?'Epic Games и EGData':game.store)+' на '+
+      new Date(data.checked).toLocaleString('ru-RU',{timeZone:'Europe/Minsk',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+' МСК. Условия для конкретного аккаунта уточняй в магазине.'):
+    'Магазин не подтвердил доступность этой раздачи по странам. Открой предложение в своём аккаунте для проверки.';
+  const go=dialog.querySelector('footer a');
+  const url=game.url||source.closest('.gc')?.querySelector('.gc-actions a')?.href;
+  go.hidden=!/^https:\/\//i.test(url||'');
+  if(!go.hidden)go.href=url;else go.removeAttribute('href');
+  dialog.querySelector('.region-reset').hidden=!preferred;
+  fill(dialog.querySelector('input').value);
+}
+function open(slot){
+  source=slot;
+  if(!dialog)dialog=createPicker();
+  dialog.querySelector('input').value='';
+  syncDialog();dialog.showModal();
+}
+document.addEventListener('click',event=>{
+  const slot=event.target.closest('.region-bar')?.closest('[data-zd-regions]');
+  if(slot)open(slot);
+});
+window.addEventListener('storage',event=>{
+  if(event.key!==choiceKey&&event.key!==null)return;
+  preferred=countries.includes(event.newValue)?event.newValue:'';
+  mount();
+  if(dialog?.open)syncDialog();
+});
+function expire(){
+  for(const slot of document.querySelectorAll('[data-zd-regions][data-fresh="1"]')){
+    if(!fresh(info(slot)))render(slot);
+  }
+  if(dialog?.open&&dialog.dataset.fresh==='1'&&!fresh(info(source)))syncDialog();
+}
+setInterval(()=>{if(!document.hidden)expire()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)expire()});
+window.ZDRegions=mount;
+mount();
+})();

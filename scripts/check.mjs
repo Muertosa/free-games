@@ -7,6 +7,7 @@ import {steamTrailer,updateStoreData,updateSteamArchive} from './store-data.mjs'
 import {collect} from './collect.mjs';
 import {readBackloggd,updateBackloggd} from './backloggd.mjs';
 import {steamFacts} from './game-facts.mjs';
+import {countries,updateRegions,steamStatus,territoryStatus} from './regions.mjs';
 
 const read=path=>fs.readFileSync(path,'utf8');
 const {validate,testFor}=globalThis.ZDVisibility;
@@ -39,6 +40,8 @@ const titles=new Set(),descriptions=new Set();
 for(const p of paths){
   const html=read(p+'index.html');
   const published=publicText(html);
+  assert.equal((published.match(/src="\/regions\.js\?v=/g)||[]).length,1,'Country picker missing '+p);
+  assert(published.includes('data-countries="'+countries.join(' ')+'"'),p);
   assert.equal((html.match(/<script data-zd-move>/g)||[]).length,1,p);
   assert(html.includes('location.replace("'+origin+p+'"+location.search+location.hash)'),p);
   assert(!published.includes('data-zd-move')&&!published.includes('href="/free-games/'),p);
@@ -128,6 +131,12 @@ assert(steamKeys([],'').includes('Сейчас нет подтверждённы
 assert(epicCalendar([],[],'').includes('Новых анонсов пока нет'));
 for(const g of games){
   assert.equal(snapshot.includes('/games/'+g.slug+'/'),!g.expired,g.slug);
+  assert.equal(snapshot.includes('data-zd-regions="'+g.slug+'"'),!g.expired,'Region bar '+g.slug);
+  assert.equal(read('games/'+g.slug+'/index.html').includes('data-zd-regions="'+g.slug+'"'),!g.expired,g.slug);
+  if(g.regions){
+    const statuses=[...g.regions.yes,...g.regions.no];
+    assert(statuses.every(cc=>countries.includes(cc))&&new Set(statuses).size===statuses.length,g.slug);
+  }
   assert.equal(keys.includes('/games/'+g.slug+'/'),!!(g.store==='Steam'&&g.keys&&!g.expired),g.slug);
   const html=read(`games/${g.slug}/index.html`);
   if(g.steamFacts?.ram)assert(html.includes(g.steamFacts.ram+' оперативной памяти'),g.title);
@@ -304,3 +313,38 @@ try{
   await assert.rejects(()=>collect(repeat,{},now+6*day),/No usable/);
   console.log('OK: offer → archive → repeated offer, escaped names, hidden Epic reveal, ordinary discounts excluded, outage protection.');
 }finally{globalThis.fetch=fetchBefore}
+
+{
+  const now=Date.UTC(2026,8,1),end=now+48*3600000,offer='a'.repeat(32);
+  const item={appid:42,success:1,type:0,visible:true,purchase_options:[{is_free_to_keep:true,final_price_in_cents:'0',free_to_keep_ends:end/1000}]};
+  assert.equal(steamStatus(item,now),'yes');
+  assert.equal(steamStatus(item,end),undefined);
+  assert.equal(steamStatus({...item,visible:false},now),undefined);
+  assert.equal(steamStatus({...item,unavailable_for_country_restriction:true},now),'no');
+  assert.equal(steamStatus({...item,purchase_options:[{final_price_in_cents:0}]},now),undefined);
+  assert.equal(territoryStatus({countriesWhitelist:['KZ']},'BY'),'no');
+  assert.equal(territoryStatus({countriesBlacklist:[]},'BY'),undefined);
+  const g={store:'Steam',appid:42,id:'st-42'},key={...g,keys:true},epic={title:'Sea Quest',store:'Epic Games',id:'gp-4',url:'https://store.epicgames.com/p/sea-quest'};
+  const promo={id:offer,title:'Sea Quest',productSlug:'sea-quest',price:{totalPrice:{discountPrice:0}},
+    promotions:{promotionalOffers:[{promotionalOffers:[{startDate:new Date(now).toISOString(),endDate:new Date(end).toISOString(),discountSetting:{discountPercentage:0}}]}]}};
+  const fake=async url=>{
+    if(url.includes('steampowered'))return {response:{store_items:[item]}};
+    if(url.includes('egdata.app/offers/'))return {id:offer,title:'Sea Quest',countriesBlacklist:['BY']};
+    const cc=new URL(url).searchParams.get('country');
+    const elements=cc==='RU'?[{...promo,id:'b'.repeat(32),productSlug:'sea-quest-dlc'}]:cc==='AM'?[]:[promo];
+    return {data:{Catalog:{searchStore:{elements}}}};
+  };
+  await updateRegions([g,key,epic],now,fake);
+  assert.deepEqual(g.regions.yes,countries);
+  assert(!key.regions);
+  assert.deepEqual(epic.regions.no,['BY']);
+  assert(epic.regions.yes.includes('KZ')&&!epic.regions.yes.includes('RU')&&!epic.regions.yes.includes('AM'));
+  await updateRegions([g],now+7*3600000,async()=>null);
+  assert.equal(g.regions.checked,now);
+  await updateRegions([g],now+25*3600000,async()=>null);
+  assert(!g.regions);
+  epic.published='2026-09-02';
+  await updateRegions([epic],now+3600000,async()=>null);
+  assert(!epic.regions);
+  console.log('OK: exact regional offers, restrictions, exclusions, outages and snapshot expiry.');
+}

@@ -413,7 +413,54 @@
         "votes": 10758
       },
       "ratingsChecked": "2026-12-10",
-      "backloggdChecked": "2026-12-10"
+      "backloggdChecked": "2026-12-10",
+      "regions": {
+        "campaign": "st-204450|204450|2026-12-09|2026-12-11T18:00:00.000Z|",
+        "checked": 1796941820329,
+        "yes": [
+          "BY",
+          "RU",
+          "KZ",
+          "UZ",
+          "AM",
+          "AZ",
+          "KG",
+          "TJ",
+          "MD",
+          "TM",
+          "UA",
+          "GE",
+          "LV",
+          "LT",
+          "EE",
+          "PL",
+          "DE",
+          "TR",
+          "CZ",
+          "FR",
+          "GB",
+          "IT",
+          "ES",
+          "NL",
+          "FI",
+          "RS",
+          "RO",
+          "IL",
+          "AE",
+          "US",
+          "CA",
+          "BR",
+          "AR",
+          "CN",
+          "KR",
+          "JP",
+          "IN",
+          "AU",
+          "ID",
+          "SA"
+        ],
+        "no": []
+      }
     },
     {
       "title": "Dwarven Realms",
@@ -528,7 +575,15 @@
       "reviews": 68,
       "posPct": 69,
       "archiveChecked": "2026-12-10",
-      "backloggdChecked": "2026-12-10"
+      "backloggdChecked": "2026-12-10",
+      "regions": {
+        "campaign": "gp-3873||2026-12-07|2026-12-14T19:00:00.000Z|julai-03ca17",
+        "checked": 1796941820329,
+        "yes": [],
+        "no": [
+          "KR"
+        ]
+      }
     },
     {
       "title": "Zi",
@@ -578,7 +633,15 @@
       "reviews": 24,
       "posPct": 100,
       "archiveChecked": "2026-12-10",
-      "backloggdChecked": "2026-12-10"
+      "backloggdChecked": "2026-12-10",
+      "regions": {
+        "campaign": "gp-3874||2026-12-07|2026-12-14T19:00:00.000Z|next-game-c139be",
+        "checked": 1796941820329,
+        "yes": [],
+        "no": [
+          "KR"
+        ]
+      }
     },
     {
       "title": "Rulebound",
@@ -807,7 +870,21 @@
       "epicChecked": "2026-12-10",
       "developer": "Amber Circuit",
       "releaseYear": 2026,
-      "backloggdChecked": "2026-12-10"
+      "backloggdChecked": "2026-12-10",
+      "regions": {
+        "campaign": "gp-3876||2026-12-09|2027-01-09T01:27:00.000Z|wondering-heart-411758",
+        "checked": 1796941820329,
+        "yes": [],
+        "no": [
+          "RU",
+          "DE",
+          "BR",
+          "KR",
+          "AU",
+          "ID",
+          "SA"
+        ]
+      }
     },
     {
       "title": "PInlody Midnight Gold",
@@ -851,7 +928,19 @@
       "epicChecked": "2026-12-10",
       "developer": "Amber Circuit",
       "releaseYear": 2026,
-      "backloggdChecked": "2026-12-10"
+      "backloggdChecked": "2026-12-10",
+      "regions": {
+        "campaign": "gp-3877||2026-12-09|2027-01-09T01:28:00.000Z|pinlody-midnight-gold-0befd9",
+        "checked": 1796941820329,
+        "yes": [],
+        "no": [
+          "RU",
+          "DE",
+          "BR",
+          "KR",
+          "AU"
+        ]
+      }
     },
     {
       "title": "Leaper",
@@ -1134,7 +1223,55 @@
         "votes": 549
       },
       "ratingsChecked": "2026-12-10",
-      "backloggdChecked": "2026-12-10"
+      "backloggdChecked": "2026-12-10",
+      "regions": {
+        "campaign": "gp-3879|2853730|2026-12-10|2026-12-17T16:00:00.000Z|skull-and-bones--deluxe-edition",
+        "checked": 1796941820329,
+        "yes": [
+          "KZ",
+          "UZ",
+          "AM",
+          "AZ",
+          "KG",
+          "TJ",
+          "MD",
+          "TM",
+          "UA",
+          "GE",
+          "LV",
+          "LT",
+          "EE",
+          "PL",
+          "DE",
+          "TR",
+          "CZ",
+          "FR",
+          "GB",
+          "IT",
+          "ES",
+          "NL",
+          "FI",
+          "RS",
+          "RO",
+          "IL",
+          "AE",
+          "US",
+          "CA",
+          "BR",
+          "AR",
+          "KR",
+          "JP",
+          "IN",
+          "AU",
+          "ID",
+          "SA"
+        ],
+        "no": [
+          "BY",
+          "RU",
+          "CN"
+        ]
+      }
     }
   ],
   "upcoming": [

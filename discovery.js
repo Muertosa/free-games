@@ -252,6 +252,7 @@ window.ZD.renderGrid=(container,html)=>{
     }
   }
   container.querySelectorAll('[data-gallery]:not(.zd-gallery)').forEach(gallery);
+  window.ZDRegions?.(container);
 };
 const format=t=>new Date(t).toLocaleString('ru-RU',{timeZone:'Europe/Minsk',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+' МСК';
 let filter='all';
