@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import '../visibility.js';
 import assert from 'node:assert/strict';
 import {origin,detail,steamKeys,epicCalendar,spotlight,ratingHtml} from './templates.mjs';
 import {steamTrailer,updateStoreData} from './store-data.mjs';
@@ -7,7 +8,21 @@ import {readBackloggd,updateBackloggd} from './backloggd.mjs';
 import {steamFacts} from './game-facts.mjs';
 
 const read=path=>fs.readFileSync(path,'utf8');
-const {games,upcoming}=JSON.parse(read('catalog.json'));
+const {validate,testFor}=globalThis.ZDVisibility;
+const raw=JSON.parse(read('catalog.json'));
+const policy=validate(raw.moderation||{revision:0,rules:[]});
+const hidden=testFor(policy.rules);
+const games=raw.games.filter(g=>!hidden(g)),upcoming=raw.upcoming.filter(g=>!hidden(g));
+for(const item of raw.games.filter(hidden)){
+  const stub=read('games/'+item.slug+'/index.html');
+  assert(stub.includes('noindex')&&!stub.includes('data-gallery=')&&!stub.includes('class="grab"'),item.slug);
+}
+const checkHide=testFor([{key:'testone',ids:['st-42','gp-13']}]);
+assert(checkHide({title:'Test One (Steam Key Giveaway)'}));
+assert(checkHide({title:'Different name',id:'gp-13'}));
+assert(checkHide({title:'Different name',aliases:['st-42']}));
+assert(!checkHide({title:'Test One Deluxe Edition'}));
+assert(!checkHide({title:'Test One',mystery:true}));
 const priority=g=>g.store==='Steam'?0:g.store==='Epic Games'?1:2;
 const active=games.filter(g=>!g.expired).sort((a,b)=>priority(a)-priority(b)||b.worth-a.worth);
 const paths=['','games/','steam/','epic-games/','steam/keys/','epic-games/calendar/',...games.map(g=>'games/'+g.slug+'/')];
@@ -48,6 +63,9 @@ for(const p of paths){
   }
   assert(!html.includes('data-video=')&&!html.includes('data-shot='),'Stale separate media control '+p);
   const payload=JSON.parse(html.match(/<script id="zd-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+  assert.deepEqual(JSON.parse(html.match(/<script id="zd-visibility" type="application\/json">([\s\S]*?)<\/script>/)[1]),policy);
+  assert.equal((html.match(/src="\/free-games\/moderate\.js\?v=/g)||[]).length,1,p);
+  assert(![...payload.games,...payload.upcoming,...(payload.media||[])].some(hidden),'Hidden game leaked into '+p);
   const media=new Map([...payload.games,...(payload.media||[])].map(item=>[item.slug,item]));
   for(const [,slug] of html.matchAll(/data-gallery="([a-z0-9-]+)"/g)){
     const original=games.find(game=>game.slug===slug);

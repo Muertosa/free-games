@@ -75,7 +75,7 @@ function spotlight(games,upcoming,now){
    <p>${last.length?'Закончатся в ближайшие 24 часа':'Ближайшие сроки окончания раздач'}</p>
    <div class="zd-deadlines">${side.map(g=>`<a class="zd-ending" href="${href(g)}" data-deadline="${g.end}">${picture(g,false)}<div><span>${esc(g.store)}</span><strong>${esc(g.title)}</strong>${fmt(g)}</div></a>`).join('')}</div>
    <p class="zd-none"${side.length?' hidden':''}>Срочных раздач пока нет.</p>
-   ${upcoming.length?`<a class="zd-teaser" href="#calendar" data-deadline="${esc(upcoming[0].start)}"><span class="tease-icon">${upcoming[0].mystery?'?':'✦'}</span><div><small>Скоро в Epic Games</small><strong>${esc(upcoming[0].mystery?'Название раскроют '+when(upcoming[0].start,{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):upcoming[0].title)}</strong></div><span aria-hidden="true">↓</span></a>`:''}
+   ${upcoming.length?`<a class="zd-teaser" data-zd-title="${esc(upcoming[0].title)}" href="#calendar" data-deadline="${esc(upcoming[0].start)}"><span class="tease-icon">${upcoming[0].mystery?'?':'✦'}</span><div><small>Скоро в Epic Games</small><strong>${esc(upcoming[0].mystery?'Название раскроют '+when(upcoming[0].start,{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):upcoming[0].title)}</strong></div><span aria-hidden="true">↓</span></a>`:''}
    </div></div>`;
   const calendar=`<section id="calendar"><div class="zd-row"><h2>Календарь раздач</h2><span>МСК · UTC+3</span></div>
     <div class="zd-row zd-calendar-tools"><div class="zd-tabs" aria-label="Фильтр событий"><button data-events="all" aria-pressed="true">Все события</button><button data-events="start" aria-pressed="false">Скоро начнутся</button><button data-events="end" aria-pressed="false">Завершаются</button></div>${channel}</div>
@@ -105,13 +105,13 @@ function page({title,desc,path,html,photo,schema,game,symbols,upcoming=[],media=
 <link rel="apple-touch-icon" sizes="180x180" href="${base}apple-touch-icon.png?v=zd2">
 <link rel="manifest" href="${base}site.webmanifest?v=zd2">
 <link rel="stylesheet" href="${base}freegamer.css?v=controls3"><link rel="stylesheet" href="${base}discovery.css?v=ratings3">
-<script defer src="${base}alerts.js?v=1"></script>
+<script defer src="${base}alerts.js?v=2"></script>
 <meta property="og:title" content="${esc(title)} | Zero Drop"><meta property="og:site_name" content="Zero Drop"><meta property="og:url" content="${canonical}"><meta property="og:type" content="website"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${esc(photo||origin+'art/share.jpg')}"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${json({'@context':'https://schema.org','@type':'WebPage',name:title,description:desc,url:canonical,inLanguage:'ru',breadcrumb,...schema})}</script>
 </head><body class="zd-inside">${symbols}
 <header class="frame top"><a class="brand" href="${base}"><svg aria-hidden="true"><use href="#logo"/></svg>Zero Drop</a><nav><a href="${base}#games">Раздачи</a><a href="${base}#calendar">Календарь</a></nav><a class="telegram" href="https://t.me/ZeroDropGames" target="_blank" rel="noopener"><i class="tg-plane" aria-hidden="true"></i>Telegram</a></header>
 <main class="frame zd-main"><a class="zd-back" href="${base}#games">← Все раздачи</a>${parent?`<a class="zd-back" href="${base+parent[0]}">${parent[1]}</a>`:''}${html}${hubLinks}</main>
-<script id="zd-data" type="application/json">${json({games:game?[game]:[],upcoming,media:media.map(mediaOf)})}</script><script src="${base}discovery.js?v=ratings1"></script></body></html>\n`;
+<script id="zd-data" type="application/json">${json({games:game?[game]:[],upcoming,media:media.map(mediaOf)})}</script><script src="${base}discovery.js?v=moderation1"></script></body></html>\n`;
 }
 function collection(games,url,name){
   const mainEntity={'@type':'ItemList',numberOfItems:games.length,itemListElement:games.map((g,i)=>({'@type':'ListItem',position:i+1,name:g.title,url:origin+'games/'+g.slug+'/'}))};
@@ -197,7 +197,7 @@ function hub(store,games,symbols,upcoming=[]){
     title='Бесплатные игры Epic Games Store сегодня';
     desc='Что сейчас раздают в Epic Games Store на ПК и до какого числа можно забрать игры. Следующая бесплатная игра, даты и время по Москве.';
     const next=upcoming.find(e=>e.store==='Epic Games');
-    const teaser=next?`<p data-deadline="${esc(next.start)}">${next.mystery?'Epic пока не раскрыла название игры. Начало раздачи':esc(next.title)+' можно будет забрать'} ${esc(when(next.start))} МСК.</p>`:'';
+    const teaser=next?`<p data-zd-title="${esc(next.title)}" data-deadline="${esc(next.start)}">${next.mystery?'Epic пока не раскрыла название игры. Начало раздачи':esc(next.title)+' можно будет забрать'} ${esc(when(next.start))} МСК.</p>`:'';
     body=`<p>Выбери игру, чтобы посмотреть условия и срок получения. У каждой акции свой таймер. Если указан только день, проверь точное время в магазине.</p></div>
     ${listing(active)}
     <section class="zd-explain"><h2>Что раздадут в Epic Games дальше?</h2>${teaser}

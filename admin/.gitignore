@@ -1,0 +1,4 @@
+.wrangler/
+.dev.vars*
+.env*
+login-digest.json

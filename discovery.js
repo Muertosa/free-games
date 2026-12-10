@@ -258,7 +258,7 @@ let filter='all';
 function refresh(){
   const now=Date.now();
   document.querySelectorAll('[data-deadline]').forEach(el=>{
-    el.hidden=Date.parse(el.dataset.deadline)<=now||(el.dataset.kind&&filter!=='all'&&filter!==el.dataset.kind)||false;
+    el.hidden=el.hasAttribute('data-zd-omit')||Date.parse(el.dataset.deadline)<=now||(el.dataset.kind&&filter!=='all'&&filter!==el.dataset.kind)||false;
   });
   const agenda=document.querySelector('.zd-agenda'),side=document.querySelector('.zd-side');
   if(agenda)agenda.querySelector('.zd-none').hidden=!!agenda.querySelector('.zd-event:not([hidden])');
@@ -277,6 +277,7 @@ function refresh(){
     document.querySelectorAll('.zd-detail .grab,.zd-claim').forEach(el=>el.hidden=true);
   }
 }
+window.ZD.refreshVisibility=refresh;
 document.addEventListener('click',event=>{
   const target=event.target.closest('[data-events]');
   if(!target)return;

@@ -41,9 +41,10 @@ async function worker(){
 async function catalog(){
   const response=await fetch(new URL('catalog.json',base),{cache:'no-cache',signal:AbortSignal.timeout(15000)});
   if(!response.ok)throw Error('Catalog unavailable');
-  const {games}=await response.json();
+  const {games,moderation}=await response.json();
+  const hidden=await window.ZDModeration?.current(moderation);
   if(!Array.isArray(games)||!games.length)throw Error('Incomplete catalog');
-  return games.filter(g=>!g.expired&&/^[a-z0-9-]+$/.test(g.slug)&&(!g.end||Date.parse(g.end)>Date.now())&&
+  return games.filter(g=>!hidden?.(g)&&!g.expired&&/^[a-z0-9-]+$/.test(g.slug)&&(!g.end||Date.parse(g.end)>Date.now())&&
     (g.end||!g.day||Date.parse(g.day+'T21:00Z')>Date.now()));
 }
 // A new campaign for the same game is distinct. Changes to scores, media,
