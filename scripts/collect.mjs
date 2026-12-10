@@ -85,7 +85,7 @@ export async function collect(previous,editorial,now=Date.now()){
     const record={...old,...row,slug,summary:row.summary||old?.summary||'',appid:row.appid||old?.appid||0,ids:[...new Set([...(old?.ids||[]),...row.ids])],missing:null};
     // A verified app ID can arrive after an unsuccessful title search.
     if(row.appid&&row.appid!==old?.appid){
-      for(const name of ['checked','ratingsChecked','criticChecked','releaseYear','developer','backloggd','backloggdChecked','metacritic','reviews','posPct','video','videoAudio','epicChecked','poster','shots','steamFacts'])delete record[name];
+      for(const name of ['checked','ratingsChecked','archiveAppid','archiveChecked','criticChecked','releaseYear','developer','backloggd','backloggdChecked','metacritic','reviews','posPct','video','videoAudio','epicChecked','poster','shots','steamFacts'])delete record[name];
     }
     record.end=row.end||null;
     record.day=row.day||record.end?.slice(0,10)||'';
@@ -127,6 +127,9 @@ export async function enrichCatalog(games,now=Date.now(),force=false){
       const hit=await feed(`https://store.steampowered.com/api/appdetails?appids=${id}&cc=us&l=russian`,'Steam metadata');
       const d=hit?.[id]?.data;
       if(!d||d.type!=='game'||d.steam_appid!==id)return;
+      if(g.archiveAppid){
+        for(const f of ['archiveAppid','archiveChecked','reviews','posPct','ratingsChecked'])delete g[f];
+      }
       g.appid=id;
       g.steamFacts=steamFacts(d);
       if(Number.isInteger(d.metacritic?.score)&&d.metacritic.score>0&&d.metacritic.score<=100){

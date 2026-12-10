@@ -16,27 +16,42 @@ function coverImage(g,featured=false){
 }
 
 // Static tiles already sit inside a link. Only link the source on standalone cards.
-export function ratingHtml(game,linkSource=true){
+export function ratingHtml(game,linkSource=true,showEmpty=false){
   const mc=Number(game.metacritic),pct=Number(game.posPct),count=Number(game.reviews);
   const plural=(n,one,few,many)=>n%100>=11&&n%100<=14?many:n%10===1?one:n%10>=2&&n%10<=4?few:many;
   const mark=(value,high,mid)=>value>=high?'good':value>=mid?'mixed':'low';
+  const source=(name,url)=>linkSource&&url?'<a href="'+url+'" target="_blank" rel="noopener noreferrer" aria-label="Отзывы и оценки на '+name+'">'+name+'</a>':name;
   const rows=[];
+  const row=(name,body,note='')=>rows.push('<div><b>'+name+'</b> <span>'+body+(note?'<span class="review-count">'+note+'</span>':'')+'</span></div>');
+  const app=Number(game.appid);
+  const criticSlug=({204450:'call-of-juarez-gunslinger',2853730:'skull-and-bones',1546400:'gigabash'})[app];
+  const criticUrl=criticSlug?'https://www.metacritic.com/game/'+criticSlug+'/critic-reviews/?platform=pc':'';
   if(Number.isInteger(mc)&&mc>0&&mc<=100){
-    rows.push('<div><b>Metacritic</b> <span><em class="score-'+mark(mc,75,50)+'">'+mc+'</em> '+plural(mc,'балл','балла','баллов')+' из 100</span></div>');
+    row(source('Metacritic',criticUrl),'<em class="score-'+mark(mc,75,50)+'">'+mc+'</em> '+plural(mc,'балл','балла','баллов')+' из 100');
+  }else if(app===1546400&&linkSource){
+    row(source('Metacritic',criticUrl),'Рецензии на ПК');
   }
-  if(Number.isInteger(count)&&count>0&&Number.isFinite(pct)&&pct>=0&&pct<=100&&game.posPct!=null){
+  if(Number.isSafeInteger(count)&&count>0&&Number.isFinite(pct)&&pct>=0&&pct<=100&&game.posPct!=null){
     const reviews=count.toLocaleString('ru-RU')+' '+plural(count,'отзыв','отзыва','отзывов');
-    rows.push('<div><b>Steam</b> <span><em class="score-'+mark(pct,80,65)+'">'+Math.round(pct)+'%</em> положительных <span class="review-count">Всего '+reviews+'</span></span></div>');
+    const legacy=Number.isSafeInteger(game.archiveAppid)&&game.archiveAppid>0;
+    const id=legacy?game.archiveAppid:app;
+    const url=Number.isSafeInteger(id)&&id>0?'https://steamcommunity.com/app/'+id+'/reviews/':'';
+    const note=legacy?'Архив '+source('Steam Spy','https://steamspy.com/app/'+id)+' · '+reviews:'Всего '+reviews;
+    row(source('Steam',url),'<em class="score-'+mark(pct,80,65)+'">'+Math.round(pct)+'%</em> положительных',note);
   }
   const community=game.backloggd;
-  if(community&&Number.isFinite(community.score)&&community.score>=.5&&community.score<=5&&
-    Number.isSafeInteger(community.votes)&&community.votes>=30&&typeof community.slug==='string'&&/^[a-z0-9-]+$/.test(community.slug)){
+  if(community&&Number.isSafeInteger(community.votes)&&community.votes>0&&typeof community.slug==='string'&&/^[a-z0-9-]+$/.test(community.slug)){
     const {score,votes,slug}=community;
-    const source=linkSource?'<a href="https://backloggd.com/games/'+slug+'/" target="_blank" rel="noopener noreferrer" aria-label="Оценки и отзывы на Backloggd">Backloggd</a>':'Backloggd';
+    const label=source('Backloggd','https://backloggd.com/games/'+slug+'/');
     const total=votes.toLocaleString('ru-RU')+' '+plural(votes,'оценка','оценки','оценок');
-    rows.push('<div><b>'+source+'</b> <span><em class="score-'+mark(score,3.5,2.5)+'">'+score.toFixed(1).replace('.',',')+'</em> из 5 <span class="review-count">Всего '+total+'</span></span></div>');
+    if(Number.isFinite(score)&&score>=.5&&score<=5){
+      row(label,'<em class="score-'+mark(score,3.5,2.5)+'">'+score.toFixed(1).replace('.',',')+'</em> из 5','Всего '+total);
+    }else if(score===null){
+      row(label,total,'Среднего балла пока нет');
+    }
   }
-  return rows.length?'<div class="gc-ratings">'+rows.join('')+'</div>':'';
+  if(rows.length)return '<div class="gc-ratings">'+rows.join('')+'</div>';
+  return showEmpty?'<div class="zd-no-rating">Пока нет подтверждённых оценок</div>':'';
 }
 
 const mediaOf=({slug,title,video,videoAudio,poster,cover,appid,shots})=>({slug,title,video,videoAudio,poster,cover,appid,shots});
@@ -47,7 +62,7 @@ const picture=(g,lazy=true)=>`<img src="${esc(image(g))}" alt="" ${lazy?'loading
 const fmt=g=>`<span class="zd-time" data-until="${esc(g.end)}">${esc(deadline(g))}</span>`;
 function listing(games){
   if(!games.length)return '<p class="zd-muted">Пока нет подтверждённых раздач. Загляни в календарь или выбери другой магазин.</p>';
-  return `<div class="zd-list">${games.map(g=>`<div class="zd-tile" ${g.expired?'':`data-list-end="${g.end||''}"`}><div class="zd-tile-media" data-gallery="${esc(g.slug)}">${picture(g)}</div><a href="${href(g)}"><div><small>${esc(g.store)}</small><strong>${esc(g.title)}</strong>${ratingHtml(g,false)}<span>${g.expired?'Раздача завершена':g.end||g.day?'До '+esc(deadline(g)):'Проверить условия'}</span></div></a></div>`).join('')}</div>`;
+  return `<div class="zd-list">${games.map(g=>`<div class="zd-tile" ${g.expired?'':`data-list-end="${g.end||''}"`}><div class="zd-tile-media" data-gallery="${esc(g.slug)}">${picture(g)}</div><a href="${href(g)}"><div><small>${esc(g.store)}</small><strong>${esc(g.title)}</strong>${ratingHtml(g,false,true)}<span>${g.expired?'Раздача завершена':g.end||g.day?'До '+esc(deadline(g)):'Проверить условия'}</span></div></a></div>`).join('')}</div>`;
 }
 const navCalendar='<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4m-9 7h1m3 0h1m3 0h1m-9 3h1m3 0h1"/></svg>';
 const info=(g)=>`<a class="zd-game-link" href="${href(g)}">${esc(g.title)}</a>`;
@@ -104,7 +119,7 @@ function page({title,desc,path,html,photo,schema,game,symbols,upcoming=[],media=
 <link rel="icon" type="image/svg+xml" sizes="any" href="${base}favicon.svg?v=zd2">
 <link rel="apple-touch-icon" sizes="180x180" href="${base}apple-touch-icon.png?v=zd2">
 <link rel="manifest" href="${base}site.webmanifest?v=zd2">
-<link rel="stylesheet" href="${base}freegamer.css?v=controls3"><link rel="stylesheet" href="${base}discovery.css?v=ratings3">
+<link rel="stylesheet" href="${base}freegamer.css?v=controls3"><link rel="stylesheet" href="${base}discovery.css?v=ratings4">
 <script defer src="${base}alerts.js?v=2"></script>
 <meta property="og:title" content="${esc(title)} | Zero Drop"><meta property="og:site_name" content="Zero Drop"><meta property="og:url" content="${canonical}"><meta property="og:type" content="website"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${esc(photo||origin+'art/share.jpg')}"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${json({'@context':'https://schema.org','@type':'WebPage',name:title,description:desc,url:canonical,inLanguage:'ru',breadcrumb,...schema})}</script>
@@ -163,7 +178,7 @@ function detail(g,symbols,games=[]){
     <div class="zd-shot" data-gallery="${esc(g.slug)}">${coverImage(g)}</div>
     </div><div class="detail-content"><div class="feature-store">${esc(g.store)} · ПК</div><h1>${esc(g.title)}</h1>
     <p>${esc(g.summary||'Предложение для пользователей '+g.store+'. Проверь условия на странице игры до оформления заказа.')}</p>
-    ${ratingHtml(g)||'<p class="zd-no-rating">Пока нет данных об оценках игры.</p>'}
+    ${ratingHtml(g,true,true)}
     <div class="zd-terms">${g.developer?`<p>Разработчик <strong>${esc(g.developer)}</strong></p>`:''}${g.genre?.length?`<p>Жанр <strong>${esc(g.genre.join(', '))}</strong></p>`:''}
     <p>${g.expired?'Завершена':'Срок'} <strong>${g.expired&&!g.end&&!g.day?'Дата не указана':esc(deadline(g))}</strong></p></div>
     <div class="zd-ended"${g.expired?'':' hidden'}>Раздача завершена. <a href="${base}#games">Что можно забрать сейчас?</a></div>

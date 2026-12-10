@@ -27,16 +27,17 @@ export function readBackloggd(html,g){
     .some(m=>key(decode(m[1]))===key(g.developer));
   if(!(year&&year===g.releaseYear)&&!studio)return null;
   const average=html.match(/>\s*Avg Rating\s*<\/p>\s*<h1\b[^>]*>\s*([\d.]+|N\/A)\s*<\/h1>/i)?.[1];
-  if(average==='N/A')return null;
-  const score=Number(average);
-  if(!Number.isFinite(score)||score<0.5||score>5)throw Error('Invalid visible score');
+  // Backloggd may count votes before publishing an average. Never estimate it.
+  const score=average==='N/A'?null:Number(average);
+  if(score!==null&&(!Number.isFinite(score)||score<0.5||score>5))throw Error('Invalid visible score');
   const stats=[...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)]
     .map(m=>JSON.parse(m[1])).find(o=>o?.['@type']==='AggregateRating'&&o.itemReviewed?.['@type']==='Game'&&
       typeof o.itemReviewed.name==='string'&&key(o.itemReviewed.name)===key(name)&&Number(o.bestRating)===5);
   // Small samples sometimes have no structured rating.
   const votes=Number(stats?.ratingCount??html.match(/>\s*Ratings\s*<\/p>\s*<\/div>\s*<div[^>]*>\s*<p[^>]*>\s*(\d+)\s*<\/p>/i)?.[1]);
   if(!Number.isSafeInteger(votes)||votes<0)throw Error('Missing vote count');
-  return votes>=30?{id,slug,score,votes}:null;
+  if(!votes&&score!==null)throw Error('Score without votes');
+  return votes>0?{id,slug,score,votes}:null;
 }
 
 async function requestPage(slug){

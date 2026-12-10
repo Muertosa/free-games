@@ -84,6 +84,28 @@ async function epicGallery(g,day,feed){
   g.epicChecked=day;
 }
 
+// Only explicitly verified legacy PC releases. Never use an archive match to
+// change a giveaway's store URL, platform, media, developer or release year.
+const archivedReleases=new Map([
+  ['julai-03ca17',{title:'Julai',appid:458900}],
+  ['next-game-c139be',{title:'Zi',appid:527570}]
+]);
+
+export async function updateSteamArchive(g,day,feed=storeJSON){
+  if(g.expired||g.appid||g.store!=='Epic Games'||g.archiveChecked===day)return;
+  const slug=g.url?.match(/^https:\/\/store\.epicgames\.com\/(?:[\w-]+\/)?p\/([\w-]+)\/?$/)?.[1];
+  const legacy=archivedReleases.get(slug);
+  if(!legacy||g.title!==legacy.title)return;
+  const stats=await feed('https://steamspy.com/api.php?request=appdetails&appid='+legacy.appid,'Steam Spy archive');
+  if(stats?.appid!==legacy.appid||stats.name!==legacy.title||stats.developer!=='Gennady Guryanov')return;
+  const {positive,negative}=stats,total=positive+negative;
+  if(![positive,negative,total].every(n=>Number.isSafeInteger(n)&&n>=0)||!total)return;
+  g.archiveAppid=legacy.appid;
+  g.reviews=total;
+  g.posPct=Math.round(positive*100/total);
+  g.archiveChecked=day;
+}
+
 export async function updateStoreData(games,now=Date.now(),feed=storeJSON){
   const day=new Date(now).toISOString().slice(0,10);
   const active=games.filter(g=>!g.expired);
@@ -124,5 +146,6 @@ export async function updateStoreData(games,now=Date.now(),feed=storeJSON){
     if(new Set(scores).size===1)g.metacritic=scores[0];
     g.criticChecked=day;
   }
+  for(const g of active)await updateSteamArchive(g,day,feed);
   await updateBackloggd(games,now);
 }

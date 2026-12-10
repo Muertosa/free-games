@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import '../visibility.js';
 import assert from 'node:assert/strict';
 import {origin,detail,steamKeys,epicCalendar,spotlight,ratingHtml} from './templates.mjs';
-import {steamTrailer,updateStoreData} from './store-data.mjs';
+import {steamTrailer,updateStoreData,updateSteamArchive} from './store-data.mjs';
 import {collect} from './collect.mjs';
 import {readBackloggd,updateBackloggd} from './backloggd.mjs';
 import {steamFacts} from './game-facts.mjs';
@@ -134,14 +134,20 @@ for(const g of games){
     const audio=new URL(g.videoAudio);
     assert(audio.origin==='https://media-cdn.epicgames.com'&&audio.pathname.endsWith('.webm')&&new URL(g.video).origin===audio.origin);
   }
+  if(g.archiveAppid){
+    assert(g.reviews&&g.posPct!=null&&!g.appid&&g.store==='Epic Games');
+    assert(html.includes('href="https://steamspy.com/app/'+g.archiveAppid+'"')&&html.includes('Архив '),g.title);
+  }
+  if(!ratingHtml(g))assert(html.includes('Пока нет подтверждённых оценок'),g.title);
   if(g.reviews||g.metacritic||g.backloggd){
     assert(ratingHtml(g)&&html.includes(ratingHtml(g)),g.title+' missing ratings');
     if(!g.expired)assert(snapshot.includes(ratingHtml(g,false)));
   }
   if(g.backloggd){
     const {slug,score,votes}=g.backloggd;
-    assert(/^[a-z0-9-]+$/.test(slug)&&Number.isFinite(score)&&score>=.5&&score<=5);
-    assert(Number.isSafeInteger(votes)&&votes>=30);
+    assert(/^[a-z0-9-]+$/.test(slug)&&(score===null||Number.isFinite(score)&&score>=.5&&score<=5));
+    assert(Number.isSafeInteger(votes)&&votes>0);
+    if(score===null)assert(html.includes('Среднего балла пока нет'),g.title);
     assert(html.includes('href="https://backloggd.com/games/'+slug+'/"'));
     assert(!ratingHtml(g,false).includes('<a '),'Nested link inside a tile');
   }
@@ -164,7 +170,14 @@ const communityPage=(votes,score='3.6')=>'<meta property="og:title" content="Sea
   '<script type="application/ld+json">'+JSON.stringify({'@type':'AggregateRating',itemReviewed:{'@type':'Game',name:'Sea Quest'},ratingValue:'3.42',ratingCount:String(votes),bestRating:'5'})+'</script>'+
   '<p>Avg Rating</p><h1 class="text-center">'+score+'</h1>';
 const goodPage=communityPage(31);
-assert.equal(readBackloggd(communityPage(29),sample),null);
+assert.deepEqual(readBackloggd(communityPage(29),sample),{id:820,slug:'sea-quest',score:3.6,votes:29});
+assert.deepEqual(readBackloggd(communityPage(7,'2.9'),sample),{id:820,slug:'sea-quest',score:2.9,votes:7});
+const countOnly=readBackloggd(communityPage(2,'N/A'),sample);
+assert.deepEqual(countOnly,{id:820,slug:'sea-quest',score:null,votes:2});
+assert.match(ratingHtml({backloggd:countOnly}),/2 оценки.*Среднего балла пока нет/);
+assert(!ratingHtml({backloggd:countOnly}).includes('из 5'));
+assert.equal(readBackloggd(communityPage(0,'N/A'),sample),null);
+assert.throws(()=>readBackloggd(communityPage(0),sample),/without votes/);
 assert.equal(readBackloggd(goodPage,{...sample,releaseYear:1989}),null);
 assert.equal(readBackloggd(goodPage.replace('data-name="Sea Quest"','data-name="Sea Quest II"'),sample),null);
 assert.equal(readBackloggd(goodPage,{...sample,backloggd:{id:821}}),null);
@@ -187,8 +200,27 @@ await updateBackloggd([sample],now+day,async()=>communityPage(42,'4.1'));
 assert.equal(sample.backloggd.score,4.1);
 assert.match(ratingHtml(sample),/42 оценки/);
 await updateBackloggd([sample],now+2*day,async()=>communityPage(28));
+assert.deepEqual(sample.backloggd,{id:820,slug:'sea-quest',score:3.6,votes:28});
+await updateBackloggd([sample],now+3*day,async()=>communityPage(0,'N/A'));
 assert(!sample.backloggd);
-console.log('OK: Backloggd identity, vote threshold, displayed score, caching, updates and outage recovery.');
+console.log('OK: Backloggd identity, small samples, missing averages, updates and outage recovery.');
+const legacy={title:'Zi',store:'Epic Games',url:'https://store.epicgames.com/p/next-game-c139be'};
+const stats={appid:527570,name:'Zi',developer:'Gennady Guryanov',positive:24,negative:0};
+for(const wrong of [{appid:1},{positive:-1},{negative:null},{name:'ZI Survival'},{developer:'Other'}]){
+  await updateSteamArchive(legacy,'2026-01-01',async()=>({...stats,...wrong}));
+  assert(!legacy.reviews&&!legacy.archiveChecked);
+}
+await updateSteamArchive(legacy,'2026-01-01',async()=>stats);
+assert.equal(legacy.reviews,24);assert.equal(legacy.posPct,100);assert(!legacy.appid);
+assert.match(ratingHtml(legacy),/100%.*Архив .*steamspy.com\/app\/527570.*24 отзыва/);
+assert(!ratingHtml(legacy,false).includes('<a '));
+await updateSteamArchive(legacy,'2026-01-01',async()=>assert.fail('repeat archive request'));
+await updateSteamArchive(legacy,'2026-01-02',async()=>null);
+assert.equal(legacy.reviews,24);assert.equal(legacy.archiveChecked,'2026-01-01');
+await updateSteamArchive(legacy,'2026-01-02',async()=>({...stats,negative:1}));
+assert.equal(legacy.posPct,96);
+await updateSteamArchive({...legacy,url:'https://store.epicgames.com/p/other'},'2026-01-03',async()=>assert.fail('wrong product'));
+console.log('OK: archival Steam identity, coverage, attribution and failure handling.');
 const testStats={appid:342,metacritic:60};
 const testEpic={store:'Epic Games',url:'https://store.epicgames.com/p/example',ids:['ep-'+'1'.repeat(32)]};
 const mockStore=async url=>url.includes('GetItems')?{response:{store_items:[{success:1,type:0,appid:342,reviews:{summary_filtered:{review_count:43,percent_positive:89}}}]}}:

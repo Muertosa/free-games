@@ -57,9 +57,15 @@
       },
       "reviews": 118,
       "posPct": 74,
-      "ratingsChecked": "2026-12-10",
       "criticChecked": "2026-12-10",
       "releaseYear": 2019,
+      "ratingsChecked": "2026-12-10",
+      "backloggd": {
+        "id": 125397,
+        "slug": "best-plumber",
+        "score": null,
+        "votes": 2
+      },
       "backloggdChecked": "2026-12-10"
     },
     {
@@ -119,9 +125,15 @@
       },
       "reviews": 982,
       "posPct": 74,
-      "ratingsChecked": "2026-12-10",
       "criticChecked": "2026-12-10",
       "releaseYear": 2021,
+      "ratingsChecked": "2026-12-10",
+      "backloggd": {
+        "id": 150804,
+        "slug": "last-room",
+        "score": null,
+        "votes": 4
+      },
       "backloggdChecked": "2026-12-10"
     },
     {
@@ -182,7 +194,6 @@
       },
       "reviews": 2211,
       "posPct": 85,
-      "ratingsChecked": "2026-12-10",
       "criticChecked": "2026-12-10",
       "releaseYear": 2023,
       "backloggd": {
@@ -191,6 +202,7 @@
         "score": 2.2,
         "votes": 69
       },
+      "ratingsChecked": "2026-12-10",
       "backloggdChecked": "2026-12-10"
     },
     {
@@ -253,7 +265,6 @@
       },
       "reviews": 2004,
       "posPct": 95,
-      "ratingsChecked": "2026-12-10",
       "criticChecked": "2026-12-10",
       "releaseYear": 2022,
       "backloggd": {
@@ -262,6 +273,7 @@
         "score": 3.4,
         "votes": 411
       },
+      "ratingsChecked": "2026-12-10",
       "backloggdChecked": "2026-12-10"
     },
     {
@@ -393,14 +405,14 @@
       "metacritic": 79,
       "reviews": 21230,
       "posPct": 94,
-      "ratingsChecked": "2026-12-10",
       "releaseYear": 2013,
       "backloggd": {
         "id": 1976,
         "slug": "call-of-juarez-gunslinger",
         "score": 3.6,
-        "votes": 10756
+        "votes": 10758
       },
+      "ratingsChecked": "2026-12-10",
       "backloggdChecked": "2026-12-10"
     },
     {
@@ -457,7 +469,6 @@
       },
       "reviews": 2885,
       "posPct": 80,
-      "ratingsChecked": "2026-12-10",
       "criticChecked": "2026-12-10",
       "releaseYear": 2024,
       "backloggd": {
@@ -466,6 +477,7 @@
         "score": 2.7,
         "votes": 38
       },
+      "ratingsChecked": "2026-12-10",
       "backloggdChecked": "2026-12-10"
     },
     {
@@ -512,6 +524,10 @@
       "epicChecked": "2026-12-10",
       "developer": "LKnarrative",
       "releaseYear": 2024,
+      "archiveAppid": 458900,
+      "reviews": 68,
+      "posPct": 69,
+      "archiveChecked": "2026-12-10",
       "backloggdChecked": "2026-12-10"
     },
     {
@@ -558,6 +574,10 @@
       "epicChecked": "2026-12-10",
       "developer": "LKnarrative",
       "releaseYear": 2023,
+      "archiveAppid": 527570,
+      "reviews": 24,
+      "posPct": 100,
+      "archiveChecked": "2026-12-10",
       "backloggdChecked": "2026-12-10"
     },
     {
@@ -615,9 +635,9 @@
       },
       "reviews": 7,
       "posPct": 100,
-      "ratingsChecked": "2026-12-10",
       "criticChecked": "2026-12-10",
       "releaseYear": 2026,
+      "ratingsChecked": "2026-12-10",
       "backloggdChecked": "2026-12-10"
     },
     {
@@ -676,9 +696,9 @@
       },
       "reviews": 15,
       "posPct": 66,
-      "ratingsChecked": "2026-12-10",
       "criticChecked": "2026-12-10",
       "releaseYear": 2021,
+      "ratingsChecked": "2026-12-10",
       "backloggdChecked": "2026-12-10"
     },
     {
@@ -734,9 +754,15 @@
       },
       "reviews": 29,
       "posPct": 68,
-      "ratingsChecked": "2026-12-10",
       "criticChecked": "2026-12-10",
       "releaseYear": 2022,
+      "ratingsChecked": "2026-12-10",
+      "backloggd": {
+        "id": 226038,
+        "slug": "my-darkest-witch",
+        "score": null,
+        "votes": 1
+      },
       "backloggdChecked": "2026-12-10"
     },
     {
@@ -882,9 +908,9 @@
       },
       "reviews": 34,
       "posPct": 73,
-      "ratingsChecked": "2026-12-10",
       "criticChecked": "2026-12-10",
       "releaseYear": 2020,
+      "ratingsChecked": "2026-12-10",
       "backloggdChecked": "2026-12-10"
     },
     {
@@ -966,9 +992,15 @@
       },
       "reviews": 47,
       "posPct": 80,
-      "ratingsChecked": "2026-12-10",
       "criticChecked": "2026-12-10",
       "releaseYear": 2023,
+      "ratingsChecked": "2026-12-10",
+      "backloggd": {
+        "id": 238546,
+        "slug": "dual-chroma-academy-carols",
+        "score": 2.9,
+        "votes": 7
+      },
       "backloggdChecked": "2026-12-10"
     },
     {
@@ -1028,9 +1060,9 @@
       },
       "reviews": 23,
       "posPct": 91,
-      "ratingsChecked": "2026-12-10",
       "criticChecked": "2026-12-10",
       "releaseYear": 2021,
+      "ratingsChecked": "2026-12-10",
       "backloggdChecked": "2026-12-10"
     },
     {
@@ -1090,9 +1122,8 @@
         "Ролевые игры"
       ],
       "developer": "Ubisoft Singapore",
-      "reviews": 4776,
+      "reviews": 4778,
       "posPct": 65,
-      "ratingsChecked": "2026-12-10",
       "metacritic": 58,
       "criticChecked": "2026-12-10",
       "releaseYear": 2024,
@@ -1102,6 +1133,7 @@
         "score": 1.6,
         "votes": 549
       },
+      "ratingsChecked": "2026-12-10",
       "backloggdChecked": "2026-12-10"
     }
   ],
@@ -1114,5 +1146,16 @@
       "url": "https://store.epicgames.com/ru/free-games",
       "cover": ""
     }
-  ]
+  ],
+  "moderation": {
+    "revision": 7,
+    "rules": [
+      {
+        "key": "dwarvenrealms",
+        "ids": [
+          "gp-3716"
+        ]
+      }
+    ]
+  }
 }
