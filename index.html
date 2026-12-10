@@ -117,6 +117,11 @@ body.light .search-box{background:#fff;border-color:#d1d5db}
 .tiny-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
 .chk{display:inline-flex;gap:6px;align-items:center;color:var(--text3);font-size:12px;background:rgba(255,255,255,0.03);border:1px solid var(--border);padding:6px 10px;border-radius:8px;cursor:pointer}
 .chk input{accent-color:var(--accent)}
+.saved-savings{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem 1.5rem;padding:1.2rem clamp(1rem,2vw,1.6rem);margin-bottom:1.4rem;border-radius:1rem;background:var(--card)}
+.saved-savings h2{font:700 clamp(1.12rem,1.6vw,1.35rem)/1.2 Golos,Arial,sans-serif;letter-spacing:-.025em}
+.saved-savings p{text-wrap:balance;margin-top:.3rem;color:var(--text2);font-size:.93rem;line-height:1.4}
+.saved-savings strong{max-width:100%;overflow-wrap:anywhere;font:700 clamp(2rem,3.6vw,3.25rem)/1.1 Golos,Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.04em;color:var(--accent2)}
+@media(max-width:520px){.saved-savings{flex-direction:column;align-items:flex-start;padding:1rem;margin-bottom:1rem}}
 .stats{display:flex;justify-content:center;gap:10px;margin-bottom:24px;flex-wrap:wrap}
 .stat-card{background:rgba(255,255,255,0.03);padding:14px 18px;border-radius:12px;text-align:center;border:1px solid var(--border);min-width:80px}
 body.light .stat-card{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.05)}
@@ -371,6 +376,10 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
   <button type="button" class="saved" id="go-saved">Забрано <span id="saved-total">0</span></button>
   </div>
   <div id="secF">
+    <div class="saved-savings" id="saved-savings" role="status" aria-atomic="true" hidden>
+      <div><h2>Всего сэкономлено</h2><p id="savings-note"></p></div>
+      <strong id="savings-amount"></strong>
+    </div>
     <div id="free-search" hidden><input type="search" class="search-box" id="fS" placeholder="Название или описание игры" aria-label="Найти игру"></div>
     <div id="settings" hidden>
     <div class="controls">
@@ -567,7 +576,6 @@ var RATING_TTL=7*24*60*60*1000; // 7 дней — для оценок Steam
    ============================================================ */
 var sec='free',FG=[],DG=[];
 var gameVisible=window.ZDModeration?.visible||function(){return true};
-function visibleTaken(){return Object.keys(taken).map(takenToGame).filter(gameVisible)}
 var nextEpic=null;
 var EPIC_NEXT_TTL=24*60*60*1000; // 24ч — startDate фиксирован после анонса
 var fTab='active',fFl='all',fSo='stores';
@@ -1163,16 +1171,25 @@ function matchSavedOffers(sources){
     if(ids.length>1)ids.forEach(function(id){savedAliases.set(id,ids)});
   });
 }
-function savedId(id){
-  if(taken[id])return id;
-  var ids=savedAliases.get(id);
-  return ids&&ids.find(function(other){return taken[other]});
+function offerIds(id){
+  return [...new Set([id,...(savedAliases.get(id)||[]),...(window.ZD?.timing(id)?.ids||[])])];
 }
-function isTk(id){return !!savedId(id)}
+function isTk(id){return offerIds(id).some(function(key){return !!taken[key]})}
+function visibleTaken(){
+  var used=new Set(),games=[];
+  Object.keys(taken).forEach(function(id){
+    if(used.has(id))return;
+    var ids=offerIds(id);
+    ids.forEach(function(key){used.add(key)});
+    var saved=ids.find(function(key){return priceCents(taken[key]?.w)>0})||id;
+    var game=takenToGame(saved,ids);
+    if(gameVisible(game))games.push(game);
+  });
+  return games;
+}
 function togTk(id){
-  var saved=savedId(id);
-  if(saved){
-    delete taken[saved];
+  if(isTk(id)){
+    offerIds(id).forEach(function(key){delete taken[key]});
     toast('Убрано','info')
   }else{
     var g=FG.find(function(x){return x.id===id});
@@ -1190,17 +1207,32 @@ function togTk(id){
   saveTk();updC();renF()
 }
 window._T=togTk;
-function getSav(){
-  var t=0;
-  Object.keys(taken).forEach(function(id){
-    var w=taken[id].w||0;
-    if(w>0)t+=w;
-    else{
-      var g=FG.find(function(x){return x.id===id});
-      if(g&&g.worth>0)t+=g.worth
-    }
+// Складываем цены в центах. В старых экспортах цена могла быть строкой.
+var usdNumber=new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
+var gamePlural=new Intl.PluralRules('ru-RU');
+function priceCents(value){
+  if(typeof value==='string')value=Number(value.trim().replace(',','.'));
+  if(!Number.isFinite(value)||value<=0)return 0;
+  var cents=Math.round(value*100);
+  return Number.isSafeInteger(cents)?cents:0;
+}
+function formatUsd(cents){return '$'+usdNumber.format(cents/100)}
+function renderSavings(games){
+  var cents=0,priced=0;
+  games.forEach(function(game){
+    var price=priceCents(game.worth);
+    if(price){cents+=price;priced++}
   });
-  return t
+  var count=games.length;
+  var amount=count&&!priced?'—':formatUsd(cents);
+  var noun={one:'игра',few:'игры',many:'игр'}[gamePlural.select(count)];
+  var note=count?count+' '+noun+' по ценам до раздачи':'По ценам игр до раздачи';
+  if(priced<count)note=priced?'По ценам до раздачи · учтено '+priced+' из '+count:'Нет данных о ценах до раздачи';
+  $('saved-savings').hidden=fTab!=='taken';
+  $('fSt').hidden=fTab==='taken';
+  if($('savings-amount').textContent!==amount)$('savings-amount').textContent=amount;
+  if($('savings-note').textContent!==note)$('savings-note').textContent=note;
+  return cents;
 }
 function updC(){
   var a=FG.filter(function(g){return !isX(g)&&gameVisible(g)});
@@ -1552,11 +1584,13 @@ function fCard(g,i){
     ?'<img src="'+esc(g.img)+'" class="gi" alt="'+esc(altTxt)+'" loading="lazy" referrerpolicy="no-referrer" onerror="_I(this)"><div class="gi-ph" style="display:none;background:linear-gradient(135deg,'+gr+')">'+esc(dTitle)+'</div>'
     :'<div class="gi-ph" style="background:linear-gradient(135deg,'+gr+')">'+esc(dTitle)+'</div>';
   var b='<span class="badge b-'+esc(g.store)+'">'+(g.store||'other').toUpperCase()+'</span>';
-  if(g.worth>0)b+='<span class="badge b-val">$'+g.worth.toFixed(0)+'</span>';
+  var cents=priceCents(g.worth);
+  if(cents)b+='<span class="badge b-val">'+(fTab==='taken'?'Экономия ':'')+formatUsd(cents)+'</span>';
+  else if(fTab==='taken')b+='<span class="badge">Цена неизвестна</span>';
   if(en&&!xp)b+='<span class="badge b-ending">⚡ СКОРО</span>';
   else if(isNw(g))b+='<span class="badge b-new">Новая</span>';
   if(xp)b+='<span class="badge b-expired">⏰ ИСТЕКЛО</span>';
-  if(tk)b+='<span class="badge b-taken">✓ ЗАБРАНО</span>';
+  if(tk&&fTab!=='taken')b+='<span class="badge b-taken">✓ ЗАБРАНО</span>';
   var cdH='';
   if(c){
     if(c.x)cdH='<div class="cd cdx"><div class="cd-t">⏰</div><div class="cd-v">'+c.t+'</div></div>';
@@ -1578,10 +1612,12 @@ function fCard(g,i){
     +'<div class="gc-foot"><div class="p-free">Бесплатно</div><div class="gc-actions">'+(xp?'':'<button class="share-btn" type="button" title="Поделиться с другом" onclick="_S(\''+g.id+'\')">🔗</button>')+'<a href="'+esc(g.url)+'" target="_blank" rel="noopener noreferrer" class="gc-link'+(xp?' dis':'')+'">'+(xp?'Закончилась':'Забрать')+'</a></div></div>'
     +'</div></div>'
 }
-function takenToGame(id){
-  var g=FG.find(function(x){return x.id===id});
-  if(g)return g;
+function takenToGame(id,ids){
+  var g=FG.find(function(x){return ids.includes(x.id)});
   var t=taken[id]||{};
+  // Сохранённая цена имеет приоритет, даже если магазин изменил её позже.
+  var worth=(priceCents(t.w)||priceCents(seen[id]?.w)||priceCents(g?.worth)||priceCents(window.ZD?.timing(id)?.worth))/100;
+  if(g)return {...g,id:id,worth:worth};
   var title=t.title||(seen[id]&&seen[id].title)||('Игра #'+id);
   return nrm({
     id:id,
@@ -1590,7 +1626,7 @@ function takenToGame(id){
     img:t.img||'',
     url:t.url||'#',
     store:t.store||'other',
-    worth:+t.w||0,
+    worth:worth,
     ts:t.ts||0,
     _rs:'Taken'
   });
@@ -1601,9 +1637,10 @@ function renF(){
   // Hero-блок — топ-раздача наверху
   renderHero(act);
   syncCatalog();
+  var saved=visibleTaken(),savedCents=renderSavings(saved);
   var list;
   if(fTab==='taken'){
-    list=visibleTaken();
+    list=saved;
   }else{
     list=act.slice();
     if($('hT').checked)list=list.filter(function(g){return!isTk(g.id)})
@@ -1628,7 +1665,7 @@ function renF(){
   });
   else c.sort(byStore);
   list=c;
-  var src=fTab==='taken'?visibleTaken():act,stores=[];
+  var src=fTab==='taken'?saved:act,stores=[];
   src.forEach(function(g){if(stores.indexOf(g.store)<0)stores.push(g.store)});
   stores.sort(function(a,b){return storeRank(a)-storeRank(b)});
   var fh='<button class="fbtn'+(fFl==='all'?' on':'')+'" data-ff="all">Все</button>';
@@ -1640,8 +1677,7 @@ function renF(){
   if(tv>0)sh+='<div class="stat-card vc"><div class="sn green">$'+tv.toFixed(0)+'</div><div class="sl">Ценность сейчас</div></div>';
   var atv=getAllTimeWorth();
   if(atv>0)sh+='<div class="stat-card at"><div class="sn purp">$'+atv.toFixed(0)+'</div><div class="sl">За всё время</div></div>';
-  var sv=getSav();
-  if(sv>0)sh+='<div class="stat-card sc"><div class="sn blue">$'+sv.toFixed(0)+'</div><div class="sl">💰 Сэкономлено</div></div>';
+  if(savedCents>0)sh+='<div class="stat-card sc"><div class="sn blue">'+formatUsd(savedCents)+'</div><div class="sl">💰 Сэкономлено</div></div>';
   $('fSt').innerHTML=sh;
   if(list.length){
     var focusedMark=$('fO').querySelector('.take-btn:focus')?.dataset.id;
@@ -1653,7 +1689,7 @@ function renF(){
   }
   else{
     window.ZD?.releaseGrid?.($('fO'));
-    var m=fTab==='taken'?'Нажми на закладку с плюсом на обложке игры, чтобы отметить её как забранную.':'🔍 Ничего не найдено';
+    var m=fTab==='taken'&&!saved.length?'Нажми на закладку с плюсом на обложке игры, чтобы отметить её как забранную.':'🔍 Ничего не найдено';
     $('fO').innerHTML='<div class="empty">'+m+'</div>'
   }
 }
@@ -1835,7 +1871,7 @@ function loadF(force){
     var c=cGet('gv_f');
     if(c&&c.length){
       FG=c.map(function(item){
-        if(Array.isArray(item.aliases))savedAliases.set(item.id,item.aliases);
+        if(Array.isArray(item.aliases))item.aliases.forEach(function(id){savedAliases.set(id,item.aliases)});
         var game=nrm(item);
         if(savedAliases.has(game.id))game.aliases=savedAliases.get(game.id);
         return game;
@@ -2120,12 +2156,12 @@ $('fileIn').addEventListener('change',function(e){
     try{
       var d=JSON.parse(ev.target.result);
       if(d.taken){
-        var a=0;
+        var before=visibleTaken().length;
         Object.keys(d.taken).forEach(function(id){
-          if(!taken[id]){taken[id]=d.taken[id];a++}
+          if(!taken[id])taken[id]=d.taken[id]
         });
         saveTk();updC();renF();
-        toast('📥 +'+a+' игр','ok')
+        toast('Добавлено игр — '+(visibleTaken().length-before),'ok')
       }else toast('❌ Формат','err')
     }catch(er){toast('❌ Ошибка','err')}
   };
