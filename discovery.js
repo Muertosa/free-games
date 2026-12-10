@@ -7,10 +7,8 @@ for(const game of data.games){
   byName.set(game.slug,game);
   for(const id of game.ids)byId.set(id,game);
 }
-data.upcoming.forEach((g,i)=>byName.set('up-'+i,g));
 for(const game of data.media||[])byName.set(game.slug,game);
 window.ZD={catalog:data.games,match:id=>byId.get(id)?.slug?byId.get(id):null,timing:id=>byId.get(id)};
-const dialog=document.querySelector('#zd-modal'),body=document.querySelector('#zd-content');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 function animateIn(el){
   if(!reduce.matches&&el.animate)el.animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'translateY(0)'}],{duration:240,easing:'cubic-bezier(.2,.7,.3,1)'});
@@ -21,25 +19,7 @@ const make=(tag,text,cls)=>{
   if(text)el.textContent=text;
   return el;
 };
-let loader,calendarURL,playing;
-function stop(){
-  if(calendarURL)URL.revokeObjectURL(calendarURL);
-  body.replaceChildren();
-}
-function show(title){
-  playing?.video.pause();
-  stop();
-  document.querySelector('#zd-modal-title').textContent=title;
-  dialog.showModal();
-  animateIn(dialog);
-}
-function dismiss(){stop();dialog.close()}
-dialog.addEventListener('close',()=>{if(!dialog.open)stop()});
-dialog.querySelector('.dialog-close').onclick=dismiss;
-dialog.addEventListener('click',event=>{
-  const rect=dialog.getBoundingClientRect();
-  if(event.target===dialog&&(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom))dismiss();
-});
+let loader,playing;
 function unloadVideo(){
   if(!playing)return;
   const {video,player,observer}=playing;
@@ -236,28 +216,6 @@ window.ZD.renderGrid=(container,html)=>{
   container.querySelectorAll('[data-gallery]:not(.zd-gallery)').forEach(gallery);
 };
 const format=t=>new Date(t).toLocaleString('ru-RU',{timeZone:'Europe/Minsk',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+' МСК';
-const icalTime=t=>new Date(t).toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z');
-function reminder(g){
-  if(!g)return;
-  const dt=Date.parse(g.start||g.end);
-  if(!Number.isFinite(dt)||dt<=Date.now())return;
-  show('Напомнить в Telegram');
-  const wrap=make('div','','zd-reminder');
-  const action=g.start?'Начало раздачи':'Конец раздачи';
-  const text=g.title+' · '+action.toLowerCase()+' '+format(dt);
-  const address=g.start?'https://muertosa.github.io/free-games/epic-games/calendar/':'https://muertosa.github.io/free-games/games/'+g.slug+'/';
-  const time=g.start?dt:dt-Math.min(3600000,Math.floor((dt-Date.now())/2));
-  const tg=make('a','Открыть Telegram ↗','zd-btn grab');
-  tg.href='https://t.me/share/url?'+new URLSearchParams({url:address,text});
-  tg.target='_blank';tg.rel='noopener';
-  const cal=make('a','Добавить в календарь','zd-btn');
-  const clean=s=>s.replace(/\\/g,'\\\\').replace(/\r?\n/g,' ').replace(/([,;])/g,'\\$1');
-  const details=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Zero Drop//Giveaways//RU','BEGIN:VEVENT','UID:zd-'+(g.slug||'epic')+'-'+dt+'@muertosa.github.io','DTSTAMP:'+icalTime(Date.now()),'DTSTART:'+icalTime(time),'DTEND:'+icalTime(time+600000),'SUMMARY:'+clean(g.title+' · '+(g.start?'старт раздачи':'успей забрать')),'URL:'+address,'DESCRIPTION:'+clean(text+' '+address),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+clean(g.title),'TRIGGER:PT0S','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n');
-  calendarURL=URL.createObjectURL(new Blob([details],{type:'text/calendar;charset=utf-8'}));
-  cal.href=calendarURL;cal.download='zero-drop-'+(g.slug||'epic')+'.ics';
-  wrap.append(make('h3',g.title),make('p',action+' · '+format(dt)),make('p','Выбери «Избранное» в Telegram. Зажми кнопку отправки и выбери «Задать напоминание». На компьютере нажми правой кнопкой.'),make('strong','Предлагаемое время — '+format(time)),tg,cal);
-  body.append(wrap);
-}
 let filter='all';
 function refresh(){
   const now=Date.now();
@@ -278,19 +236,15 @@ function refresh(){
   const detail=document.querySelector('[data-expiry]');
   if(detail&&Date.parse(detail.dataset.expiry)<=now){
     detail.querySelector('.zd-ended').hidden=false;
-    document.querySelectorAll('.zd-detail .grab,.zd-detail .remind,.zd-claim').forEach(el=>el.hidden=true);
+    document.querySelectorAll('.zd-detail .grab,.zd-claim').forEach(el=>el.hidden=true);
   }
 }
 document.addEventListener('click',event=>{
-  const target=event.target.closest('[data-events],[data-remind]');
+  const target=event.target.closest('[data-events]');
   if(!target)return;
-  const d=target.dataset;
-  if(d.remind)reminder(byName.get(d.remind));
-  if(d.events){
-    filter=d.events;
-    document.querySelectorAll('[data-events]').forEach(el=>el.setAttribute('aria-pressed',el===target));
-    refresh();animateIn(document.querySelector('.zd-agenda'));
-  }
+  filter=target.dataset.events;
+  document.querySelectorAll('[data-events]').forEach(el=>el.setAttribute('aria-pressed',el===target));
+  refresh();animateIn(document.querySelector('.zd-agenda'));
 });
 refresh();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});

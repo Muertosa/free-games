@@ -28,6 +28,11 @@ for(const p of paths){
   assert(html.includes(`rel="canonical" href="${origin+p}"`),p);
   assert(html.includes('name="description" content="'),p);
   assert(html.includes('https://t.me/ZeroDropGames'),p);
+  assert(!/data-remind|zd-modal|t\.me\/share\/url|напомнить|добавить в календарь/i.test(html),'Old reminder UI '+p);
+  if(!p||p==='epic-games/calendar/'||p.startsWith('games/')&&p!=='games/'){
+    const links=html.match(/<a class="zd-btn zd-channel" href="https:\/\/t\.me\/ZeroDropGames"/g)||[];
+    assert.equal(links.length,1,'Direct Telegram channel link '+p);
+  }
   assert(!html.includes('data-video=')&&!html.includes('data-shot='),'Stale separate media control '+p);
   const payload=JSON.parse(html.match(/<script id="zd-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
   const media=new Map([...payload.games,...(payload.media||[])].map(item=>[item.slug,item]));
@@ -58,6 +63,7 @@ for(const p of paths){
   }
 }
 const home=read('index.html');
+assert(!/data-remind|t\.me\/share\/url|BEGIN:VCALENDAR|\.ics\b/.test(read('discovery.js')));
 assert(home.includes('"@type":"CollectionPage"'));
 assert(home.includes('class="zd-catalog-links"'));
 assert.deepEqual(steamFacts({}),{modes:[],ram:undefined,disk:undefined,russian:undefined});

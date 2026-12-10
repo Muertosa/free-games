@@ -12,7 +12,7 @@
 .zd-explain p+h2{margin-top:2rem}
 .zd-discover a:hover,.zd-inside .zd-back:hover,.zd-game-link:hover,.gc-title a:hover{color:var(--accent2)}
 .zd-discover h2,.zd-main h2{font:720 clamp(1.6rem,2.5vw,2.15rem)/1.12 Golos,Arial,sans-serif;letter-spacing:-.035em}
-.zd-discover button,.zd-inside button,#zd-modal button,.zd-card-tools button{font-family:inherit}
+.zd-discover button,.zd-inside button{font-family:inherit}
 .zd-highlights{display:grid;grid-template-columns:1.65fr 1fr;gap:clamp(1.5rem,3.2vw,3rem);align-items:stretch;padding:1.7rem 0 2.3rem;border-bottom:1px solid var(--border)}
 .zd-highlights:has(.feature[hidden]),.zd-highlights:not(:has(.feature)){grid-template-columns:1fr}
 .feature{min-height:clamp(22rem,28vw,28rem);position:relative;isolation:isolate;overflow:hidden;border-radius:1.15rem;background:#101e31;color:#fff3de}
@@ -24,9 +24,9 @@
 .feature-tag span{font-size:1.17rem;line-height:1}
 .feature-text h2,.zd-detail h1,.zd-heading h1{font:770 clamp(2.1rem,3.85vw,4.25rem)/1.02 Golos,Arial,sans-serif;letter-spacing:-.046em;margin:.48rem 0 1.45rem;max-width:22ch;text-wrap:balance;overflow-wrap:anywhere}
 .feature-store{font-size:.94rem;color:var(--gold)}
-.feature-actions,.zd-card-tools,.zd-btn,.zd-card-tools button,.jump-date,.zd-hubs,.zd-row,.zd-tabs{display:flex;align-items:center}
+.feature-actions,.zd-card-tools,.zd-btn,.jump-date,.zd-hubs,.zd-row,.zd-tabs{display:flex;align-items:center}
 .feature-actions{gap:.65rem;flex-wrap:wrap}
-.zd-btn,.jump-date,.zd-tabs button,.zd-card-tools button,.zd-card-tools a{font-size:.95rem;line-height:1.3;font-weight:600;gap:.52rem}
+.zd-btn,.jump-date,.zd-tabs button,.zd-card-tools a{font-size:.95rem;line-height:1.3;font-weight:600;gap:.52rem}
 .zd-btn{display:inline-flex;justify-content:center;min-height:2.94rem;border-radius:2rem;padding:.78rem 1.16rem;border:1px solid #fff3da75;color:#fff3de;background:#090f1da6}
 .zd-btn.grab,.zd-btn.grab:hover{color:#101727;background:var(--gold);border-color:transparent}
 .zd-btn.grab:hover{background:#ffca80}
@@ -51,21 +51,23 @@
 .tease-icon:before,.zd-mystery:before{content:"";z-index:-1;position:absolute;inset:0;background:#100b14a8}
 .zd-teaser strong{font-size:1rem;margin-top:.25rem}
 .zd-card-tools{gap:.85rem;flex-wrap:wrap}
-.zd-card-tools button,.zd-card-tools a{font-size:.88rem;background:none;border:0;padding:.22rem 0;color:var(--accent2);font-weight:550;gap:.38rem}
-.zd-card-tools button:hover,.zd-card-tools a:hover,.zd-hubs a:hover,.zd-follow a:hover{text-decoration:underline;text-underline-offset:.25em}
+.zd-card-tools a{display:inline-flex;align-items:center;min-height:2rem;font-size:.88rem;color:var(--accent2);font-weight:550;gap:.38rem}
+.zd-card-tools svg{width:1em;height:1em}
+.zd-card-tools a:hover,.zd-hubs a:hover,.zd-follow a:hover{text-decoration:underline;text-underline-offset:.25em}
 #calendar{padding-top:2.8rem;margin-top:1.6rem}
 #calendar h2{font-size:clamp(1.8rem,3.25vw,2.75rem)}
-.zd-tabs{gap:.5rem;margin:1.4rem 0;flex-wrap:wrap}
+.zd-calendar-tools{margin:1.25rem 0}
+.zd-tabs{gap:.5rem;flex-wrap:wrap}
 .zd-tabs button{background:var(--card);border:0;border-radius:3rem;padding:.7rem 1.15rem;color:var(--text2)}
 .zd-tabs button[aria-pressed=true]{background:var(--gold);color:#11192a}
 .zd-event{border-top:1px solid var(--border);padding-block:1.1rem;gap:clamp(1rem,2.35vw,2.5rem)}
 .zd-event time{font-variant-numeric:tabular-nums;min-width:5rem;color:var(--text2)}
 .zd-event time b{display:block;font-size:1.18rem;color:var(--text);letter-spacing:-.02em}
 .zd-event h3{font-size:clamp(1rem,1.7vw,1.45rem);letter-spacing:-.03em;line-height:1.2;margin:.2rem 0}
-.zd-event .remind{margin-left:auto;flex:none}
-.zd-btn.remind{background:transparent;color:var(--text);border-color:var(--border)}
-.zd-btn.remind:hover{border-color:var(--accent2);color:var(--accent2)}
-.zd-event[data-kind=start] small,.zd-heading a,.zd-follow a,.zd-ended a,#zd-modal a:not(.zd-btn){color:var(--accent2)}
+.zd-btn.zd-channel{color:var(--text);border-color:var(--border);background:transparent}
+.zd-channel svg{color:var(--accent2)}
+.zd-btn.zd-channel:hover{border-color:var(--accent2);color:var(--accent2)}
+.zd-event[data-kind=start] small,.zd-heading a,.zd-follow a,.zd-ended a{color:var(--accent2)}
 .zd-none{padding:1rem 0;color:var(--text2)}
 .zd-hubs{border-top:1px solid var(--border);margin-top:2.2rem;gap:.8rem 2rem;padding:1.6rem 0;flex-wrap:wrap;font-weight:550;color:var(--accent2)}
 .zd-inside .zd-hubs{margin:3.4rem 0 0}
@@ -93,13 +95,12 @@
 .zd-thumbs button[aria-pressed=true]{outline:2px solid var(--gold);outline-offset:3px;opacity:1}
 .zd-thumbs button:hover{opacity:1}
 .detail-content h1{font-size:clamp(2.3rem,3.7vw,4rem);margin-top:.65rem}
-.detail-content p,.zd-explain p,.zd-heading p,.zd-follow,.zd-ended,.zd-message{color:var(--text2);font-size:1.06rem;line-height:1.6}
+.detail-content p,.zd-explain p,.zd-heading p,.zd-follow,.zd-ended{color:var(--text2);font-size:1.06rem;line-height:1.6}
 .zd-terms{border-block:1px solid var(--line);margin:1.5rem 0;padding-block:1rem}
 .zd-terms p{display:flex;justify-content:space-between;gap:1rem;font-size:.96rem}
 .zd-terms p+p{margin-top:.55rem}
 .zd-terms strong{font-weight:550;color:var(--text);text-align:right}
 .zd-ended{margin-bottom:1.1rem}
-.detail-content .remind{margin-top:.8rem}
 .zd-explain,.zd-follow{margin-top:2.6rem;max-width:69ch}
 .zd-explain p{margin-top:.85rem}
 .zd-heading{margin:.75rem 0 2.5rem}
@@ -116,24 +117,13 @@
 .zd-list a>div{padding-top:.8rem}
 .zd-list div>span{font-size:.92rem}
 .zd-archive{margin:3rem 0 1.5rem}
-#zd-modal{width:min(94vw,58rem);max-height:92dvh;margin:auto;color:var(--paper);background:#0e1828;border:1px solid #354254;border-radius:1rem;overflow:auto;padding:0}
-#zd-modal::backdrop{background:#02050ce8}
-#zd-modal:has(.zd-reminder){width:min(94vw,32rem)}
-body:has(#zd-modal[open]){overflow:hidden}
-.dialog-head{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1.25rem;gap:1rem}
-.dialog-head h2{font:650 1.15rem/1.25 Golos,Arial,sans-serif;letter-spacing:-.02em}
-.dialog-close{font-size:1.8rem;line-height:1.4;min-width:2.7rem;min-height:2.7rem;border-radius:50%;border:none;background:#233047;color:var(--paper)}
-.zd-reminder,.zd-message{padding:1.3rem}
-.zd-reminder{border-top:1px solid var(--line);display:grid;gap:1rem}
-.zd-reminder p{font-size:1rem;line-height:1.55;color:#d7e1f2}
-.zd-reminder strong{font-weight:550;color:var(--gold)}
 @media(max-width:1050px){
   .zd-highlights{grid-template-columns:1.26fr 1fr;gap:1.5rem}
   .zd-ending img{width:6rem}
   .zd-ending{gap:.72rem}
   .zd-row h2{font-size:1.53rem}
   .jump-date{font-size:.87rem}
-  .zd-event .remind{font-size:.88rem;padding:.66rem .9rem}
+  .zd-btn.zd-channel{font-size:.9rem;min-height:2.75rem;padding:.65rem .95rem}
   .zd-list{grid-template-columns:repeat(2,minmax(0,1fr))}
   .top nav{gap:1.14rem}
   .zd-detail{grid-template-columns:1fr 1fr;gap:1.7rem}
@@ -151,7 +141,6 @@ body:has(#zd-modal[open]){overflow:hidden}
   .zd-event time{font-size:.85rem;min-width:0}
   .zd-event time b{font-size:1rem}
   .zd-event img,.zd-mystery{width:100%;height:3.2rem}
-  .zd-event .remind{grid-column:2/-1;margin-left:0;justify-self:start;min-height:2.45rem;padding:.6rem .85rem}
   .zd-tabs{gap:.32rem}
   .zd-tabs button{font-size:.8rem;padding:.65rem .7rem}
   .zd-event small{font-size:.84rem}
@@ -185,7 +174,6 @@ body:has(#zd-modal[open]){overflow:hidden}
   .jump-date{font-size:.8rem;gap:.25rem}
   .feature-actions .zd-btn{font-size:.82rem;padding:.68rem .76rem}
   .zd-event{grid-template-columns:3.6rem 3.55rem 1fr;gap:.6rem}
-  .zd-event .remind{font-size:.8rem}
 }
 @media(prefers-reduced-motion:no-preference){
   @keyframes drift-art{from{transform:scale(1)}to{transform:scale(1.055)}}
