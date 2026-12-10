@@ -22,14 +22,51 @@ const make=(tag,text,cls)=>{
 let loader,playing;
 function unloadVideo(){
   if(!playing)return;
-  const {video,player,observer}=playing;
+  const {video,player,observer,audio}=playing;
   playing=null;
   observer?.disconnect();
   video.onplaying=video.onerror=null;
   video.pause();
+  if(audio){audio.pause();audio.removeAttribute('src');audio.load()}
   player?.destroy();
   video.removeAttribute('src');
   video.load();
+}
+// Epic delivers separate WebM tracks. Only load sound when requested.
+function attachSound(session,url){
+  const {video,stage}=session;
+  const toggle=make('button','','zd-video-sound');
+  toggle.type='button';
+  toggle.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 5 9H2v6h3l6 5z"/><path class="muted" d="m16 9 6 6m0-6-6 6"/><path class="audible" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>';
+  stage.append(toggle);
+  let enabled=false;
+  function label(){
+    toggle.setAttribute('aria-label',enabled?'Выключить звук трейлера':'Включить звук трейлера');
+    toggle.setAttribute('aria-pressed',String(enabled));
+  }
+  function sync(){
+    const audio=session.audio;
+    if(!enabled||playing!==session||!audio)return;
+    if(Math.abs(audio.currentTime-video.currentTime)>.25)audio.currentTime=video.currentTime;
+    audio.playbackRate=video.playbackRate;
+  }
+  function resume(){
+    if(!enabled||playing!==session||video.paused)return;
+    sync();
+    session.audio.play().catch(err=>{
+      if(err.name!=='AbortError'){enabled=false;label()}
+    });
+  }
+  toggle.onclick=()=>{
+    enabled=!enabled;label();
+    if(!enabled){session.audio?.pause();return}
+    if(!session.audio)session.audio=new Audio(url);
+    resume();
+  };
+  for(const type of ['pause','waiting','seeking','ended'])video.addEventListener(type,()=>session.audio?.pause());
+  for(const type of ['timeupdate','ratechange'])video.addEventListener(type,sync);
+  video.addEventListener('playing',resume);
+  label();
 }
 async function watch(g,stage,reset){
   // A second trailer always releases the previous stream, including a pending HLS import.
@@ -52,6 +89,7 @@ async function watch(g,stage,reset){
   video.onplaying=()=>{status.hidden=true};
   video.onerror=fail;
   stage.replaceChildren(video,status);
+  if(g.videoAudio)attachSound(session,g.videoAudio);
   if('IntersectionObserver' in window){
     session.observer=new IntersectionObserver(([entry])=>{
       if(!entry.isIntersecting&&!document.fullscreenElement)video.pause();

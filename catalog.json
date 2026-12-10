@@ -54,7 +54,11 @@
         "ram": "1024 МБ",
         "disk": "150 МБ",
         "russian": true
-      }
+      },
+      "reviews": 118,
+      "posPct": 74,
+      "ratingsChecked": "2026-12-10",
+      "criticChecked": "2026-12-10"
     },
     {
       "title": "Last Room",
@@ -110,7 +114,11 @@
         "ram": "4 ГБ",
         "disk": "5 МБ",
         "russian": true
-      }
+      },
+      "reviews": 982,
+      "posPct": 74,
+      "ratingsChecked": "2026-12-10",
+      "criticChecked": "2026-12-10"
     },
     {
       "title": "Battle Ram",
@@ -167,7 +175,11 @@
         "ram": "2 ГБ",
         "disk": "100 МБ",
         "russian": true
-      }
+      },
+      "reviews": 2211,
+      "posPct": 85,
+      "ratingsChecked": "2026-12-10",
+      "criticChecked": "2026-12-10"
     },
     {
       "title": "GigaBash",
@@ -189,7 +201,7 @@
       "slug": "gigabash",
       "missing": null,
       "expired": false,
-      "video": "https://video.akamai.steamstatic.com/store_trailers/1546400/2111568734/4180457a3f33d0247f82f6905e513267fa291306/1783651506/hls_264_master.m3u8?t=1783651784",
+      "video": "https://video.akamai.steamstatic.com/store_trailers/1546400/764512/4d55dcaac3182d944813a734ef26a95fc9c1378a/1750699795/hls_264_master.m3u8?t=1727763743",
       "shots": [
         {
           "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1546400/ss_f12ddcb1f8c9394a8591d802b65b30c2f05ac1ef.1920x1080.jpg?t=1783651785",
@@ -226,7 +238,11 @@
         "ram": "6 ГБ",
         "disk": "15 ГБ",
         "russian": true
-      }
+      },
+      "reviews": 2004,
+      "posPct": 95,
+      "ratingsChecked": "2026-12-10",
+      "criticChecked": "2026-12-10"
     },
     {
       "title": "Strange Antiquities",
@@ -284,7 +300,12 @@
         "ram": "4 ГБ",
         "disk": "3 ГБ",
         "russian": true
-      }
+      },
+      "reviews": 3451,
+      "posPct": 95,
+      "ratingsChecked": "2026-12-10",
+      "metacritic": 81,
+      "criticChecked": "2026-12-10"
     },
     {
       "title": "Call of Juarez: Gunslinger",
@@ -307,7 +328,7 @@
       "slug": "call-of-juarez-gunslinger",
       "missing": null,
       "expired": false,
-      "video": "https://video.akamai.steamstatic.com/store_trailers/204450/160327/e161bf62f343ff6505b2f1bcab9e8b94397c8098/1750492808/hls_264_master.m3u8?t=1524844442",
+      "video": "https://video.akamai.steamstatic.com/store_trailers/204450/160324/3e82606af4933fc560da6b75e1249fca0934aea0/1750492799/hls_264_master.m3u8?t=1524844430",
       "shots": [
         {
           "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/204450/ss_14c9773f4d27f7111bf4588c7038a9a078224c66.1920x1080.jpg?t=1794323968",
@@ -340,7 +361,11 @@
         "ram": "2 ГБ",
         "disk": "5 ГБ",
         "russian": true
-      }
+      },
+      "metacritic": 79,
+      "reviews": 21230,
+      "posPct": 94,
+      "ratingsChecked": "2026-12-10"
     },
     {
       "title": "Dwarven Realms",
@@ -362,7 +387,7 @@
       "slug": "dwarven-realms",
       "missing": null,
       "expired": false,
-      "video": "https://video.akamai.steamstatic.com/store_trailers/2015240/1408470443/fc09d37aba43c3c1e6c5bef9c21786e310f702d1/1751067660/hls_264_master.m3u8?t=1796213596",
+      "video": "https://video.akamai.steamstatic.com/store_trailers/2015240/762264/ddabdcc5babecd239613a67c7a46e6e2199d19e3/1751067658/hls_264_master.m3u8?t=1727386629",
       "shots": [
         {
           "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2015240/ss_cb1e1e63c21efe1be18e625b70630034e7528c10.1920x1080.jpg?t=1796213597",
@@ -393,7 +418,11 @@
         "ram": "16 ГБ",
         "disk": "10 ГБ",
         "russian": true
-      }
+      },
+      "reviews": 2885,
+      "posPct": 80,
+      "ratingsChecked": "2026-12-10",
+      "criticChecked": "2026-12-10"
     },
     {
       "title": "Julai",
@@ -415,7 +444,28 @@
       "slug": "julai",
       "missing": null,
       "expired": false,
-      "checked": "2026-12-10"
+      "checked": "2026-12-10",
+      "video": "https://media-cdn.epicgames.com/159cecb1178e4691a25b728f546307e5/159cecb1178e4691a25b728f546307e5-medium.webm",
+      "videoAudio": "https://media-cdn.epicgames.com/159cecb1178e4691a25b728f546307e5/159cecb1178e4691a25b728f546307e5-audio.webm",
+      "shots": [
+        {
+          "image": "https://cdn1.epicgames.com/spt-assets/26bfcd380ea544fa85671bc2a8598fbc/julai-18v2x.jpg",
+          "thumb": "https://cdn1.epicgames.com/spt-assets/26bfcd380ea544fa85671bc2a8598fbc/julai-18v2x.jpg?h=338&w=600&resize=1"
+        },
+        {
+          "image": "https://cdn1.epicgames.com/spt-assets/26bfcd380ea544fa85671bc2a8598fbc/julai-105m5.jpg",
+          "thumb": "https://cdn1.epicgames.com/spt-assets/26bfcd380ea544fa85671bc2a8598fbc/julai-105m5.jpg?h=338&w=600&resize=1"
+        },
+        {
+          "image": "https://cdn1.epicgames.com/spt-assets/26bfcd380ea544fa85671bc2a8598fbc/julai-1ecb9.jpg",
+          "thumb": "https://cdn1.epicgames.com/spt-assets/26bfcd380ea544fa85671bc2a8598fbc/julai-1ecb9.jpg?h=338&w=600&resize=1"
+        },
+        {
+          "image": "https://cdn1.epicgames.com/spt-assets/26bfcd380ea544fa85671bc2a8598fbc/julai-1lag7.jpg",
+          "thumb": "https://cdn1.epicgames.com/spt-assets/26bfcd380ea544fa85671bc2a8598fbc/julai-1lag7.jpg?h=338&w=600&resize=1"
+        }
+      ],
+      "epicChecked": "2026-12-10"
     },
     {
       "title": "Zi",
@@ -437,7 +487,28 @@
       "slug": "zi",
       "missing": null,
       "expired": false,
-      "checked": "2026-12-10"
+      "checked": "2026-12-10",
+      "video": "https://media-cdn.epicgames.com/9c412ae712f1496095cfe96b9662c010/9c412ae712f1496095cfe96b9662c010-medium.webm",
+      "videoAudio": "https://media-cdn.epicgames.com/9c412ae712f1496095cfe96b9662c010/9c412ae712f1496095cfe96b9662c010-audio.webm",
+      "shots": [
+        {
+          "image": "https://cdn1.epicgames.com/spt-assets/46bc436a0a2144edbc86b1c43024eaed/zi-1ycli.png",
+          "thumb": "https://cdn1.epicgames.com/spt-assets/46bc436a0a2144edbc86b1c43024eaed/zi-1ycli.png?h=338&w=600&resize=1"
+        },
+        {
+          "image": "https://cdn1.epicgames.com/spt-assets/46bc436a0a2144edbc86b1c43024eaed/zi-nu789.jpg",
+          "thumb": "https://cdn1.epicgames.com/spt-assets/46bc436a0a2144edbc86b1c43024eaed/zi-nu789.jpg?h=338&w=600&resize=1"
+        },
+        {
+          "image": "https://cdn1.epicgames.com/spt-assets/46bc436a0a2144edbc86b1c43024eaed/zi-1l9us.jpg",
+          "thumb": "https://cdn1.epicgames.com/spt-assets/46bc436a0a2144edbc86b1c43024eaed/zi-1l9us.jpg?h=338&w=600&resize=1"
+        },
+        {
+          "image": "https://cdn1.epicgames.com/spt-assets/46bc436a0a2144edbc86b1c43024eaed/zi-1ktfh.jpg",
+          "thumb": "https://cdn1.epicgames.com/spt-assets/46bc436a0a2144edbc86b1c43024eaed/zi-1ktfh.jpg?h=338&w=600&resize=1"
+        }
+      ],
+      "epicChecked": "2026-12-10"
     },
     {
       "title": "Rulebound",
@@ -491,7 +562,11 @@
         "ram": "4 ГБ",
         "disk": "2 ГБ",
         "russian": false
-      }
+      },
+      "reviews": 7,
+      "posPct": 100,
+      "ratingsChecked": "2026-12-10",
+      "criticChecked": "2026-12-10"
     },
     {
       "title": "ANCIENT EVIL",
@@ -546,7 +621,11 @@
         "ram": "1 ГБ",
         "disk": "100 МБ",
         "russian": true
-      }
+      },
+      "reviews": 15,
+      "posPct": 66,
+      "ratingsChecked": "2026-12-10",
+      "criticChecked": "2026-12-10"
     },
     {
       "title": "My Darkest Witch",
@@ -598,7 +677,11 @@
         ],
         "ram": "1 ГБ",
         "russian": true
-      }
+      },
+      "reviews": 29,
+      "posPct": 68,
+      "ratingsChecked": "2026-12-10",
+      "criticChecked": "2026-12-10"
     },
     {
       "title": "Wondering Heart",
@@ -620,7 +703,26 @@
       "slug": "wondering-heart",
       "missing": null,
       "expired": false,
-      "checked": "2026-12-10"
+      "checked": "2026-12-10",
+      "shots": [
+        {
+          "image": "https://cdn1.epicgames.com/spt-assets/4b4d027289464943a73640029c3a2423/wondering-heart-1jvo9.jpg",
+          "thumb": "https://cdn1.epicgames.com/spt-assets/4b4d027289464943a73640029c3a2423/wondering-heart-1jvo9.jpg?h=338&w=600&resize=1"
+        },
+        {
+          "image": "https://cdn1.epicgames.com/spt-assets/4b4d027289464943a73640029c3a2423/wondering-heart-hbs3r.png",
+          "thumb": "https://cdn1.epicgames.com/spt-assets/4b4d027289464943a73640029c3a2423/wondering-heart-hbs3r.png?h=338&w=600&resize=1"
+        },
+        {
+          "image": "https://cdn1.epicgames.com/spt-assets/4b4d027289464943a73640029c3a2423/wondering-heart-1egul.png",
+          "thumb": "https://cdn1.epicgames.com/spt-assets/4b4d027289464943a73640029c3a2423/wondering-heart-1egul.png?h=338&w=600&resize=1"
+        },
+        {
+          "image": "https://cdn1.epicgames.com/spt-assets/4b4d027289464943a73640029c3a2423/wondering-heart-1g0iv.png",
+          "thumb": "https://cdn1.epicgames.com/spt-assets/4b4d027289464943a73640029c3a2423/wondering-heart-1g0iv.png?h=338&w=600&resize=1"
+        }
+      ],
+      "epicChecked": "2026-12-10"
     },
     {
       "title": "PInlody Midnight Gold",
@@ -642,7 +744,26 @@
       "slug": "pinlody-midnight-gold",
       "missing": null,
       "expired": false,
-      "checked": "2026-12-10"
+      "checked": "2026-12-10",
+      "shots": [
+        {
+          "image": "https://cdn1.epicgames.com/spt-assets/9659ffacb4dd49aa8b8a3c53be68a6fc/pinlody-midnight-gold-16u2o.jpg",
+          "thumb": "https://cdn1.epicgames.com/spt-assets/9659ffacb4dd49aa8b8a3c53be68a6fc/pinlody-midnight-gold-16u2o.jpg?h=338&w=600&resize=1"
+        },
+        {
+          "image": "https://cdn1.epicgames.com/spt-assets/9659ffacb4dd49aa8b8a3c53be68a6fc/pinlody-midnight-gold-11sqt.jpg",
+          "thumb": "https://cdn1.epicgames.com/spt-assets/9659ffacb4dd49aa8b8a3c53be68a6fc/pinlody-midnight-gold-11sqt.jpg?h=338&w=600&resize=1"
+        },
+        {
+          "image": "https://cdn1.epicgames.com/spt-assets/9659ffacb4dd49aa8b8a3c53be68a6fc/pinlody-midnight-gold-1l2k3.jpg",
+          "thumb": "https://cdn1.epicgames.com/spt-assets/9659ffacb4dd49aa8b8a3c53be68a6fc/pinlody-midnight-gold-1l2k3.jpg?h=338&w=600&resize=1"
+        },
+        {
+          "image": "https://cdn1.epicgames.com/spt-assets/9659ffacb4dd49aa8b8a3c53be68a6fc/pinlody-16n8q.jpg",
+          "thumb": "https://cdn1.epicgames.com/spt-assets/9659ffacb4dd49aa8b8a3c53be68a6fc/pinlody-16n8q.jpg?h=338&w=600&resize=1"
+        }
+      ],
+      "epicChecked": "2026-12-10"
     },
     {
       "title": "Leaper",
@@ -696,7 +817,11 @@
         "ram": "512 МБ",
         "disk": "150 МБ",
         "russian": true
-      }
+      },
+      "reviews": 34,
+      "posPct": 73,
+      "ratingsChecked": "2026-12-10",
+      "criticChecked": "2026-12-10"
     },
     {
       "title": "TTPK",
@@ -774,7 +899,11 @@
         "ram": "512 МБ",
         "disk": "300 МБ",
         "russian": false
-      }
+      },
+      "reviews": 47,
+      "posPct": 80,
+      "ratingsChecked": "2026-12-10",
+      "criticChecked": "2026-12-10"
     },
     {
       "title": "Mysterious House",
@@ -830,7 +959,11 @@
         "ram": "1 ГБ",
         "disk": "100 МБ",
         "russian": true
-      }
+      },
+      "reviews": 23,
+      "posPct": 91,
+      "ratingsChecked": "2026-12-10",
+      "criticChecked": "2026-12-10"
     },
     {
       "title": "Skull and Bones Deluxe Edition",
@@ -888,7 +1021,12 @@
         "Экшены",
         "Ролевые игры"
       ],
-      "developer": "Ubisoft Singapore"
+      "developer": "Ubisoft Singapore",
+      "reviews": 4776,
+      "posPct": 65,
+      "ratingsChecked": "2026-12-10",
+      "metacritic": 58,
+      "criticChecked": "2026-12-10"
     }
   ],
   "upcoming": [

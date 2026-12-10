@@ -1,13 +1,10 @@
 import {steamFacts} from './game-facts.mjs';
 
+import {storeJSON as feed,steamTrailer,updateStoreData} from './store-data.mjs';
+const key=s=>s.toLowerCase().replace(/[®™©]/g,'').replace(/[^\p{L}\p{N}]/gu,'');
+const web=u=>{try{const x=new URL(u);return x.protocol==='https:'&&!x.username&&!x.password?x.href:''}catch{return ''}};
+
 export async function collect(previous,editorial,now=Date.now()){
-  const feed=async (url,label)=>{
-    try{
-      const r=await fetch(url,{signal:AbortSignal.timeout(14000),headers:{'User-Agent':'ZeroDrop/1.0 (+https://muertosa.github.io/free-games/)'}});
-      if(!r.ok)throw Error(String(r.status));
-      return await r.json();
-    }catch(e){console.warn(label,e.message);return null}
-  };
   const [gp,ep,steam,gog]=await Promise.all([
     feed('https://www.gamerpower.com/api/giveaways?type=game&sort-by=value','GamerPower'),
     feed('https://store-site-backend-static-ipv4.ak.epicgames.com/freeGamesPromotions?locale=en-US&country=US&allowCountries=US','Epic'),
@@ -16,8 +13,6 @@ export async function collect(previous,editorial,now=Date.now()){
   ]);
   const eg=ep?.data?.Catalog?.searchStore?.elements;
   const rows=new Map(),upcoming=[];
-  const key=s=>s.toLowerCase().replace(/[®™©]/g,'').replace(/[^\p{L}\p{N}]/gu,'');
-  const web=u=>{try{const x=new URL(u);return x.protocol==='https:'&&!x.username&&!x.password?x.href:''}catch{return ''}};
   const iso=s=>Number.isFinite(Date.parse(s))?new Date(s).toISOString():null;
   function add(o){
     if(!o.title||!o.store||!web(o.url)||!o.id||!key(o.title)||!o.worth)return;
@@ -89,7 +84,9 @@ export async function collect(previous,editorial,now=Date.now()){
     if(!row.end&&old?.end&&((!row.day&&old.published===row.published)||row.day===old.day||row.day===old.end.slice(0,10)))row.end=old.end;
     const record={...old,...row,slug,summary:row.summary||old?.summary||'',appid:row.appid||old?.appid||0,ids:[...new Set([...(old?.ids||[]),...row.ids])],missing:null};
     // A verified app ID can arrive after an unsuccessful title search.
-    if(row.appid&&row.appid!==old?.appid)delete record.checked;
+    if(row.appid&&row.appid!==old?.appid){
+      for(const name of ['checked','ratingsChecked','criticChecked','metacritic','reviews','posPct','video','videoAudio','epicChecked','poster','shots','steamFacts'])delete record[name];
+    }
     record.end=row.end||null;
     record.day=row.day||record.end?.slice(0,10)||'';
     record.expired=!!(record.end&&Date.parse(record.end)<=now||!record.end&&record.day&&Date.parse(record.day+'T21:00Z')<=now);
@@ -103,7 +100,13 @@ export async function collect(previous,editorial,now=Date.now()){
     }
   }
   const games=[...map.values()];
-  const pending=games.filter(g=>!g.expired&&(!g.checked||now-Date.parse(g.checked)>7*86400000)).slice(0,24);
+  await enrichCatalog(games,now);
+  const calendar=available.ep?upcoming:previous.upcoming||[];
+  return {games,upcoming:calendar.filter(x=>Date.parse(x.start)>now).sort((a,b)=>a.start.localeCompare(b.start))};
+}
+
+export async function enrichCatalog(games,now=Date.now(),force=false){
+  const pending=games.filter(g=>!g.expired&&(force||!g.checked||now-Date.parse(g.checked)>(g.video?7:1)*86400000)).slice(0,24);
   const normalize=s=>s.trim().replace(/<[^>]*>/g,'').replace(/\s+/g,' ').slice(0,380);
   async function enrich(g){
     let id=g.appid;
@@ -126,10 +129,13 @@ export async function collect(previous,editorial,now=Date.now()){
       if(!d||d.type!=='game'||d.steam_appid!==id)return;
       g.appid=id;
       g.steamFacts=steamFacts(d);
-      const trailer=d.movies?.filter(m=>m.hls_h264||m.mp4?.max).sort((a,b)=>Number(/release trailer|gameplay trailer|story trailer/i.test(b.name))-Number(/release trailer|gameplay trailer|story trailer/i.test(a.name)))[0];
-      const stream=web(trailer?.hls_h264||trailer?.mp4?.max);
-      if(stream&&new URL(stream).hostname.endsWith('.steamstatic.com'))g.video=stream;
-      g.shots=(d.screenshots||[]).slice(0,4).map(s=>({image:web(s.path_full),thumb:web(s.path_thumbnail)})).filter(s=>s.image&&s.thumb);
+      if(Number.isInteger(d.metacritic?.score)&&d.metacritic.score>0&&d.metacritic.score<=100){
+        g.metacritic=d.metacritic.score;
+        delete g.criticChecked;
+      }
+      const stream=steamTrailer(d.movies);
+      if(stream){g.video=stream;delete g.videoAudio}
+      if(d.screenshots?.length)g.shots=(d.screenshots||[]).slice(0,4).map(s=>({image:web(s.path_full),thumb:web(s.path_thumbnail)})).filter(s=>s.image&&s.thumb);
       g.poster=base!==g.title&&g.cover?g.cover:web(d.header_image);
       g.genre=(d.genres||[]).map(t=>t.description).slice(0,3);
       g.developer=d.developers?.[0]||'';
@@ -138,6 +144,5 @@ export async function collect(previous,editorial,now=Date.now()){
     g.checked=new Date(now).toISOString().slice(0,10);
   }
   for(let i=0;i<pending.length;i+=3)await Promise.all(pending.slice(i,i+3).map(enrich));
-  const calendar=available.ep?upcoming:previous.upcoming||[];
-  return {games,upcoming:calendar.filter(x=>Date.parse(x.start)>now).sort((a,b)=>a.start.localeCompare(b.start))};
+  await updateStoreData(games,now,feed);
 }

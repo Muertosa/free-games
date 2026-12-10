@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import {origin,detail,steamKeys,epicCalendar,spotlight} from './templates.mjs';
+import {origin,detail,steamKeys,epicCalendar,spotlight,ratingHtml} from './templates.mjs';
+import {steamTrailer,updateStoreData} from './store-data.mjs';
 import {collect} from './collect.mjs';
 import {steamFacts} from './game-facts.mjs';
 
@@ -18,6 +19,7 @@ for(const p of paths){
   const html=read(p+'index.html');
   assert.equal((html.match(/gtag\('config', 'G-62LT5H19BP'\)/g)||[]).length,1,p);
   assert.equal((html.match(/'telegram_click'/g)||[]).length,1,p);
+  assert.equal((html.match(/src="[^"]*alerts\.js\?v=/g)||[]).length,1,p);
   assert(!/noindex/i.test(html.match(/<head>[\s\S]*?<\/head>/)[0]),p);
   const title=html.match(/<title>(.+?)<\/title>/)?.[1];
   assert(title&&!titles.has(title),'Duplicate or missing title '+p);titles.add(title);
@@ -40,6 +42,7 @@ for(const p of paths){
     const original=games.find(game=>game.slug===slug);
     assert(original&&media.has(slug),'Missing gallery data for '+slug);
     assert.equal(media.get(slug).video,original.video);
+    assert.equal(media.get(slug).videoAudio,original.videoAudio);
     assert.deepEqual(media.get(slug).shots,original.shots);
   }
   for(const name of ['favicon.svg','favicon.ico','favicon-96x96.png','apple-touch-icon.png','site.webmanifest']){
@@ -92,7 +95,20 @@ for(const g of games){
   if(g.expired)assert(!html.includes('class="zd-explain zd-claim"'),g.title);
   assert(html.includes(`class="zd-shot" data-gallery="${g.slug}"`));
   if(!g.expired)assert(snapshot.includes(`data-gallery="${g.slug}"`));
-  assert(!g.video||new URL(g.video).hostname.endsWith('.steamstatic.com'));
+  if(g.video){
+    const video=new URL(g.video);
+    assert.equal(video.protocol,'https:');
+    if(g.store==='Epic Games'&&video.hostname==='media-cdn.epicgames.com')assert(/\.(webm|mp4)$/.test(video.pathname));
+    else assert(video.hostname.endsWith('.steamstatic.com'));
+  }
+  if(g.videoAudio){
+    const audio=new URL(g.videoAudio);
+    assert(audio.origin==='https://media-cdn.epicgames.com'&&audio.pathname.endsWith('.webm')&&new URL(g.video).origin===audio.origin);
+  }
+  if(g.reviews||g.metacritic){
+    assert(ratingHtml(g)&&html.includes(ratingHtml(g)),g.title+' missing ratings');
+    if(!g.expired)assert(snapshot.includes(ratingHtml(g)));
+  }
   assert.equal(html.includes('class="zd-btn grab"'),!g.expired,g.title);
   if(g.expired)assert(html.includes('Раздача завершена.'));
   assert(read('games/index.html').includes('/games/'+g.slug+'/'));
@@ -101,6 +117,23 @@ assert.equal((home.match(/data-kind="start"/g)||[]).length,upcoming.length);
 console.log(`OK: ${paths.length} URLs with metadata and internal links, ${upcoming.length} upcoming giveaways.`);
 const now=Date.parse('2026-01-07T12:00:00Z');
 const day=86400000;
+assert.match(ratingHtml({metacritic:79}),/Metacritic.*79<\/em> баллов из 100/);
+assert.match(ratingHtml({reviews:21,posPct:0}),/0%.*21 отзыв</);
+assert.equal(ratingHtml({reviews:0,metacritic:0,posPct:0}),'');
+assert.equal(steamTrailer([{hls_h264:'https://video.steamstatic.com.invalid/a.m3u8'}]),undefined);
+assert.equal(steamTrailer([{name:'DLC Trailer',mp4:{max:'https://a.steamstatic.com/dlc.mp4'}},{name:'Gameplay',mp4:{'480':'https://a.steamstatic.com/ok.mp4'}}]),'https://a.steamstatic.com/ok.mp4');
+const testStats={appid:342,metacritic:60};
+const testEpic={store:'Epic Games',url:'https://store.epicgames.com/p/example',ids:['ep-'+'1'.repeat(32)]};
+const mockStore=async url=>url.includes('GetItems')?{response:{store_items:[{success:1,type:0,appid:342,reviews:{summary_filtered:{review_count:43,percent_positive:89}}}]}}:
+  {_id:'1'.repeat(32),videos:[{outputs:[{contentType:'video/webm',height:720,url:'https://media-cdn.epicgames.com/clip.webm'}]}]};
+await updateStoreData([testStats,testEpic],now,mockStore);
+assert.equal(testStats.reviews,43);assert.equal(testStats.posPct,89);
+assert.equal(testEpic.video,'https://media-cdn.epicgames.com/clip.webm');
+await updateStoreData([testStats],now+day,async()=>null);
+assert.equal(testStats.reviews,43);
+const mismatch={...testEpic,video:null,epicChecked:null,ids:['ep-'+'2'.repeat(32)]};
+await updateStoreData([mismatch],now,mockStore);
+assert(!mismatch.video);
 const fixture={id:998887,title:'Test <One> (Steam) Giveaway',status:'Active',type:'Game',platforms:'PC, Steam',worth:'$10',open_giveaway_url:'https://www.gamerpower.com/open/test',end_date:'2026-01-09 23:59:00'};
 const mock=(items,discount,broken=false,revealed=false)=>async url=>{
   if(broken&&url.includes('gamerpower'))return {ok:false,status:503};
