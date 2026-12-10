@@ -25,8 +25,11 @@ svg{width:1.25rem;height:1.25rem;flex:none}
 nav{gap:clamp(1.5rem,3.1vw,3.5rem);font-weight:500}
 nav a{padding-block:.75rem}
 .telegram,.primary,.secondary{justify-content:center;border-radius:100px;font-weight:600;gap:.67rem;white-space:nowrap}
-.telegram{min-height:3rem;padding:0 1.25rem;background:var(--paper);color:var(--ink);gap:.625rem}
-.telegram svg,.secondary svg{width:1.25rem;height:1.25rem}
+.telegram{min-height:3rem;padding:0 1.25rem 0 1.125rem;background:var(--paper);color:var(--ink);gap:.5rem}
+.secondary svg{width:1.25rem;height:1.25rem}
+/* Use the 96px alpha mask rendered from art/telegram.svg for smooth small diagonals in Chrome. */
+.tg-plane{display:inline-block;flex:none;width:1.5rem;height:1.5rem;background-color:currentColor;-webkit-mask:url(art/telegram.png) center/contain no-repeat;mask:url(art/telegram.png) center/contain no-repeat;pointer-events:none}
+@media(forced-colors:active){.tg-plane{forced-color-adjust:none;color:LinkText}}
 .showcase{--scene-color:var(--gold);--base:76%;position:relative;isolation:isolate;overflow:hidden;touch-action:pan-y pinch-zoom;height:clamp(41rem, min(89svh,55vw),59rem);background:#040915}
 .showcase[data-scene="1"]{--scene-color:#ff9543}
 .showcase[data-scene="2"]{--scene-color:#c4ff47}
@@ -96,7 +99,7 @@ nav a{padding-block:.75rem}
   .brand{font-size:1.3rem;gap:.42rem}
   .brand svg{width:2rem}
   .telegram{min-height:2.75rem;font-size:.9375rem;padding:0 .9375rem;gap:.5rem}
-  .telegram svg{width:1.125rem;height:1.125rem}
+  .telegram .tg-plane{width:1.25rem;height:1.25rem}
   .scene picture,.pad picture{width:100%;height:60%;left:0;mask-image:linear-gradient(#000 63%, transparent 100%)}
   .scene picture img{object-position:98% 40%}
   .rally picture img{object-position:95% 40%}
@@ -111,14 +114,14 @@ nav a{padding-block:.75rem}
   .primary,.secondary{height:3.25rem;padding:0 .8rem;min-width:0;font-size:clamp(.89rem,3.57vw,1rem);gap:.44rem}
   .primary{flex:1.25}
   .secondary{flex:1}
-  .primary svg{width:1.05rem}
+  .primary .tg-plane{width:1.125rem;height:1.125rem}
   .switches{bottom:1.58rem;gap:.8rem;justify-content:center}
   .switches button:not(.dots button){height:2.75rem;width:2.75rem}
   .embers{width:144%;left:-57%;top:0;height:59%}
 }
 @media(max-width:365px){
   .primary,.secondary{padding:0 .58rem;font-size:.85rem}
-  .primary svg{display:none}
+  .primary .tg-plane{display:none}
   .poster,.pad .poster{font-size:3.65rem}
   .intro{font-size:.97rem}
 }

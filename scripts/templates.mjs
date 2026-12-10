@@ -40,7 +40,7 @@ export function ratingHtml(game,linkSource=true){
 }
 
 const mediaOf=({slug,title,video,videoAudio,poster,cover,appid,shots})=>({slug,title,video,videoAudio,poster,cover,appid,shots});
-const channel='<a class="zd-btn zd-channel" href="https://t.me/ZeroDropGames" target="_blank" rel="noopener noreferrer" aria-label="Раздачи в Telegram — канал Zero Drop"><svg aria-hidden="true"><use href="#plane"/></svg>Раздачи в Telegram</a>';
+const channel='<a class="zd-btn zd-channel" href="https://t.me/ZeroDropGames" target="_blank" rel="noopener noreferrer" aria-label="Раздачи в Telegram — канал Zero Drop"><i class="tg-plane" aria-hidden="true"></i>Раздачи в Telegram</a>';
 const link=(g,label='Забрать игру')=>`<a class="zd-btn grab" href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">${label} <span aria-hidden="true">↗</span></a>`;
 const hubLinks=`<div class="zd-hubs"><a href="${base}steam/">Раздачи Steam</a><a href="${base}steam/keys/">Ключи Steam</a><a href="${base}epic-games/">Раздачи Epic Games</a><a href="${base}epic-games/calendar/">Расписание Epic Games</a><a href="${base}games/">Все игры и архив</a></div>`;
 const picture=(g,lazy=true)=>`<img src="${esc(image(g))}" alt="" ${lazy?'loading="lazy"':''} referrerpolicy="no-referrer">`;
@@ -104,12 +104,12 @@ function page({title,desc,path,html,photo,schema,game,symbols,upcoming=[],media=
 <link rel="icon" type="image/svg+xml" sizes="any" href="${base}favicon.svg?v=zd2">
 <link rel="apple-touch-icon" sizes="180x180" href="${base}apple-touch-icon.png?v=zd2">
 <link rel="manifest" href="${base}site.webmanifest?v=zd2">
-<link rel="stylesheet" href="${base}freegamer.css?v=controls2"><link rel="stylesheet" href="${base}discovery.css?v=ratings2">
+<link rel="stylesheet" href="${base}freegamer.css?v=controls3"><link rel="stylesheet" href="${base}discovery.css?v=ratings3">
 <script defer src="${base}alerts.js?v=1"></script>
 <meta property="og:title" content="${esc(title)} | Zero Drop"><meta property="og:site_name" content="Zero Drop"><meta property="og:url" content="${canonical}"><meta property="og:type" content="website"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${esc(photo||origin+'art/share.jpg')}"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${json({'@context':'https://schema.org','@type':'WebPage',name:title,description:desc,url:canonical,inLanguage:'ru',breadcrumb,...schema})}</script>
 </head><body class="zd-inside">${symbols}
-<header class="frame top"><a class="brand" href="${base}"><svg aria-hidden="true"><use href="#logo"/></svg>Zero Drop</a><nav><a href="${base}#games">Раздачи</a><a href="${base}#calendar">Календарь</a></nav><a class="telegram" href="https://t.me/ZeroDropGames" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#plane"/></svg>Telegram</a></header>
+<header class="frame top"><a class="brand" href="${base}"><svg aria-hidden="true"><use href="#logo"/></svg>Zero Drop</a><nav><a href="${base}#games">Раздачи</a><a href="${base}#calendar">Календарь</a></nav><a class="telegram" href="https://t.me/ZeroDropGames" target="_blank" rel="noopener"><i class="tg-plane" aria-hidden="true"></i>Telegram</a></header>
 <main class="frame zd-main"><a class="zd-back" href="${base}#games">← Все раздачи</a>${parent?`<a class="zd-back" href="${base+parent[0]}">${parent[1]}</a>`:''}${html}${hubLinks}</main>
 <script id="zd-data" type="application/json">${json({games:game?[game]:[],upcoming,media:media.map(mediaOf)})}</script><script src="${base}discovery.js?v=ratings1"></script></body></html>\n`;
 }

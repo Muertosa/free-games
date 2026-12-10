@@ -52,7 +52,7 @@
 .zd-teaser strong{font-size:1rem;margin-top:.25rem}
 .zd-card-tools{gap:.85rem;flex-wrap:wrap}
 .zd-card-tools a{display:inline-flex;align-items:center;min-height:2rem;font-size:.88rem;color:var(--accent2);font-weight:550;gap:.38rem}
-.zd-card-tools svg{width:1em;height:1em}
+.zd-card-tools .tg-plane{width:1.125rem;height:1.125rem}
 .zd-card-tools a:hover,.zd-hubs a:hover,.zd-follow a:hover{text-decoration:underline;text-underline-offset:.25em}
 #calendar{padding-top:2.8rem;margin-top:1.6rem}
 #calendar h2{font-size:clamp(1.8rem,3.25vw,2.75rem)}
@@ -72,7 +72,7 @@
 .zd-event time b{display:block;font-size:1.18rem;color:var(--text);letter-spacing:-.02em}
 .zd-event h3{font-size:clamp(1rem,1.7vw,1.45rem);letter-spacing:-.03em;line-height:1.2;margin:.2rem 0}
 .zd-btn.zd-channel{color:var(--text);border-color:var(--border);background:transparent}
-.zd-channel svg{color:var(--accent2)}
+.zd-channel .tg-plane{width:1.25rem;height:1.25rem;color:var(--accent2)}
 .zd-btn.zd-channel:hover{border-color:var(--accent2);color:var(--accent2)}
 .zd-event[data-kind=start] small,.zd-heading a,.zd-follow a,.zd-ended a{color:var(--accent2)}
 .zd-none{padding:1rem 0;color:var(--text2)}
