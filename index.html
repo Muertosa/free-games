@@ -1353,7 +1353,7 @@ function renderHero(activeList){
   var badges='<span class="badge b-'+esc(top.store)+'">'+(top.store||'other').toUpperCase()+'</span>';
   if(top.worth>0)badges+='<span class="badge b-val">$'+top.worth.toFixed(0)+'</span>';
   if(top.hot)badges+='<span class="badge b-hot">🔥 HOT</span>';
-  if(isEn(top))badges+='<span class="badge b-ending">⚡ СКОРО</span>';
+  if(isEn(top))badges+='<span class="badge b-ending">⚡ СКОРО КОНЧИТСЯ</span>';
   var cdHtml='';
   if(c){
     if(c.x)cdHtml='<div class="hero-cd cde">⏰ Раздача закончилась</div>';
@@ -1587,7 +1587,7 @@ function fCard(g,i){
   var cents=priceCents(g.worth);
   if(cents)b+='<span class="badge b-val">'+(fTab==='taken'?'Экономия ':'')+formatUsd(cents)+'</span>';
   else if(fTab==='taken')b+='<span class="badge">Цена неизвестна</span>';
-  if(en&&!xp)b+='<span class="badge b-ending">⚡ СКОРО</span>';
+  if(en&&!xp)b+='<span class="badge b-ending">⚡ СКОРО КОНЧИТСЯ</span>';
   else if(isNw(g))b+='<span class="badge b-new">Новая</span>';
   if(xp)b+='<span class="badge b-expired">⏰ ИСТЕКЛО</span>';
   if(tk&&fTab!=='taken')b+='<span class="badge b-taken">✓ ЗАБРАНО</span>';
