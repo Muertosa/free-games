@@ -22,6 +22,15 @@ for(const p of paths){
   assert(html.includes(`rel="canonical" href="${origin+p}"`),p);
   assert(html.includes('name="description" content="'),p);
   assert(html.includes('https://t.me/ZeroDropGames'),p);
+  assert(!html.includes('data-video=')&&!html.includes('data-shot='),'Stale separate media control '+p);
+  const payload=JSON.parse(html.match(/<script id="zd-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+  const media=new Map([...payload.games,...(payload.media||[])].map(item=>[item.slug,item]));
+  for(const [,slug] of html.matchAll(/data-gallery="([a-z0-9-]+)"/g)){
+    const original=games.find(game=>game.slug===slug);
+    assert(original&&media.has(slug),'Missing gallery data for '+slug);
+    assert.equal(media.get(slug).video,original.video);
+    assert.deepEqual(media.get(slug).shots,original.shots);
+  }
   for(const name of ['favicon.svg','favicon.ico','favicon-96x96.png','apple-touch-icon.png','site.webmanifest']){
     assert(html.includes('href="/free-games/'+name+'?v=zd2"'),p+' missing '+name);
   }
@@ -41,6 +50,8 @@ for(const g of games){
   assert.equal(snapshot.includes('/games/'+g.slug+'/'),!g.expired,g.slug);
   assert.equal(keys.includes('/games/'+g.slug+'/'),!!(g.store==='Steam'&&g.keys&&!g.expired),g.slug);
   const html=read(`games/${g.slug}/index.html`);
+  assert(html.includes(`class="zd-shot" data-gallery="${g.slug}"`));
+  if(!g.expired)assert(snapshot.includes(`data-gallery="${g.slug}"`));
   assert(!g.video||new URL(g.video).hostname.endsWith('.steamstatic.com'));
   assert.equal(html.includes('class="zd-btn grab"'),!g.expired,g.title);
   if(g.expired)assert(html.includes('Раздача завершена.'));

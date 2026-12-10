@@ -195,15 +195,15 @@
     {
       "title": "Strange Antiquities",
       "store": "Epic Games",
-      "id": "ep-72bd05148adb4e2cacb8b2efaa4c0297",
-      "source": "ep",
+      "id": "gp-3869",
+      "source": "gp",
       "worth": 17.99,
       "end": "2026-12-10T16:00:00.000Z",
       "day": "2026-12-10",
       "appid": 2885870,
       "summary": "В антикварной лавке Андермира тебе доверили странные реликвии. Сверяй гравировки со справочниками, находи скрытые свойства предметов и решай, что предложить каждому посетителю.",
       "url": "https://store.epicgames.com/p/strange-antiquities-e37660",
-      "cover": "https://cdn1.epicgames.com/spt-assets/d0e3b7c3690c485ca7a435d298262ab2/strange-antiquities-1kl5s.png",
+      "cover": "https://www.gamerpower.com/offers/1b/6b119210cd1c2.jpg",
       "keys": false,
       "published": "2026-12-03",
       "ids": [
@@ -212,7 +212,7 @@
       ],
       "slug": "strange-antiquities",
       "missing": null,
-      "expired": false,
+      "expired": true,
       "video": "https://video.akamai.steamstatic.com/store_trailers/2885870/958252371/a61bf3dcc86ccf7acfc9facc258c6a0fcfea405f/1758117657/hls_264_master.m3u8?t=1758119729",
       "shots": [
         {
@@ -725,12 +725,12 @@
   ],
   "upcoming": [
     {
-      "title": "Skull and Bones Deluxe Edition",
-      "mystery": false,
-      "start": "2026-12-10T16:00:00.000Z",
+      "title": "Секретная игра Epic Games",
+      "mystery": true,
+      "start": "2026-12-17T16:00:00.000Z",
       "store": "Epic Games",
-      "url": "https://store.epicgames.com/p/skull-and-bones--deluxe-edition",
-      "cover": "https://cdn1.epicgames.com/offer/0c05e0889c3e42a4be1d81077d6e653a/EGST_Edition_Thumbnail_1920X1080_1920x1080-2d37d0c820514baa97ee137291b9b4c9"
+      "url": "https://store.epicgames.com/ru/free-games",
+      "cover": ""
     }
   ]
 }

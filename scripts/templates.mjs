@@ -7,7 +7,7 @@ const deadline=g=>g.end?when(g.end)+' МСК':g.day?day(g.day)+' · время �
 const href=g=>base+'games/'+g.slug+'/';
 const image=g=>g.poster||g.cover||base+'art/pad-small.webp';
 const hero=g=>g.shots?.[0]?.image||image(g);
-const vid=g=>g.video?`<button type="button" class="zd-btn watch" data-video="${esc(g.slug)}"><i></i>Трейлер</button>`:'';
+const mediaOf=({slug,title,video,poster,cover,appid,shots})=>({slug,title,video,poster,cover,appid,shots});
 const bell=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 10a6.5 6.5 0 0 1 13 0c0 4 2 5 2 7h-17c0-2 2-3 2-7zM10 20q2 3 4 0M12 2v1.5"/></svg>`;
 const remind=(g,key=g.slug)=>`<button class="zd-btn remind" type="button" data-remind="${esc(key)}">${bell}Напомнить в Telegram</button>`;
 const link=(g,label='Забрать игру')=>`<a class="zd-btn grab" href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">${label} <span aria-hidden="true">↗</span></a>`;
@@ -17,7 +17,7 @@ const picture=(g,lazy=true)=>`<img src="${esc(image(g))}" alt="" ${lazy?'loading
 const fmt=g=>`<span class="zd-time" data-until="${esc(g.end)}">${esc(deadline(g))}</span>`;
 function listing(games){
   if(!games.length)return '<p class="zd-muted">Пока нет подтверждённых раздач. Загляни в календарь или выбери другой магазин.</p>';
-  return `<div class="zd-list">${games.map(g=>`<a href="${href(g)}" ${g.expired?'':`data-list-end="${g.end||''}"`}>${picture(g)}<div><small>${esc(g.store)}${g.video?' · Трейлер':''}</small><strong>${esc(g.title)}</strong><span>${g.expired?'Раздача завершена':g.end||g.day?'До '+esc(deadline(g)):'Проверить условия'}</span></div></a>`).join('')}</div>`;
+  return `<div class="zd-list">${games.map(g=>`<div class="zd-tile" ${g.expired?'':`data-list-end="${g.end||''}"`}><div class="zd-tile-media" data-gallery="${esc(g.slug)}">${picture(g)}</div><a href="${href(g)}"><div><small>${esc(g.store)}</small><strong>${esc(g.title)}</strong><span>${g.expired?'Раздача завершена':g.end||g.day?'До '+esc(deadline(g)):'Проверить условия'}</span></div></a></div>`).join('')}</div>`;
 }
 const navCalendar='<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4m-9 7h1m3 0h1m3 0h1m-9 3h1m3 0h1"/></svg>';
 const info=(g)=>`<a class="zd-game-link" href="${href(g)}">${esc(g.title)}</a>`;
@@ -30,12 +30,12 @@ function spotlight(games,upcoming,now){
   const chosen=pool[Math.floor((now+10800000)/86400000)%short]||active[0];
   const side=last.length?last:ending.slice(0,3);
   const events=[...upcoming.map((e,i)=>({...e,key:'up-'+i,time:e.start,isStart:true})),...ending.map(g=>({...g,time:g.end,key:g.slug}))].sort((a,b)=>a.time.localeCompare(b.time));
-  const slides=chosen?`<article class="feature" data-feature-end="${chosen.end||''}">
+  const slides=chosen?`<article class="feature" data-gallery="${esc(chosen.slug)}" data-feature-end="${chosen.end||''}">
     <img class="feature-art" src="${esc(hero(chosen))}" alt="" referrerpolicy="no-referrer">
     <div class="feature-copy"><span class="feature-tag"><span aria-hidden="true">✦</span> Раздача дня</span>
     <div class="feature-text"><span class="feature-store">${esc(chosen.store)}${chosen.end?' · до '+esc(when(chosen.end))+' МСК':''}</span>
     <h2>${info(chosen)}</h2>
-    <div class="feature-actions">${link(chosen)}${vid(chosen)}</div></div></div></article>`:'';
+    <div class="feature-actions">${link(chosen)}</div></div></div></article>`:'';
   const featured=`<div class="zd-highlights">${slides}
    <div class="zd-side"><div class="zd-row"><h2>Последний шанс</h2><a class="jump-date" href="#calendar">${navCalendar}Календарь</a></div>
    <p>${last.length?'Закончатся в ближайшие 24 часа':'Ближайшие сроки окончания раздач'}</p>
@@ -50,11 +50,11 @@ function spotlight(games,upcoming,now){
     ${e.mystery?'<div class="zd-mystery" aria-hidden="true">?</div>':picture(e)}
     <div class="zd-event-name"><small>${e.isStart?'Старт':'Конец раздачи'} · ${esc(e.store)}</small><h3>${e.isStart?`<a href="${esc(e.url)}" rel="noopener" target="_blank">${esc(e.title)}</a>`:info(e)}</h3></div>${remind(e,e.key)}</div>`).join('')}
     <p class="zd-none"${events.length?' hidden':''}>Подтверждённых дат пока нет. Следим за объявлениями магазинов.</p></div></section>`;
-  const data={games:active.map(({shots,genre,developer,checked,missing,published,...g})=>g),upcoming,
+  const data={games:active.map(({genre,developer,checked,missing,published,...g})=>g),upcoming,
     ended:games.filter(g=>g.expired&&g.end&&now-Date.parse(g.end)<86400000).map(({ids,end,day})=>({ids,end,day}))};
   return {featured,calendar,data};
 }
-function page({title,desc,path,html,photo,schema,game,symbols,upcoming=[]}){
+function page({title,desc,path,html,photo,schema,game,symbols,upcoming=[],media=[]}){
   const canonical=origin+path;
   const parent=path.startsWith('steam/')&&path!=='steam/'?['steam/','Steam']:path.startsWith('epic-games/')&&path!=='epic-games/'?['epic-games/','Epic Games']:game?['games/','Все игры']:null;
   const trail=[['','Zero Drop'],...(parent?[parent]:[]),[path,game?.title||title]];
@@ -70,13 +70,13 @@ function page({title,desc,path,html,photo,schema,game,symbols,upcoming=[]}){
 <link rel="icon" type="image/svg+xml" sizes="any" href="${base}favicon.svg?v=zd2">
 <link rel="apple-touch-icon" sizes="180x180" href="${base}apple-touch-icon.png?v=zd2">
 <link rel="manifest" href="${base}site.webmanifest?v=zd2">
-<link rel="stylesheet" href="${base}freegamer.css"><link rel="stylesheet" href="${base}discovery.css">
+<link rel="stylesheet" href="${base}freegamer.css"><link rel="stylesheet" href="${base}discovery.css?v=gallery1">
 <meta property="og:title" content="${esc(title)} | Zero Drop"><meta property="og:site_name" content="Zero Drop"><meta property="og:url" content="${canonical}"><meta property="og:type" content="website"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${esc(photo||origin+'art/share.jpg')}"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${json({'@context':'https://schema.org','@type':'WebPage',name:title,description:desc,url:canonical,inLanguage:'ru',breadcrumb,...schema})}</script>
 </head><body class="zd-inside">${symbols}
 <header class="frame top"><a class="brand" href="${base}"><svg aria-hidden="true"><use href="#logo"/></svg>Zero Drop</a><nav><a href="${base}#games">Раздачи</a><a href="${base}#calendar">Календарь</a></nav><a class="telegram" href="https://t.me/ZeroDropGames" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#plane"/></svg>Telegram</a></header>
 <main class="frame zd-main"><a class="zd-back" href="${base}#games">← Все раздачи</a>${parent?`<a class="zd-back" href="${base+parent[0]}">${parent[1]}</a>`:''}${html}${hubLinks}</main>
-${modal}<script id="zd-data" type="application/json">${json({games:game?[game]:[],upcoming})}</script><script src="${base}discovery.js"></script></body></html>\n`;
+${modal}<script id="zd-data" type="application/json">${json({games:game?[game]:[],upcoming,media:media.map(mediaOf)})}</script><script src="${base}discovery.js?v=gallery1"></script></body></html>\n`;
 }
 function detail(g,symbols){
   const instructions=g.keys?'Открой страницу акции, проверь условия и получи ключ. В клиенте Steam выбери «Игры» → «Активировать в Steam» и введи его.':({
@@ -89,14 +89,13 @@ function detail(g,symbols){
   const title=g.expired?`${g.title} — прошедшая раздача в ${g.store}`:`${g.title} бесплатно в ${g.store} — как забрать игру`;
   const desc=g.expired?`Акция ${g.title} в ${g.store} закончилась. ${g.summary||'Посмотри другие бесплатные игры на ПК.'}`:`Где забрать ${g.title} на ПК в ${g.store}${g.end||g.day?' до '+deadline(g):''}. ${g.summary||instructions}`;
   const html=`<article class="zd-detail" data-expiry="${g.end||''}"><div class="detail-art">
-    <div class="zd-shot"><img src="${esc(hero(g))}" alt="${esc(g.title)}"></div>
-    ${g.shots?.length?`<div class="zd-thumbs">${g.shots.map((s,i)=>`<button aria-label="Показать кадр ${i+1}" data-shot="${esc(s.image)}" aria-pressed="${i===0}"><img src="${esc(s.thumb)}" alt=""></button>`).join('')}</div>`:''}
+    <div class="zd-shot" data-gallery="${esc(g.slug)}"><img src="${esc(hero(g))}" alt="${esc(g.title)}" referrerpolicy="no-referrer"></div>
     </div><div class="detail-content"><div class="feature-store">${esc(g.store)} · ПК</div><h1>${esc(g.title)}</h1>
     <p>${esc(g.summary||'Предложение для пользователей '+g.store+'. Проверь условия на странице игры до оформления заказа.')}</p>
     <div class="zd-terms">${g.developer?`<p>Разработчик <strong>${esc(g.developer)}</strong></p>`:''}${g.genre?.length?`<p>Жанр <strong>${esc(g.genre.join(', '))}</strong></p>`:''}
     <p>Срок <strong>${esc(deadline(g))}</strong></p></div>
     <div class="zd-ended"${g.expired?'':' hidden'}>Раздача завершена. <a href="${base}#games">Что можно забрать сейчас?</a></div>
-    <div class="feature-actions">${g.expired?'':link(g,g.keys?'Получить ключ':'Забрать в '+esc(g.store))}${vid(g)}</div>
+    <div class="feature-actions">${g.expired?'':link(g,g.keys?'Получить ключ':'Забрать в '+esc(g.store))}</div>
     ${!g.expired&&g.end?remind(g):''}</div></article>
     ${g.expired?'':`<section class="zd-explain"><h2>Как забрать ${esc(g.title)} бесплатно</h2><p>${esc(instructions)}</p></section>`}
     <p class="zd-follow">Следующую раздачу ищи в <a href="https://t.me/ZeroDropGames">Telegram-канале Zero Drop ↗</a></p>`;
@@ -109,7 +108,7 @@ function hub(store,games,symbols){
   const text=store==='Steam'?'Здесь собраны бесплатные раздачи в Steam и предложения с ключами. Проверь срок акции и способ получения на странице игры.':store?'Что раздают в Epic Games сейчас и когда появится следующая игра? Даты старта и окончания собраны в календаре.':'Выбери игру, чтобы открыть условия получения, скриншоты и доступные трейлеры. Прошедшие акции собраны отдельно.';
   const more=store==='Steam'?['steam/keys/','Где взять и как активировать ключ Steam']:store?['epic-games/calendar/','Что раздадут в Epic Games дальше']:['#calendar','Календарь раздач'];
   const html=`<div class="zd-heading"><h1>${title}</h1><p>${text} <a href="${base+more[0]}">${more[1]} →</a></p></div>${listing(active)}${past.length?`<h2 class="zd-archive">Прошедшие раздачи</h2>${listing(past)}`:''}`;
-  return page({title,desc:text,path:store==='Steam'?'steam/':store?'epic-games/':'games/',html,symbols,schema:{mainEntity:{'@type':'ItemList',itemListElement:active.map((g,i)=>({'@type':'ListItem',position:i+1,name:g.title,url:origin+'games/'+g.slug+'/'}))}}});
+  return page({title,desc:text,path:store==='Steam'?'steam/':store?'epic-games/':'games/',html,symbols,media:entries,schema:{mainEntity:{'@type':'ItemList',itemListElement:active.map((g,i)=>({'@type':'ListItem',position:i+1,name:g.title,url:origin+'games/'+g.slug+'/'}))}}});
 }
 
 function steamKeys(games,symbols){
@@ -125,7 +124,7 @@ function steamKeys(games,symbols){
     <p>Если Steam пишет, что код уже использован, проверь, в тот ли аккаунт ты вошёл. Если игры в библиотеке нет, обратись к организатору раздачи. Не публикуй код в комментариях и никому не передавай коды Steam Guard.</p>
     <p>При региональном ограничении сверь страну аккаунта со списком в условиях акции. <a href="https://help.steampowered.com/ru/faqs/view/2A12-9D79-C3D7-F870">Справка Steam об активации</a></p></section>
     <p class="zd-follow">Узнай о следующей раздаче в <a href="https://t.me/ZeroDropGames">Telegram-канале Zero Drop ↗</a></p>`;
-  return page({title,desc,html,symbols,path:'steam/keys/',photo:keys[0]?.poster||keys[0]?.cover});
+  return page({title,desc,html,symbols,path:'steam/keys/',media:keys,photo:keys[0]?.poster||keys[0]?.cover});
 }
 
 function epicCalendar(games,upcoming,symbols){
@@ -144,6 +143,6 @@ function epicCalendar(games,upcoming,symbols){
     <section class="zd-explain"><h2>Что значит «Секретная игра»?</h2><p>Иногда Epic заранее сообщает время начала акции, а название открывает позже. В этот момент мы заменяем заглушку обложкой и названием игры. Догадки и утечки в расписание не попадают.</p>
     <h2>Как забрать бесплатную игру в Epic Games</h2><p>После начала раздачи открой <a href="https://store.epicgames.com/ru/free-games">бесплатные игры Epic Games Store</a>, выбери игру и нажми «Получить». Проверь, что итоговая цена равна нулю, подтверди заказ и найди игру в библиотеке. Установить её можно позже.</p></section>
     <p class="zd-follow">Новые раздачи публикуем в <a href="https://t.me/ZeroDropGames">Telegram-канале Zero Drop ↗</a></p>`;
-  return page({title,desc,html,symbols,upcoming:events,path:'epic-games/calendar/',photo:events[0]?.cover});
+  return page({title,desc,html,symbols,upcoming:events,media:ending,path:'epic-games/calendar/',photo:events[0]?.cover});
 }
 export {spotlight,hub,detail,json,modal,hubLinks,origin,listing,steamKeys,epicCalendar};
