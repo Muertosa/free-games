@@ -28,11 +28,15 @@ function listing(games){
 }
 const navCalendar='<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4m-9 7h1m3 0h1m3 0h1m-9 3h1m3 0h1"/></svg>';
 const info=(g)=>`<a class="zd-game-link" href="${href(g)}">${esc(g.title)}</a>`;
+const storeRank=g=>g.store==='Steam'?0:g.store==='Epic Games'?1:2;
+const byStore=(a,b)=>storeRank(a)-storeRank(b)||b.worth-a.worth;
 function spotlight(games,upcoming,now){
-  const active=games.filter(g=>!g.expired);
+  const active=games.filter(g=>!g.expired).sort(byStore);
   const ending=active.filter(g=>g.end&&Date.parse(g.end)>now).sort((a,b)=>a.end.localeCompare(b.end));
   const last=ending.filter(g=>Date.parse(g.end)-now<=86400000);
-  const pool=active.filter(g=>g.video&&g.shots?.length&&(!g.end||Date.parse(g.end)>now+3600000)).sort((a,b)=>Number(!!b.end)-Number(!!a.end)||b.worth-a.worth||a.slug.localeCompare(b.slug));
+  // Rotate within the highest-priority store that has a suitable gallery.
+  const candidates=active.filter(g=>g.video&&g.shots?.length&&(!g.end||Date.parse(g.end)>now+3600000));
+  const pool=candidates.filter(g=>storeRank(g)===storeRank(candidates[0])).sort((a,b)=>Number(!!b.end)-Number(!!a.end)||b.worth-a.worth||a.slug.localeCompare(b.slug));
   const short=pool.filter(g=>g.end).length||Math.min(pool.length,5);
   const chosen=pool[Math.floor((now+10800000)/86400000)%short]||active[0];
   const side=last.length?last:ending.slice(0,3);
@@ -57,7 +61,7 @@ function spotlight(games,upcoming,now){
     ${e.mystery?'<div class="zd-mystery" aria-hidden="true">?</div>':picture(e)}
     <div class="zd-event-name"><small>${e.isStart?'Старт':'Конец раздачи'} · ${esc(e.store)}</small><h3>${e.isStart?`<a href="${esc(e.url)}" rel="noopener" target="_blank">${esc(e.title)}</a>`:info(e)}</h3></div>${remind(e,e.key)}</div>`).join('')}
     <p class="zd-none"${events.length?' hidden':''}>Подтверждённых дат пока нет. Следим за объявлениями магазинов.</p></div></section>`;
-  const data={games:active.map(({genre,developer,checked,missing,published,steamFacts,...g})=>g),upcoming,
+  const data={games:active.map(({genre,developer,checked,missing,steamFacts,...g})=>g),upcoming,
     ended:games.filter(g=>g.expired&&g.end&&now-Date.parse(g.end)<86400000).map(({ids,end,day})=>({ids,end,day}))};
   return {featured,calendar,data};
 }
@@ -147,7 +151,7 @@ function detail(g,symbols,games=[]){
 }
 function hub(store,games,symbols,upcoming=[]){
   const entries=games.filter(g=>!store||g.store===store);
-  const active=entries.filter(g=>!g.expired).sort((a,b)=>(a.end||a.day||'z').localeCompare(b.end||b.day||'z'));
+  const active=entries.filter(g=>!g.expired).sort(store?(a,b)=>(a.end||a.day||'z').localeCompare(b.end||b.day||'z'):byStore);
   const past=entries.filter(g=>g.expired).sort((a,b)=>(b.end||b.day||'').localeCompare(a.end||a.day||''));
   const path=store==='Steam'?'steam/':store?'epic-games/':'games/';
   let title,desc,body;
@@ -179,7 +183,7 @@ function hub(store,games,symbols,upcoming=[]){
   }else{
     title='Каталог игр на ПК и архив раздач';
     desc='Найди игру по названию, проверь, действует ли раздача, и открой её страницу со сроками, условиями и скриншотами. Завершённые акции собраны отдельно.';
-    body=`<p>Первыми показаны раздачи с ближайшим сроком окончания. Ниже собраны предложения без точной даты и прошедшие акции. Для поиска по названию открой <a href="${base}#games">поиск игр на главной</a>.</p></div>${listing(active)}`;
+    body=`<p>Сначала идут раздачи Steam, затем Epic Games и других магазинов. Прошедшие акции собраны внизу. Для поиска по названию открой <a href="${base}#games">поиск игр на главной</a>.</p></div>${listing(active)}`;
   }
   const archive=past.length?`<h2 class="zd-archive">Прошедшие раздачи</h2>${listing(past)}`:'';
   const html=`<div class="zd-heading"><h1>${title}</h1>${body}${archive}`;

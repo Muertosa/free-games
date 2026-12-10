@@ -1,11 +1,13 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import {origin,detail,steamKeys,epicCalendar} from './templates.mjs';
+import {origin,detail,steamKeys,epicCalendar,spotlight} from './templates.mjs';
 import {collect} from './collect.mjs';
 import {steamFacts} from './game-facts.mjs';
 
 const read=path=>fs.readFileSync(path,'utf8');
 const {games,upcoming}=JSON.parse(read('catalog.json'));
+const priority=g=>g.store==='Steam'?0:g.store==='Epic Games'?1:2;
+const active=games.filter(g=>!g.expired).sort((a,b)=>priority(a)-priority(b)||b.worth-a.worth);
 const paths=['','games/','steam/','epic-games/','steam/keys/','epic-games/calendar/',...games.map(g=>'games/'+g.slug+'/')];
 const actual=Array.from(read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]).sort();
 assert.deepEqual(actual,paths.map(p=>origin+p).sort());
@@ -43,6 +45,7 @@ for(const p of paths){
   for(const schema of schemas.filter(s=>s['@type']==='CollectionPage')){
     assert.equal(schema.url,origin+p);
     const items=schema.mainEntity.itemListElement;
+    if(!p||p==='games/')assert.deepEqual(items.slice(0,active.length).map(i=>i.url),active.map(g=>origin+'games/'+g.slug+'/'));
     assert.equal(items.length,schema.mainEntity.numberOfItems);
     assert.equal(new Set(items.map(i=>i.url)).size,items.length);
     items.forEach((item,i)=>{
@@ -61,6 +64,15 @@ assert.deepEqual(steamFacts({}),{modes:[],ram:undefined,disk:undefined,russian:u
 const specs=steamFacts({categories:[{id:2}],supported_languages:'English, русский',pc_requirements:{minimum:'<strong>Memory:</strong>2 GB RAM<br>Hard Drive: 5 GB'}});
 assert.deepEqual(specs,{modes:['одиночная игра'],ram:'2 ГБ',disk:'5 ГБ',russian:true});
 const snapshot=home.split('<!--zd:list-->')[1].split('<!--/zd:list-->')[0];
+for(const list of [snapshot,read('games/index.html').split('<h2 class="zd-archive">Прошедшие раздачи')[0]]){
+  assert.deepEqual(Array.from(list.matchAll(/class="zd-tile-media" data-gallery="([^"]+)"/g),m=>m[1]),active.map(g=>g.slug));
+}
+const offers=['Other','Epic Games','Steam'].map((store,i)=>({store,slug:'test-'+i,worth:99-i,video:'trailer',shots:[{}]}));
+for(const count of [3,2,1]){
+  const result=spotlight(offers.slice(0,count),[],Date.UTC(2026,0,1));
+  assert.deepEqual(result.data.games.map(g=>g.slug),offers.slice(0,count).reverse().map(g=>g.slug));
+  assert(result.featured.includes('data-gallery="test-'+(count-1)+'"'));
+}
 const keys=read('steam/keys/index.html');
 const epic=read('epic-games/calendar/index.html');
 assert.equal((epic.match(/data-kind="start"/g)||[]).length,upcoming.filter(e=>e.store==='Epic Games').length);
