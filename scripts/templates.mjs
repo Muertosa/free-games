@@ -10,7 +10,7 @@ const image=g=>g.poster||g.cover||base+'art/pad-small.webp';
 const hero=g=>g.shots?.[0]?.image||image(g);
 function coverImage(g,featured=false){
   const shot=g.shots?.[0];
-  const img=`<img${featured?' class="feature-art"':''} src="${esc(hero(g))}" alt="${featured?'':esc(g.title)}" referrerpolicy="no-referrer">`;
+  const img=`<img${featured?' class="feature-art"':' fetchpriority="high"'} src="${esc(hero(g))}" alt="${featured?'':esc(g.title)}" referrerpolicy="no-referrer">`;
   if(!shot?.thumb||!shot.image||!shot.thumb.includes('.600x338.'))return img;
   return `<picture class="zd-cover"><source media="(max-width: 560px)" srcset="${esc(shot.thumb)}">${img}</picture>`;
 }
@@ -163,7 +163,9 @@ function hub(store,games,symbols,upcoming=[]){
     <section class="zd-explain"><h2>Останется ли игра в библиотеке?</h2>
     <p>Открой предложение в Steam и проверь надпись рядом с кнопкой. Если магазин предлагает навсегда добавить игру на аккаунт, сделай это до окончания акции. Скачивать её сразу не нужно.</p>
     <p>Если указано, что играть можно только до определённой даты, доступ временный. При раздаче ключей сначала получи код у организатора. Запас может закончиться раньше срока.</p>
-    <p><a href="${base}steam/keys/">Как получить и активировать бесплатный ключ в Steam</a></p></section>`;
+    <p><a href="${base}steam/keys/">Как получить и активировать бесплатный ключ в Steam</a></p>
+    <h2>Как проверить, что игра уже на аккаунте?</h2>
+    <p>Открой <a href="https://store.steampowered.com/account/licenses/" target="_blank" rel="noopener">список лицензий Steam</a> в том аккаунте, где забирал игру. Найди её название и дату добавления. Если лицензия есть, а игры в библиотеке не видно, отключи фильтр «Только установленные» и проверь раздел «Скрытые игры» в меню «Вид».</p></section>`;
   }else if(store==='Epic Games'){
     title='Бесплатные игры Epic Games Store сегодня';
     desc='Что сейчас раздают в Epic Games Store на ПК и до какого числа можно забрать игры. Следующая бесплатная игра, даты и время по Москве.';

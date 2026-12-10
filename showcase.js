@@ -7,11 +7,33 @@ const dots = [...switches.querySelectorAll('.dots button')];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 let current = 0;
 let running = [];
+// Keep the first poster ahead of the two hidden slides on slow connections.
+function loadPoster(scene) {
+  const source = scene.querySelector('source[data-srcset]');
+  if (!source) return;
+  const img = scene.querySelector('img');
+  source.srcset = source.dataset.srcset;
+  img.src = img.dataset.src;
+  source.removeAttribute('data-srcset');
+  img.removeAttribute('data-src');
+}
+function warmPosters() {
+  scenes.slice(1).forEach(loadPoster);
+}
+const first = scenes[0].querySelector('img');
+if (first.complete) warmPosters();
+else {
+  first.addEventListener('load', warmPosters, {once:true});
+  first.addEventListener('error', warmPosters, {once:true});
+}
+switches.addEventListener('pointerenter', warmPosters, {once:true});
+switches.addEventListener('focusin', warmPosters, {once:true});
 switches.hidden = false;
 
 function slideTo(index, direction) {
   const next = (index + scenes.length) % scenes.length;
   if (next === current) return;
+  loadPoster(scenes[next]);
   for (const animation of running) animation.cancel();
   running = [];
   scenes.forEach((el, i) => {
