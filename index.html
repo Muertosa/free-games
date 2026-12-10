@@ -23,6 +23,13 @@
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'G-62LT5H19BP');
+  document.addEventListener('click',function(event){
+    var link=event.target.closest('a[href="https://t.me/ZeroDropGames"]');
+    if(!link)return;
+    gtag('event','telegram_click',{
+      destination:'ZeroDropGames',placement:link.closest('header')?'header':link.closest('.showcase')?'cover':link.closest('.zd-follow')?'article':'info'
+    });
+  },true);
 </script>
 <!-- Open Graph -->
 <meta property="og:type" content="website">
@@ -396,7 +403,9 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
     <button class="tool-btn" id="themeBtn" aria-label="Переключить цветовую тему">Тема</button>
     </div>
     <div id="sharedBanner"></div>
-    <div id="fO"><p class="empty">Проверяем раздачи…</p></div>
+    <div id="fO"><!--zd:list-->
+<div class="zd-list"><a href="/free-games/games/best-plumber/" data-list-end=""><img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1166580/header.jpg?t=1707532308" alt="" loading="lazy" referrerpolicy="no-referrer"><div><small>IndieGala · Трейлер</small><strong>Best Plumber</strong><span>Проверить условия</span></div></a><a href="/free-games/games/last-room/" data-list-end=""><img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1334010/0f2d3b885589bda8590a0d6588da35acdc6b7372/header.jpg?t=1772130033" alt="" loading="lazy" referrerpolicy="no-referrer"><div><small>IndieGala · Трейлер</small><strong>Last Room</strong><span>Проверить условия</span></div></a><a href="/free-games/games/battle-ram/" data-list-end=""><img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1262060/header.jpg?t=1779411066" alt="" loading="lazy" referrerpolicy="no-referrer"><div><small>IndieGala · Трейлер</small><strong>Battle Ram</strong><span>Проверить условия</span></div></a><a href="/free-games/games/gigabash/" data-list-end=""><img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1546400/ae0f1d006f8b75960ff860cb3e4a40dd629d78e7/header.jpg?t=1783651785" alt="" loading="lazy" referrerpolicy="no-referrer"><div><small>STOVE · Трейлер</small><strong>GigaBash</strong><span>Проверить условия</span></div></a><a href="/free-games/games/strange-antiquities/" data-list-end="2026-12-10T16:00:00.000Z"><img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2885870/7ae4a67e90472e7324a7c32ad2ac1dad14bea103/header.jpg?t=1794848784" alt="" loading="lazy" referrerpolicy="no-referrer"><div><small>Epic Games · Трейлер</small><strong>Strange Antiquities</strong><span>До 10 декабря в 19:00 МСК</span></div></a><a href="/free-games/games/call-of-juarez-gunslinger/" data-list-end="2026-12-11T18:00:00.000Z"><img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/204450/header.jpg?t=1794323968" alt="" loading="lazy" referrerpolicy="no-referrer"><div><small>Steam · Трейлер</small><strong>Call of Juarez: Gunslinger</strong><span>До 11 декабря в 21:00 МСК</span></div></a><a href="/free-games/games/dwarven-realms/" data-list-end=""><img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2015240/header.jpg?t=1796213597" alt="" loading="lazy" referrerpolicy="no-referrer"><div><small>Steam · Трейлер</small><strong>Dwarven Realms</strong><span>Проверить условия</span></div></a><a href="/free-games/games/julai/" data-list-end="2026-12-14T19:00:00.000Z"><img src="https://www.gamerpower.com/offers/1b/6b16dd6860538.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><div><small>Epic Games</small><strong>Julai</strong><span>До 14 декабря в 22:00 МСК</span></div></a><a href="/free-games/games/zi/" data-list-end="2026-12-14T19:00:00.000Z"><img src="https://www.gamerpower.com/offers/1b/6b16def33d391.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><div><small>Epic Games</small><strong>Zi</strong><span>До 14 декабря в 22:00 МСК</span></div></a><a href="/free-games/games/rulebound/" data-list-end=""><img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5057050/9656d7d5d306e17791a80ebb26a85a68ecf9ede7/header.jpg?t=1796265912" alt="" loading="lazy" referrerpolicy="no-referrer"><div><small>itch.io · Трейлер</small><strong>Rulebound</strong><span>До 31 декабря · время уточняй в магазине</span></div></a><a href="/free-games/games/ancient-evil/" data-list-end=""><img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1341620/header.jpg?t=1732597483" alt="" loading="lazy" referrerpolicy="no-referrer"><div><small>IndieGala · Трейлер</small><strong>ANCIENT EVIL</strong><span>Проверить условия</span></div></a><a href="/free-games/games/my-darkest-witch/" data-list-end=""><img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2207120/1a9dd80f0cd22c8e7fb6ad2e9bd31d95762cc146/header.jpg?t=1762268294" alt="" loading="lazy" referrerpolicy="no-referrer"><div><small>IndieGala</small><strong>My Darkest Witch</strong><span>Проверить условия</span></div></a><a href="/free-games/games/wondering-heart/" data-list-end=""><img src="https://www.gamerpower.com/offers/1b/6b1a056d75138.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><div><small>Epic Games</small><strong>Wondering Heart</strong><span>До 9 января · время уточняй в магазине</span></div></a><a href="/free-games/games/pinlody-midnight-gold/" data-list-end=""><img src="https://www.gamerpower.com/offers/1b/6b1a077733ee3.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><div><small>Epic Games</small><strong>PInlody Midnight Gold</strong><span>До 9 января · время уточняй в магазине</span></div></a><a href="/free-games/games/leaper/" data-list-end=""><img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1495670/header.jpg?t=1762255213" alt="" loading="lazy" referrerpolicy="no-referrer"><div><small>IndieGala</small><strong>Leaper</strong><span>Проверить условия</span></div></a><a href="/free-games/games/ttpk/" data-list-end=""><img src="https://www.gamerpower.com/offers/1b/6b1a0b99b867e.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><div><small>STOVE</small><strong>TTPK</strong><span>До 22 декабря · время уточняй в магазине</span></div></a><a href="/free-games/games/dual-chroma-academy-carols/" data-list-end=""><img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2299730/header.jpg?t=1685742603" alt="" loading="lazy" referrerpolicy="no-referrer"><div><small>itch.io · Трейлер</small><strong>Dual Chroma: Academy Carols</strong><span>Проверить условия</span></div></a><a href="/free-games/games/mysterious-house/" data-list-end=""><img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1848150/header.jpg?t=1724594622" alt="" loading="lazy" referrerpolicy="no-referrer"><div><small>IndieGala · Трейлер</small><strong>Mysterious House</strong><span>Проверить условия</span></div></a></div>
+<!--/zd:list--></div>
   </div>
   <div id="secD" style="display:none">
     <div class="controls">
@@ -456,7 +465,7 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
     <time datetime="2026-12-14T19:00:00.000Z"><b>14 дек.</b> 22:00</time>
     <img src="https://www.gamerpower.com/offers/1b/6b16def33d391.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">
     <div class="zd-event-name"><small>Конец раздачи · Epic Games</small><h3><a class="zd-game-link" href="/free-games/games/zi/">Zi</a></h3></div><button class="zd-btn remind" type="button" data-remind="zi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 10a6.5 6.5 0 0 1 13 0c0 4 2 5 2 7h-17c0-2 2-3 2-7zM10 20q2 3 4 0M12 2v1.5"/></svg>Напомнить в Telegram</button></div>
-    <p class="zd-none" hidden>Подтверждённых дат пока нет. Следим за объявлениями магазинов.</p></div></section><div class="zd-hubs"><a href="/free-games/steam/">Раздачи Steam</a><a href="/free-games/epic-games/">Раздачи Epic Games</a><a href="/free-games/games/">Все игры и архив</a></div></div>
+    <p class="zd-none" hidden>Подтверждённых дат пока нет. Следим за объявлениями магазинов.</p></div></section><div class="zd-hubs"><a href="/free-games/steam/">Раздачи Steam</a><a href="/free-games/steam/keys/">Ключи Steam</a><a href="/free-games/epic-games/">Раздачи Epic Games</a><a href="/free-games/epic-games/calendar/">Расписание Epic Games</a><a href="/free-games/games/">Все игры и архив</a></div></div>
 <!--/zd:calendar-->
   <section class="frame info">
     <h2>Как забрать игру бесплатно?</h2>
@@ -1791,6 +1800,17 @@ function loadF(force){
       }
     }
   }
+  // Снимок сборки доступен и без ответов магазинов, в том числе при первом визите.
+  if(!FG.length&&window.ZD?.catalog){
+    FG=window.ZD.catalog.filter(function(g){return /^[a-z0-9_-]+$/i.test(g.id)}).map(function(g){
+      var store={'IndieGala':'indiegala','STOVE':'stove'}[g.store]||mapSt(g.store);
+      var game=nrm({...g,store:store,desc:g.summary,img:g.poster||g.cover,hot:g.worth>15});
+      game.aliases=g.ids;
+      if(g.ids.length>1)g.ids.forEach(function(id){savedAliases.set(id,g.ids)});
+      return game;
+    }).filter(function(g){return !isX(g)});
+    if(FG.length){updC();renF()}
+  }
   // Сразу показываем первый ответ. Слияние и приоритеты источников остаются общими.
   var sources=[fetchEpic(),fetchGP(),fetchSteamSpecials(),fetchGOG()];
   var firstPaint=FG.some(function(g){return !isX(g)});
@@ -1933,13 +1953,6 @@ $('filter-games').onclick=function(){
 $('go-saved').onclick=function(){openTab('taken')};
 document.querySelectorAll('[data-jump]').forEach(function(link){
   link.addEventListener('click',function(){openTab(link.dataset.jump)});
-});
-document.querySelectorAll('a[href="https://t.me/ZeroDropGames"]').forEach(function(link){
-  link.addEventListener('click',function(){
-    if(typeof gtag==='function')gtag('event','telegram_click',{
-      destination:'ZeroDropGames',placement:link.closest('header')?'header':link.closest('.showcase')?'cover':'info'
-    });
-  });
 });
 
 function switchS(s){

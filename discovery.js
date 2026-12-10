@@ -8,7 +8,7 @@ for(const game of data.games){
   for(const id of game.ids)byId.set(id,game);
 }
 data.upcoming.forEach((g,i)=>byName.set('up-'+i,g));
-window.ZD={match:id=>byId.get(id)?.slug?byId.get(id):null,timing:id=>byId.get(id)};
+window.ZD={catalog:data.games,match:id=>byId.get(id)?.slug?byId.get(id):null,timing:id=>byId.get(id)};
 const dialog=document.querySelector('#zd-modal'),body=document.querySelector('#zd-content');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 function animateIn(el){
@@ -80,7 +80,7 @@ function reminder(g){
   const wrap=make('div','','zd-reminder');
   const action=g.start?'Начало раздачи':'Конец раздачи';
   const text=g.title+' · '+action.toLowerCase()+' '+format(dt);
-  const address=g.start?'https://muertosa.github.io/free-games/#calendar':'https://muertosa.github.io/free-games/games/'+g.slug+'/';
+  const address=g.start?'https://muertosa.github.io/free-games/epic-games/calendar/':'https://muertosa.github.io/free-games/games/'+g.slug+'/';
   const time=g.start?dt:dt-Math.min(3600000,Math.floor((dt-Date.now())/2));
   const tg=make('a','Открыть Telegram ↗','zd-btn grab');
   tg.href='https://t.me/share/url?'+new URLSearchParams({url:address,text});

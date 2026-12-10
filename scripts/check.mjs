@@ -1,15 +1,23 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import {origin,detail} from './templates.mjs';
+import {origin,detail,steamKeys,epicCalendar} from './templates.mjs';
 import {collect} from './collect.mjs';
 
 const read=path=>fs.readFileSync(path,'utf8');
 const {games,upcoming}=JSON.parse(read('catalog.json'));
-const paths=['','games/','steam/','epic-games/',...games.map(g=>'games/'+g.slug+'/')];
+const paths=['','games/','steam/','epic-games/','steam/keys/','epic-games/calendar/',...games.map(g=>'games/'+g.slug+'/')];
 const actual=Array.from(read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]).sort();
 assert.deepEqual(actual,paths.map(p=>origin+p).sort());
+assert.equal((read('sitemap.xml').match(/<lastmod>\d{4}-\d\d-\d\d<\/lastmod>/g)||[]).length,paths.length);
+const titles=new Set();
 for(const p of paths){
   const html=read(p+'index.html');
+  assert.equal((html.match(/gtag\('config', 'G-62LT5H19BP'\)/g)||[]).length,1,p);
+  assert.equal((html.match(/'telegram_click'/g)||[]).length,1,p);
+  assert(!/noindex/i.test(html.match(/<head>[\s\S]*?<\/head>/)[0]),p);
+  const title=html.match(/<title>(.+?)<\/title>/)?.[1];
+  assert(title&&!titles.has(title),'Duplicate or missing title '+p);titles.add(title);
+  if(p)assert(html.includes('"@type":"BreadcrumbList"'),p);
   assert.equal((html.match(/<h1[ >]/g)||[]).length,1,p);
   assert(html.includes(`rel="canonical" href="${origin+p}"`),p);
   assert(html.includes('name="description" content="'),p);
@@ -23,7 +31,15 @@ for(const p of paths){
   }
 }
 const home=read('index.html');
+const snapshot=home.split('<!--zd:list-->')[1].split('<!--/zd:list-->')[0];
+const keys=read('steam/keys/index.html');
+const epic=read('epic-games/calendar/index.html');
+assert.equal((epic.match(/data-kind="start"/g)||[]).length,upcoming.filter(e=>e.store==='Epic Games').length);
+assert(steamKeys([],'').includes('Сейчас нет подтверждённых раздач ключей'));
+assert(epicCalendar([],[],'').includes('Новых анонсов пока нет'));
 for(const g of games){
+  assert.equal(snapshot.includes('/games/'+g.slug+'/'),!g.expired,g.slug);
+  assert.equal(keys.includes('/games/'+g.slug+'/'),!!(g.store==='Steam'&&g.keys&&!g.expired),g.slug);
   const html=read(`games/${g.slug}/index.html`);
   assert(!g.video||new URL(g.video).hostname.endsWith('.steamstatic.com'));
   assert.equal(html.includes('class="zd-btn grab"'),!g.expired,g.title);

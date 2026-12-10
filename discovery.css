@@ -7,6 +7,9 @@
 .zd-inside .zd-main{padding:2rem 0 5rem}
 .zd-inside .zd-back,.zd-muted{color:var(--text2)}
 .zd-inside .zd-back{display:inline-block;margin-bottom:1.6rem}
+.zd-back+.zd-back{margin-left:1.25rem}
+.zd-explain p a{color:var(--accent2);text-decoration:underline;text-underline-offset:.2em}
+.zd-explain p+h2{margin-top:2rem}
 .zd-discover a:hover,.zd-inside .zd-back:hover,.zd-game-link:hover,.gc-title a:hover{color:var(--accent2)}
 .zd-discover h2,.zd-main h2{font:720 clamp(1.6rem,2.5vw,2.15rem)/1.12 Golos,Arial,sans-serif;letter-spacing:-.035em}
 .zd-discover button,.zd-inside button,#zd-modal button,.zd-card-tools button{font-family:inherit}
@@ -133,7 +136,7 @@ body:has(#zd-modal[open]){overflow:hidden}
   .zd-event .remind{grid-column:2/-1;margin-left:0;justify-self:start;min-height:2.45rem;padding:.6rem .85rem}
   .zd-tabs{gap:.32rem}
   .zd-tabs button{font-size:.8rem;padding:.65rem .7rem}
-  .zd-event small{font-size:.79rem}
+  .zd-event small{font-size:.84rem}
   .zd-row>span{font-size:.8rem}
   .zd-teaser strong{line-height:1.35}
   .zd-side>p{margin-bottom:.5rem}

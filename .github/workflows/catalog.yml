@@ -31,6 +31,7 @@ jobs:
           set -eu
           git add -- index.html catalog.json sitemap.xml games steam epic-games
           if ! git diff --cached --quiet; then
+            echo "ZD_UPDATED=true" >> "$GITHUB_ENV"
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git commit -m "Refresh Zero Drop listings and game pages"
@@ -40,3 +41,8 @@ jobs:
             exit 0
           fi
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq '.status'
+      - name: Notify Yandex of published page changes
+        if: env.ZD_UPDATED == 'true'
+        continue-on-error: true
+        timeout-minutes: 4
+        run: node scripts/indexnow.mjs --changed
