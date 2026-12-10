@@ -29,7 +29,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          git add -- index.html catalog.json sitemap.xml games steam epic-games
+          git add -- index.html catalog.json sitemap.xml sitemap.txt games steam epic-games
           if ! git diff --cached --quiet; then
             echo "ZD_UPDATED=true" >> "$GITHUB_ENV"
             git config user.name "github-actions[bot]"

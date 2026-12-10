@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {origin,detail,steamKeys,epicCalendar} from './templates.mjs';
 import {collect} from './collect.mjs';
+import {steamFacts} from './game-facts.mjs';
 
 const read=path=>fs.readFileSync(path,'utf8');
 const {games,upcoming}=JSON.parse(read('catalog.json'));
@@ -9,7 +10,8 @@ const paths=['','games/','steam/','epic-games/','steam/keys/','epic-games/calend
 const actual=Array.from(read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]).sort();
 assert.deepEqual(actual,paths.map(p=>origin+p).sort());
 assert.equal((read('sitemap.xml').match(/<lastmod>\d{4}-\d\d-\d\d<\/lastmod>/g)||[]).length,paths.length);
-const titles=new Set();
+assert.deepEqual(read('sitemap.txt').trim().split(/\r?\n/).sort(),actual);
+const titles=new Set(),descriptions=new Set();
 for(const p of paths){
   const html=read(p+'index.html');
   assert.equal((html.match(/gtag\('config', 'G-62LT5H19BP'\)/g)||[]).length,1,p);
@@ -17,6 +19,8 @@ for(const p of paths){
   assert(!/noindex/i.test(html.match(/<head>[\s\S]*?<\/head>/)[0]),p);
   const title=html.match(/<title>(.+?)<\/title>/)?.[1];
   assert(title&&!titles.has(title),'Duplicate or missing title '+p);titles.add(title);
+  const desc=html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+  assert(desc&&!descriptions.has(desc),'Duplicate or missing description '+p);descriptions.add(desc);
   if(p)assert(html.includes('"@type":"BreadcrumbList"'),p);
   assert.equal((html.match(/<h1[ >]/g)||[]).length,1,p);
   assert(html.includes(`rel="canonical" href="${origin+p}"`),p);
@@ -35,11 +39,27 @@ for(const p of paths){
     assert(html.includes('href="/free-games/'+name+'?v=zd2"'),p+' missing '+name);
   }
   for(const m of html.matchAll(/<script[^>]*type="application\/(?:ld\+)?json"[^>]*>([\s\S]*?)<\/script>/g))JSON.parse(m[1]);
+  const schemas=Array.from(html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),m=>JSON.parse(m[1]));
+  for(const schema of schemas.filter(s=>s['@type']==='CollectionPage')){
+    assert.equal(schema.url,origin+p);
+    const items=schema.mainEntity.itemListElement;
+    assert.equal(items.length,schema.mainEntity.numberOfItems);
+    assert.equal(new Set(items.map(i=>i.url)).size,items.length);
+    items.forEach((item,i)=>{
+      assert.equal(item.position,i+1);
+      assert(actual.includes(item.url)&&html.includes('href="'+new URL(item.url).pathname+'"'),'Unlinked item '+item.url);
+    });
+  }
   for(const m of html.matchAll(/href="\/free-games\/([^"#?]*)/g)){
     const path=m[1];assert(fs.existsSync(!path||path.endsWith('/')?path+'index.html':path),path);
   }
 }
 const home=read('index.html');
+assert(home.includes('"@type":"CollectionPage"'));
+assert(home.includes('class="zd-catalog-links"'));
+assert.deepEqual(steamFacts({}),{modes:[],ram:undefined,disk:undefined,russian:undefined});
+const specs=steamFacts({categories:[{id:2}],supported_languages:'English, русский',pc_requirements:{minimum:'<strong>Memory:</strong>2 GB RAM<br>Hard Drive: 5 GB'}});
+assert.deepEqual(specs,{modes:['одиночная игра'],ram:'2 ГБ',disk:'5 ГБ',russian:true});
 const snapshot=home.split('<!--zd:list-->')[1].split('<!--/zd:list-->')[0];
 const keys=read('steam/keys/index.html');
 const epic=read('epic-games/calendar/index.html');
@@ -50,6 +70,8 @@ for(const g of games){
   assert.equal(snapshot.includes('/games/'+g.slug+'/'),!g.expired,g.slug);
   assert.equal(keys.includes('/games/'+g.slug+'/'),!!(g.store==='Steam'&&g.keys&&!g.expired),g.slug);
   const html=read(`games/${g.slug}/index.html`);
+  if(g.steamFacts?.ram)assert(html.includes(g.steamFacts.ram+' оперативной памяти'),g.title);
+  if(g.expired)assert(!html.includes('class="zd-explain zd-claim"'),g.title);
   assert(html.includes(`class="zd-shot" data-gallery="${g.slug}"`));
   if(!g.expired)assert(snapshot.includes(`data-gallery="${g.slug}"`));
   assert(!g.video||new URL(g.video).hostname.endsWith('.steamstatic.com'));

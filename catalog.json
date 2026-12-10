@@ -46,7 +46,15 @@
         "Симуляторы"
       ],
       "developer": "Hograung Studio",
-      "checked": "2026-12-10"
+      "checked": "2026-12-10",
+      "steamFacts": {
+        "modes": [
+          "одиночная игра"
+        ],
+        "ram": "1024 МБ",
+        "disk": "150 МБ",
+        "russian": true
+      }
     },
     {
       "title": "Last Room",
@@ -94,7 +102,15 @@
         "Казуальные игры"
       ],
       "developer": "Quantum Forge Studios",
-      "checked": "2026-12-10"
+      "checked": "2026-12-10",
+      "steamFacts": {
+        "modes": [
+          "одиночная игра"
+        ],
+        "ram": "4 ГБ",
+        "disk": "5 МБ",
+        "russian": true
+      }
     },
     {
       "title": "Battle Ram",
@@ -142,7 +158,16 @@
         "Симуляторы"
       ],
       "developer": "Runic Rise Games",
-      "checked": "2026-12-10"
+      "checked": "2026-12-10",
+      "steamFacts": {
+        "modes": [
+          "одиночная игра",
+          "геймпад"
+        ],
+        "ram": "2 ГБ",
+        "disk": "100 МБ",
+        "russian": true
+      }
     },
     {
       "title": "GigaBash",
@@ -190,7 +215,18 @@
         "Инди"
       ],
       "developer": "Passion Republic Games",
-      "checked": "2026-12-10"
+      "checked": "2026-12-10",
+      "steamFacts": {
+        "modes": [
+          "одиночная игра",
+          "сетевые матчи",
+          "игра на одном экране",
+          "геймпад"
+        ],
+        "ram": "6 ГБ",
+        "disk": "15 ГБ",
+        "russian": true
+      }
     },
     {
       "title": "Strange Antiquities",
@@ -239,7 +275,16 @@
         "Инди"
       ],
       "developer": "Bad Viking",
-      "checked": "2026-12-10"
+      "checked": "2026-12-10",
+      "steamFacts": {
+        "modes": [
+          "одиночная игра",
+          "геймпад"
+        ],
+        "ram": "4 ГБ",
+        "disk": "3 ГБ",
+        "russian": true
+      }
     },
     {
       "title": "Call of Juarez: Gunslinger",
@@ -286,7 +331,16 @@
         "Экшены"
       ],
       "developer": "Techland",
-      "checked": "2026-12-10"
+      "checked": "2026-12-10",
+      "steamFacts": {
+        "modes": [
+          "одиночная игра",
+          "геймпад"
+        ],
+        "ram": "2 ГБ",
+        "disk": "5 ГБ",
+        "russian": true
+      }
     },
     {
       "title": "Dwarven Realms",
@@ -330,7 +384,16 @@
       "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2015240/header.jpg?t=1796213597",
       "genre": [],
       "developer": "Crater Studios",
-      "checked": "2026-12-10"
+      "checked": "2026-12-10",
+      "steamFacts": {
+        "modes": [
+          "одиночная игра",
+          "геймпад"
+        ],
+        "ram": "16 ГБ",
+        "disk": "10 ГБ",
+        "russian": true
+      }
     },
     {
       "title": "Julai",
@@ -420,7 +483,15 @@
         "Инди"
       ],
       "developer": "Garage Monke",
-      "checked": "2026-12-10"
+      "checked": "2026-12-10",
+      "steamFacts": {
+        "modes": [
+          "одиночная игра"
+        ],
+        "ram": "4 ГБ",
+        "disk": "2 ГБ",
+        "russian": false
+      }
     },
     {
       "title": "ANCIENT EVIL",
@@ -467,7 +538,15 @@
         "Инди"
       ],
       "developer": "PhoenixFire Games",
-      "checked": "2026-12-10"
+      "checked": "2026-12-10",
+      "steamFacts": {
+        "modes": [
+          "одиночная игра"
+        ],
+        "ram": "1 ГБ",
+        "disk": "100 МБ",
+        "russian": true
+      }
     },
     {
       "title": "My Darkest Witch",
@@ -512,7 +591,14 @@
         "Инди"
       ],
       "developer": "Fasu Studio",
-      "checked": "2026-12-10"
+      "checked": "2026-12-10",
+      "steamFacts": {
+        "modes": [
+          "одиночная игра"
+        ],
+        "ram": "1 ГБ",
+        "russian": true
+      }
     },
     {
       "title": "Wondering Heart",
@@ -520,11 +606,11 @@
       "id": "gp-3876",
       "source": "gp",
       "worth": 4.99,
-      "end": null,
+      "end": "2027-01-09T01:27:00.000Z",
       "day": "2027-01-09",
       "appid": 0,
       "summary": "Разбирайся в деталях нарисованных сцен и решай визуальные головоломки. В Wondering Heart собрана 21 иллюстрация, поэтому игру удобно проходить короткими сессиями.",
-      "url": "https://www.gamerpower.com/open/wondering-heart-epic-games-giveaway",
+      "url": "https://store.epicgames.com/p/wondering-heart-411758",
       "cover": "https://www.gamerpower.com/offers/1b/6b1a056d75138.jpg",
       "keys": false,
       "published": "2026-12-09",
@@ -542,11 +628,11 @@
       "id": "gp-3877",
       "source": "gp",
       "worth": 4.99,
-      "end": null,
+      "end": "2027-01-09T01:28:00.000Z",
       "day": "2027-01-09",
       "appid": 0,
       "summary": "Виртуальный пинбол с золотым оформлением стола. Удерживай шар в игре и ищи маршруты, которые приносят больше очков за одну попытку.",
-      "url": "https://www.gamerpower.com/open/pinlody-midnight-gold-epic-games-giveaway",
+      "url": "https://store.epicgames.com/p/pinlody-midnight-gold-0befd9",
       "cover": "https://www.gamerpower.com/offers/1b/6b1a077733ee3.jpg",
       "keys": false,
       "published": "2026-12-09",
@@ -602,7 +688,15 @@
         "Казуальные игры"
       ],
       "developer": "PixelLeap Games",
-      "checked": "2026-12-10"
+      "checked": "2026-12-10",
+      "steamFacts": {
+        "modes": [
+          "одиночная игра"
+        ],
+        "ram": "512 МБ",
+        "disk": "150 МБ",
+        "russian": true
+      }
     },
     {
       "title": "TTPK",
@@ -614,7 +708,7 @@
       "day": "2026-12-22",
       "appid": 0,
       "summary": "Вертикальная ритм-игра с пиксельной графикой. Следи за дорожкой и подстраивай движение под музыку, чтобы удерживать серию точных попаданий.",
-      "url": "https://www.gamerpower.com/open/ttpk-stove-giveaway",
+      "url": "https://store.onstove.com/en/games/107166",
       "cover": "https://www.gamerpower.com/offers/1b/6b1a0b99b867e.jpg",
       "keys": false,
       "published": "2026-12-09",
@@ -672,7 +766,15 @@
         "Симуляторы"
       ],
       "developer": "Galen Games",
-      "checked": "2026-12-10"
+      "checked": "2026-12-10",
+      "steamFacts": {
+        "modes": [
+          "одиночная игра"
+        ],
+        "ram": "512 МБ",
+        "disk": "300 МБ",
+        "russian": false
+      }
     },
     {
       "title": "Mysterious House",
@@ -720,6 +822,36 @@
         "Инди"
       ],
       "developer": "ShadowGate Studios",
+      "checked": "2026-12-10",
+      "steamFacts": {
+        "modes": [
+          "одиночная игра"
+        ],
+        "ram": "1 ГБ",
+        "disk": "100 МБ",
+        "russian": true
+      }
+    },
+    {
+      "title": "Skull and Bones Deluxe Edition",
+      "store": "Epic Games",
+      "id": "gp-3879",
+      "source": "gp",
+      "worth": 39.99,
+      "end": "2026-12-17T16:00:00.000Z",
+      "day": "2026-12-17",
+      "appid": 0,
+      "summary": "В роли капитана ты исследуешь Индийский океан, собираешь ресурсы и развиваешь свою флотилию. Можно отправиться в плавание одному или собрать друзей для совместной игры.",
+      "url": "https://store.epicgames.com/p/skull-and-bones--deluxe-edition",
+      "cover": "https://www.gamerpower.com/offers/1b/6b1acda17369a.jpg",
+      "keys": false,
+      "published": "2026-12-10",
+      "ids": [
+        "gp-3879"
+      ],
+      "slug": "skull-and-bones-deluxe-edition",
+      "missing": null,
+      "expired": false,
       "checked": "2026-12-10"
     }
   ],

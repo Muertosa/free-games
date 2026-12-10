@@ -1,3 +1,5 @@
+import {steamFacts} from './game-facts.mjs';
+
 export async function collect(previous,editorial,now=Date.now()){
   const feed=async (url,label)=>{
     try{
@@ -114,6 +116,7 @@ export async function collect(previous,editorial,now=Date.now()){
       const d=hit?.[id]?.data;
       if(!d||d.type!=='game'||d.steam_appid!==id)return;
       g.appid=id;
+      g.steamFacts=steamFacts(d);
       const trailer=d.movies?.filter(m=>m.hls_h264||m.mp4?.max).sort((a,b)=>Number(/release trailer|story trailer/i.test(b.name))-Number(/release trailer|story trailer/i.test(a.name)))[0];
       const stream=web(trailer?.hls_h264||trailer?.mp4?.max);
       if(stream&&new URL(stream).hostname.endsWith('.steamstatic.com'))g.video=stream;

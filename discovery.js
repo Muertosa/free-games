@@ -277,7 +277,7 @@ function refresh(){
   const detail=document.querySelector('[data-expiry]');
   if(detail&&Date.parse(detail.dataset.expiry)<=now){
     detail.querySelector('.zd-ended').hidden=false;
-    document.querySelectorAll('.zd-detail .grab,.zd-detail .remind,.zd-explain').forEach(el=>el.hidden=true);
+    document.querySelectorAll('.zd-detail .grab,.zd-detail .remind,.zd-claim').forEach(el=>el.hidden=true);
   }
 }
 document.addEventListener('click',event=>{

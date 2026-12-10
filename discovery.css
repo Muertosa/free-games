@@ -69,6 +69,22 @@
 .zd-none{padding:1rem 0;color:var(--text2)}
 .zd-hubs{border-top:1px solid var(--border);margin-top:2.2rem;gap:.8rem 2rem;padding:1.6rem 0;flex-wrap:wrap;font-weight:550;color:var(--accent2)}
 .zd-inside .zd-hubs{margin:3.4rem 0 0}
+.zd-catalog-links{display:flex;flex-wrap:wrap;gap:.3rem 1.55rem;margin:-.65rem 0 1.35rem;color:var(--accent2);font-size:.96rem;font-weight:550}
+.zd-catalog-links a{display:inline-flex;align-items:center;min-height:2.5rem}
+.zd-catalog-links a:hover,.zd-more li a:hover{text-decoration:underline;text-underline-offset:.22em}
+.zd-more ul{padding:0;list-style:none;margin-top:.75rem;color:var(--text2)}
+.zd-more li{padding:.45rem 0;line-height:1.55}
+.zd-more li a{color:var(--accent2);font-weight:600}
+.zd-terms strong,.zd-explain,.zd-more li{overflow-wrap:anywhere}
+.zd-detail>*{min-width:0}
+.zd-detail .zd-terms strong{max-width:68%}
+@media(max-width:560px){
+  .zd-catalog-links{display:grid;grid-template-columns:1fr 1fr;gap:0 .48rem;font-size:.91rem;margin-bottom:.8rem}
+  .zd-catalog-links a{min-height:2.75rem;line-height:1.2}
+  .catalog .catalog-tools button{height:2.75rem;width:2.75rem}
+  .zd-detail .zd-terms p{flex-wrap:wrap;gap:.2rem .6rem}
+  .zd-detail .zd-terms strong{max-width:100%;text-align:left}
+}
 .zd-detail{display:grid;grid-template-columns:1.18fr 1fr;align-items:start;gap:clamp(2rem,4vw,4rem)}
 .zd-shot{border-radius:1rem;background:var(--card);overflow:hidden}
 .zd-shot img,.zd-thumbs img,.zd-list img{width:100%;aspect-ratio:16/9;object-fit:cover}
@@ -184,6 +200,8 @@ body:has(#zd-modal[open]){overflow:hidden}
 /* Keep the original cover in the layout while browsing, including the featured title. */
 .zd-gallery,.zd-tile>a{touch-action:pan-y pinch-zoom}
 .zd-gallery{position:relative;overflow:hidden}
+.zd-cover{display:contents}
+.zd-gallery:not([data-frame="0"])>.zd-cover>img{visibility:hidden}
 .zd-card-media,.zd-tile-media,.zd-shot{position:relative;aspect-ratio:16/9;background:#040812}
 .zd-card-media{flex:none;overflow:hidden}
 .zd-gallery:not([data-frame="0"])>.feature-copy,
