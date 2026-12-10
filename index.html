@@ -1035,6 +1035,17 @@ function fetchSteamMeta(appid){
     return null;
   })
 }
+// Рейтинги нужны только в каталоге. Сами акции обновляются независимо от прокрутки.
+var catalogInView=new Promise(function(resolve){
+  var catalog=$('games');
+  if(!catalog||!window.IntersectionObserver){resolve();return}
+  var observer=new IntersectionObserver(function(entries){
+    if(!entries.some(function(entry){return entry.isIntersecting}))return;
+    observer.disconnect();
+    resolve();
+  },{rootMargin:'120px 0px'});
+  observer.observe(catalog);
+});
 /* Параллельное обогащение с лимитом 4 одновременных запроса.
    Пути поиска AppID: 1) URL  2) CheapShark  3) Steam storesearch
    После каждого батча — прогрессивный re-render, чтобы оценки появлялись по мере подгрузки. */
@@ -1074,7 +1085,11 @@ function enrichRatings(games){
       return next();
     });
   }
-  return next().then(function(){return games});
+  var owner=FG;
+  return catalogInView.then(function(){
+    // Пока каталог был за пределами экрана, свежие акции могли заменить кэш.
+    if(owner===FG)return next();
+  }).then(function(){return games});
 }
 
 /* ============================================================
