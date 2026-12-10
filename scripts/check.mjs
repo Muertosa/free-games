@@ -103,7 +103,9 @@ for(const p of paths){
   }
 }
 const home=read('index.html');
-for(const id of ['home-money','home-amount','home-money-label','savings-amount']){
+assert.match(home, /id="home-money"[\s\S]*?id="home-transfer"[\s\S]*?<div class="frame words">\s*<p class="poster">Ценник<br><em>сгорел<\/em><\/p>/);
+assert(home.includes('<p class="intro">Забирай игры бесплатно в Steam и Epic Games Store. О новых раздачах сообщим в Telegram.</p>'));
+for(const id of ['home-money','home-amount','home-money-label','home-transfer','savings-amount']){
   assert.equal(home.split('id="'+id+'"').length,2,'Missing or duplicate savings element '+id);
 }
 assert.match(home, /id="home-money"[\s\S]*?class="money-link" href="#games" data-jump="taken"/);
