@@ -25,8 +25,8 @@ svg{width:1.25rem;height:1.25rem;flex:none}
 nav{gap:clamp(1.5rem,3.1vw,3.5rem);font-weight:500}
 nav a{padding-block:.75rem}
 .telegram,.primary,.secondary{justify-content:center;border-radius:100px;font-weight:600;gap:.67rem;white-space:nowrap}
-.telegram{border:1px solid #fff4da81;min-height:2.85rem;padding:0 1.3rem;background:#040a1680}
-.telegram svg{width:1.06rem}
+.telegram{min-height:3rem;padding:0 1.25rem;background:var(--paper);color:var(--ink);gap:.625rem}
+.telegram svg,.secondary svg{width:1.25rem;height:1.25rem}
 .showcase{--scene-color:var(--gold);--base:76%;position:relative;isolation:isolate;overflow:hidden;touch-action:pan-y pinch-zoom;height:clamp(41rem, min(89svh,55vw),59rem);background:#040915}
 .showcase[data-scene="1"]{--scene-color:#ff9543}
 .showcase[data-scene="2"]{--scene-color:#c4ff47}
@@ -49,24 +49,25 @@ nav a{padding-block:.75rem}
 .rally .poster{font-style:italic;text-transform:uppercase;color:#ff963c;font-size:clamp(4rem,6.4vw,7.5rem)}
 .pad em{color:#c4ff47}
 .actions{gap:.95rem;bottom:calc(100% - var(--base))}
-.primary,.secondary{height:3.65rem;min-width:12rem;padding:0 1.7rem;font-size:1.05rem}
+.primary,.secondary{height:3.625rem;min-width:12rem;padding:0 1.7rem;font-size:1.0625rem}
 .primary{color:#10101a;background:var(--scene-color,var(--gold))}
-.secondary{background:#03091866;border:1px solid #fff1d980}
-.switches{gap:1.1rem;bottom:6.2%;pointer-events:none}
+.secondary,.switches :is(.prev,.next){background:#203049;color:var(--paper)}
+.secondary{gap:.625rem;padding-inline:1.5rem 1.25rem}
+.switches{gap:1rem;bottom:6.2%;pointer-events:none}
 .switches[hidden]{display:none}
 .switches button{pointer-events:auto}
-.switches :is(.prev,.next){height:2.85rem;width:2.85rem;border-radius:50%;border:1px solid #fff1d95c;background:#040b1996}
-.prev svg{transform:rotate(180deg)}
-.prev svg,.next svg{width:1.1rem}
-.dots button{height:2.75rem;width:2.26rem}
-.dots button:before{content:"";width:78%;height:3px;border-radius:2px;background:#fff1d95c}
+.switches :is(.prev,.next){height:3rem;width:3rem;border-radius:50%}
+.switches svg{width:1.5rem;height:1.5rem}
+.dots button{height:2.75rem;width:2.25rem}
+.dots button:before{content:"";width:1.75rem;height:4px;border-radius:2px;background:#536078}
 .dots button[aria-pressed=true]:before{background:var(--scene-color,var(--gold))}
 .embers{pointer-events:none}
 .embers i{position:absolute;background:#ffbb63;border-radius:60%;width:3px;height:4px;opacity:0}
 @media(hover:hover){
   nav a:hover:hover,summary:hover,.history-row:hover,h3 a:hover{color:var(--gold)}
   .primary:hover{background:white}
-  .telegram:hover,.secondary:hover,.prev:hover,.next:hover{border-color:var(--paper);background:#192436}
+  .telegram:hover{background:var(--gold)}
+  .secondary:hover,.switches :is(.prev,.next):hover{background:#344965;color:#fff}
   .dots button:hover:before{background:var(--paper)}
 }
 @media(prefers-reduced-motion:no-preference){
@@ -94,7 +95,8 @@ nav a{padding-block:.75rem}
   .top{height:4.6rem}
   .brand{font-size:1.3rem;gap:.42rem}
   .brand svg{width:2rem}
-  .telegram{min-height:2.5rem;font-size:.9rem;padding:0 .9rem;gap:.5rem;background:#010713b0}
+  .telegram{min-height:2.75rem;font-size:.9375rem;padding:0 .9375rem;gap:.5rem}
+  .telegram svg{width:1.125rem;height:1.125rem}
   .scene picture,.pad picture{width:100%;height:60%;left:0;mask-image:linear-gradient(#000 63%, transparent 100%)}
   .scene picture img{object-position:98% 40%}
   .rally picture img{object-position:95% 40%}
@@ -119,6 +121,9 @@ nav a{padding-block:.75rem}
   .primary svg{display:none}
   .poster,.pad .poster{font-size:3.65rem}
   .intro{font-size:.97rem}
+}
+@media(max-width:430px){
+  .secondary svg{display:none}
 }
 @media(min-width:1750px){.showcase{--base:74%}.scene picture img{object-position:50% 46%}}
 
