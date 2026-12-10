@@ -42,7 +42,7 @@ export function readBackloggd(html,g){
 
 async function requestPage(slug){
   const r=await fetch(base+slug+'/',{redirect:'error',signal:AbortSignal.timeout(8000),
-    headers:{'User-Agent':'ZeroDrop/1.0 (+https://muertosa.github.io/free-games/)'}});
+    headers:{'User-Agent':'ZeroDrop/1.0 (+https://zerodrop.download/)'}});
   if(r.status===404)return null;
   if(!r.ok)throw Error('HTTP '+r.status);
   return r.text();

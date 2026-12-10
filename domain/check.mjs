@@ -1,0 +1,38 @@
+import {strict as assert} from 'node:assert';
+import {readFileSync} from 'node:fs';
+import worker from './worker.mjs';
+const root='https://zerodrop.download/',old='https://muertosa.github.io/free-games/';
+const map=readFileSync('sitemap.xml','utf8');
+const paths=[...map.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>new URL(m[1]).pathname.replace(/^\/(free-games\/)?/,''));
+let calls=[];
+global.fetch=async (url,opts)=>{
+  calls.push(String(url));
+  assert.equal(opts.redirect,'manual');assert(!opts.headers);
+  if(String(url)==='https://zerodrop-admin.losemuertos1.workers.dev/rules')return Response.json({revision:1,rules:[]});
+  assert(String(url).startsWith(old));
+  const file=url.pathname.slice('/free-games/'.length);
+  try{return new Response(readFileSync(file+(file===''||file.endsWith('/')?'index.html':'')))}catch{return new Response(null,{status:404})}
+};
+const get=(path='',init)=>worker.fetch(new Request(new URL(path,root),init));
+for(const path of paths){
+  const res=await get(path);assert.equal(res.status,200,path);
+  const text=await res.text();assert(text.includes('rel="canonical" href="'+root+path+'"'),path);assert(!text.includes(old));
+  assert(!text.includes('"/free-games/'),path);assert.equal((text.match(/src="\/moderate\.js\?v=/g)||[]).length,1);
+  for(const [,address] of text.matchAll(/(?:src|href)="(\/[^"]{1,140})"/g)){
+    assert(!address.startsWith('//'),address);assert.equal((await get(address)).status,200,address);
+  }
+}
+for(const path of ['robots.txt','sitemap.xml','sitemap.txt','site.webmanifest','discovery.js','moderate.js']){
+  const text=await (await get(path)).text();assert(!text.includes(old)&&!text.includes('/free-games/'),path);
+  if(path==='sitemap.xml')assert.equal(text.split(root).length-1,paths.length);
+  if(path==='site.webmanifest')assert.equal(JSON.parse(text).start_url,'/');
+  if(path==='moderate.js')assert(text.includes("fetch('/api/rules',"));
+}
+assert.equal((await (await get('api/rules')).json()).revision,1);
+for(const url of ['http://www.zerodrop.download/free-games/steam/?q=a','http://zerodrop.download/steam/index.html?q=a','/steam?q=a']){
+  const r=await get(url);assert.equal(r.status,301);assert.equal(r.headers.get('location'),root+'steam/?q=a');
+}
+calls=[];await get('?q=query&secret=123',{headers:{Cookie:'test=1',Authorization:'do-not-pass'}});assert.deepEqual(calls,[old]);
+for(const url of ['//example.org/','/admin/','/api/change','/1/','/scripts/check.mjs','/free-games//example.org','/%2Fbad','/games/unknown/'])assert.equal((await get(url)).status,404,url);
+assert.equal((await get('',{method:'POST'})).status,405);
+console.log('OK: '+paths.length+' pages, internal links, metadata, assets, redirects, rules, request isolation');

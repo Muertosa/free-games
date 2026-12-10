@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {publicText} from './public-site.mjs';
 import '../visibility.js';
 import assert from 'node:assert/strict';
 import {origin,detail,steamKeys,epicCalendar,spotlight,ratingHtml} from './templates.mjs';
@@ -37,6 +38,10 @@ assert.match(read('freegamer.css'),/\.tg-plane\{[^}]*mask:url\(art\/telegram\.pn
 const titles=new Set(),descriptions=new Set();
 for(const p of paths){
   const html=read(p+'index.html');
+  const published=publicText(html);
+  assert.equal((html.match(/<script data-zd-move>/g)||[]).length,1,p);
+  assert(html.includes('location.replace("'+origin+p+'"+location.search+location.hash)'),p);
+  assert(!published.includes('data-zd-move')&&!published.includes('href="/free-games/'),p);
   assert.equal((html.match(/gtag\('config', 'G-62LT5H19BP'\)/g)||[]).length,1,p);
   assert.equal((html.match(/'telegram_click'/g)||[]).length,1,p);
   assert.equal((html.match(/src="[^"]*alerts\.js\?v=/g)||[]).length,1,p);
@@ -87,7 +92,7 @@ for(const p of paths){
     assert.equal(new Set(items.map(i=>i.url)).size,items.length);
     items.forEach((item,i)=>{
       assert.equal(item.position,i+1);
-      assert(actual.includes(item.url)&&html.includes('href="'+new URL(item.url).pathname+'"'),'Unlinked item '+item.url);
+      assert(actual.includes(item.url)&&html.includes('href="/free-games/'+item.url.slice(origin.length)+'"')&&published.includes('href="'+new URL(item.url).pathname+'"'),'Unlinked item '+item.url);
     });
   }
   for(const m of html.matchAll(/href="\/free-games\/([^"#?]*)/g)){

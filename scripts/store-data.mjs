@@ -4,7 +4,7 @@ import {updateBackloggd} from './backloggd.mjs';
 // snapshot on transient failures, and never match two games by substring.
 export async function storeJSON(url,label){
   try{
-    const r=await fetch(url,{signal:AbortSignal.timeout(14000),headers:{'User-Agent':'ZeroDrop/1.0 (+https://muertosa.github.io/free-games/)'}});
+    const r=await fetch(url,{signal:AbortSignal.timeout(14000),headers:{'User-Agent':'ZeroDrop/1.0 (+https://zerodrop.download/)'}});
     if(!r.ok)throw Error(String(r.status));
     return await r.json();
   }catch(e){console.warn(label,e.message);return null}

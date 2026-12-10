@@ -1,0 +1,12 @@
+{
+  "name": "zerodrop-web",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-01-15",
+  "workers_dev": false,
+  "routes": [
+    {"pattern": "zerodrop.download", "custom_domain": true},
+    {"pattern": "www.zerodrop.download", "custom_domain": true}
+  ],
+  "preview_urls": false,
+  "observability": { "enabled": false }
+}

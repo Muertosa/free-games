@@ -1,11 +1,19 @@
 # Zero Drop
 
-[Бесплатные игры на ПК](https://muertosa.github.io/free-games/) с датами раздач, трейлерами и ссылками на магазины. Время указано по Москве (UTC+3).
+[Бесплатные игры на ПК](https://zerodrop.download/) с датами раздач, трейлерами и ссылками на магазины. Время указано по Москве (UTC+3).
 
-- [Раздачи игр в Steam](https://muertosa.github.io/free-games/steam/) и [активация ключей](https://muertosa.github.io/free-games/steam/keys/)
-- [Бесплатные игры Epic Games Store](https://muertosa.github.io/free-games/epic-games/) и [календарь анонсов](https://muertosa.github.io/free-games/epic-games/calendar/)
-- [Все игры и архив](https://muertosa.github.io/free-games/games/)
+- [Раздачи игр в Steam](https://zerodrop.download/steam/) и [активация ключей](https://zerodrop.download/steam/keys/)
+- [Бесплатные игры Epic Games Store](https://zerodrop.download/epic-games/) и [календарь анонсов](https://zerodrop.download/epic-games/calendar/)
+- [Все игры и архив](https://zerodrop.download/games/)
 - [Уведомления о новых раздачах в Telegram](https://t.me/ZeroDropGames)
+
+## Публикация
+
+Основной адрес сайта — [zerodrop.download](https://zerodrop.download/). GitHub Pages публикует файлы из корня ветки `main`. Обработчик Cloudflare `zerodrop-web` берёт оттуда актуальный каталог и отдаёт его в корне нового домена. В настройках GitHub Pages оставь поле Custom domain пустым, иначе у Cloudflare пропадёт исходный адрес.
+
+Старые ссылки открывают соответствующую страницу на новом домене с исходными параметрами и якорем. Админка по-прежнему загружает каталог в своём фрейме. Для переноса прежних локальных отметок открой «Забрано» в том же браузере и выбери «Перенести игры со старого сайта». Копирование проходит между окнами браузера и сохраняет существующие записи.
+
+После изменения обработчика или правил обработки адресов в `scripts/public-site.mjs` выполни `node domain/check.mjs`, затем `wrangler deploy --config domain/wrangler.jsonc`. Обычные обновления каталога обходятся без повторной публикации обработчика.
 
 ## Обновление каталога
 

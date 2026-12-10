@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Перенос игр · Zero Drop</title>
+<style>body{margin:2rem;background:#060c17;color:#fff1d9;font:1rem/1.5 system-ui,sans-serif}a{color:#ffb452}</style>
+</head>
+<body><p id="info">Чтобы перенести игры, открой «Забрано» на <a href="https://zerodrop.download/" rel="noopener">zerodrop.download</a>.</p>
+<script>
+if(window.opener&&self===top&&location.origin==='https://muertosa.github.io'){
+  const target='https://zerodrop.download';
+  window.addEventListener('message',function send(event){
+    if(event.source!==window.opener||event.origin!==target||event.data!=='zd-request-claimed')return;
+    window.removeEventListener('message',send);
+    const games=[];
+    try{
+      for(const [id,item] of Object.entries(JSON.parse(localStorage.getItem('gv_t')||'{}'))){
+        if(!/^(?:ep|gp|st|gog)-[a-zA-Z0-9_-]{1,100}$/.test(id)||!item)continue;
+        const {ts,w,title,desc,img,url,store}=item;
+        games.push({id,ts,w,title,desc,img,url,store});
+      }
+    }catch{window.opener.postMessage({type:'zd-claimed',games:null},target);return}
+    window.opener.postMessage({type:'zd-claimed',games},target);
+  });
+  document.getElementById('info').textContent='Переносим отметки в этом браузере…';
+  window.opener.postMessage('zd-claimed-ready',target);
+}
+</script></body></html>

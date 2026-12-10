@@ -2,7 +2,7 @@
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {setTimeout as delay} from 'node:timers/promises';
-import {origin} from './templates.mjs';
+import {origin,publicText} from './public-site.mjs';
 
 const key='d6c3f0fd6d42469f8ecda80fd779e6c2';
 const keyLocation=origin+key+'.txt';
@@ -24,7 +24,7 @@ const get=async url=>{
   if(!response.ok)throw Error(response.status+' '+url);
   return normalized(await response.text());
 };
-const pending=new Map(paths.map(path=>[files.get(path),normalized(readFileSync(path,'utf8'))]));
+const pending=new Map(paths.map(path=>[files.get(path),normalized(publicText(readFileSync(path,'utf8')))]));
 pending.set(keyLocation,key);
 for(let round=0;round<14&&pending.size;round++){
   if(round)await delay(10000);

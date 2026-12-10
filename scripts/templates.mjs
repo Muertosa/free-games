@@ -1,5 +1,6 @@
 import {notes} from './game-facts.mjs';
-const base='/free-games/',origin='https://muertosa.github.io'+base;
+import {origin} from './public-site.mjs';
+const base='/free-games/';
 const esc=v=>String(v??'').replace(/[<>&"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
 const json=v=>JSON.stringify(v).replace(/</g,'\\u003c');
 const when=(s,opts={day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})=>new Date(s).toLocaleString('ru-RU',{timeZone:'Europe/Minsk',...opts});

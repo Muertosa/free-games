@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {withMove} from './public-site.mjs';
 import {dirname} from 'node:path';
 import {collect} from './collect.mjs';
 import '../visibility.js';
@@ -48,7 +49,7 @@ const sitemap=['<?xml version="1.0" encoding="UTF-8"?>','<urlset xmlns="http://w
 for(const [path,html] of pages){
   if(!html.includes(`rel="canonical" href="${origin+path}"`))throw Error('Bad canonical for '+path);
   const file=path+'index.html';
-  const rendered=(path?html.replace('</head>',()=>analytics+'\n</head>'):html)
+  const rendered=withMove(path?html.replace('</head>',()=>analytics+'\n</head>'):html,path)
     .replace(/<script src="(?:\/free-games\/)?discovery\.js\?v=/,tag=>controls+tag).replace(/[ \t]+$/gm,'');
   const previous=lastmod.get(origin+path);
   const modified=previous&&fs.existsSync(file)&&read(file)===rendered?previous:new Date(now).toISOString().slice(0,10);
