@@ -7,29 +7,29 @@
   "scope": "/free-games/",
   "display": "standalone",
   "orientation": "portrait",
-  "theme_color": "#0a0c14",
-  "background_color": "#0a0c14",
+  "theme_color": "#060c17",
+  "background_color": "#060c17",
   "icons": [
     {
-      "src": "/free-games/web-app-manifest-192x192.png",
+      "src": "/free-games/web-app-manifest-192x192.png?v=zd2",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/free-games/web-app-manifest-192x192.png",
+      "src": "/free-games/web-app-manifest-192x192.png?v=zd2",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/free-games/web-app-manifest-512x512.png",
+      "src": "/free-games/web-app-manifest-512x512.png?v=zd2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/free-games/web-app-manifest-512x512.png",
+      "src": "/free-games/web-app-manifest-512x512.png?v=zd2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

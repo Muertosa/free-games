@@ -1,0 +1,42 @@
+name: Zero Drop catalog
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: refresh-zero-drop
+  cancel-in-progress: false
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Refresh giveaway pages
+        run: node scripts/build.mjs --refresh
+      - name: Verify links, archive and metadata
+        run: node scripts/check.mjs
+      - name: Save changes and request the Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git add -- index.html catalog.json sitemap.xml games steam epic-games
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Refresh Zero Drop listings and game pages"
+            git push origin HEAD:main
+          elif [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ]; then
+            echo "No catalog changes"
+            exit 0
+          fi
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq '.status'

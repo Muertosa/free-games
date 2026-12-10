@@ -1,8 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://muertosa.github.io/free-games/</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-  </url>
+  <url><loc>https://muertosa.github.io/free-games/</loc></url>
+  <url><loc>https://muertosa.github.io/free-games/steam/</loc></url>
+  <url><loc>https://muertosa.github.io/free-games/epic-games/</loc></url>
+  <url><loc>https://muertosa.github.io/free-games/games/</loc></url>
+  <url><loc>https://muertosa.github.io/free-games/games/best-plumber/</loc></url>
+  <url><loc>https://muertosa.github.io/free-games/games/last-room/</loc></url>
+  <url><loc>https://muertosa.github.io/free-games/games/battle-ram/</loc></url>
+  <url><loc>https://muertosa.github.io/free-games/games/gigabash/</loc></url>
+  <url><loc>https://muertosa.github.io/free-games/games/strange-antiquities/</loc></url>
+  <url><loc>https://muertosa.github.io/free-games/games/call-of-juarez-gunslinger/</loc></url>
+  <url><loc>https://muertosa.github.io/free-games/games/dwarven-realms/</loc></url>
+  <url><loc>https://muertosa.github.io/free-games/games/julai/</loc></url>
+  <url><loc>https://muertosa.github.io/free-games/games/zi/</loc></url>
+  <url><loc>https://muertosa.github.io/free-games/games/rulebound/</loc></url>
+  <url><loc>https://muertosa.github.io/free-games/games/ancient-evil/</loc></url>
+  <url><loc>https://muertosa.github.io/free-games/games/my-darkest-witch/</loc></url>
+  <url><loc>https://muertosa.github.io/free-games/games/wondering-heart/</loc></url>
+  <url><loc>https://muertosa.github.io/free-games/games/pinlody-midnight-gold/</loc></url>
+  <url><loc>https://muertosa.github.io/free-games/games/leaper/</loc></url>
+  <url><loc>https://muertosa.github.io/free-games/games/ttpk/</loc></url>
+  <url><loc>https://muertosa.github.io/free-games/games/dual-chroma-academy-carols/</loc></url>
+  <url><loc>https://muertosa.github.io/free-games/games/mysterious-house/</loc></url>
 </urlset>

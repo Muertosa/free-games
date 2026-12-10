@@ -11,10 +11,11 @@
 <link rel="canonical" href="https://muertosa.github.io/free-games/">
 <meta name="theme-color" content="#060c17">
 <!-- Favicon -->
-<link rel="icon" href="/free-games/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="96x96" href="/free-games/favicon-96x96.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/free-games/apple-touch-icon.png">
-<link rel="manifest" href="/free-games/site.webmanifest">
+<link rel="icon" type="image/x-icon" href="/free-games/favicon.ico?v=zd2" sizes="16x16 24x24 32x32 48x48 64x64">
+<link rel="icon" type="image/png" sizes="96x96" href="/free-games/favicon-96x96.png?v=zd2">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/free-games/favicon.svg?v=zd2">
+<link rel="apple-touch-icon" sizes="180x180" href="/free-games/apple-touch-icon.png?v=zd2">
+<link rel="manifest" href="/free-games/site.webmanifest?v=zd2">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-62LT5H19BP"></script>
 <script>
@@ -279,6 +280,7 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
 }
 </style>
 <link rel="stylesheet" href="freegamer.css">
+<link rel="stylesheet" href="discovery.css">
 <script defer src="showcase.js"></script>
 </head>
 <body>
@@ -290,7 +292,7 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
 <a class="skip" href="#games">К списку игр</a>
 <header class="top frame">
   <a class="brand" href="#home"><svg aria-hidden="true"><use href="#logo"/></svg>Zero Drop</a>
-  <nav aria-label="Разделы сайта"><a href="#games" data-jump="free">Раздачи</a><a href="#games" data-jump="deals">Скидки</a><a href="#games" data-jump="taken">Забрано</a></nav>
+  <nav aria-label="Разделы сайта"><a href="#games" data-jump="free">Раздачи</a><a href="#calendar">Календарь</a><a href="#games" data-jump="deals">Скидки</a><a href="#games" data-jump="taken">Забрано</a></nav>
   <a class="telegram" href="https://t.me/ZeroDropGames" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#plane"/></svg>Telegram</a>
 </header>
 <main>
@@ -319,7 +321,7 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
     </div>
     <div class="frame actions">
       <a class="primary" target="_blank" rel="noopener" href="https://t.me/ZeroDropGames"><svg aria-hidden="true"><use href="#plane"/></svg>Раздачи в Telegram</a>
-      <a class="secondary" href="#games" data-jump="free">Смотреть игры</a>
+      <a class="secondary" href="#today" data-jump="free">Смотреть игры</a>
     </div>
     <div class="frame switches" hidden>
       <button type="button" aria-label="Предыдущий слайд" class="prev"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
@@ -333,6 +335,20 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
     </div>
   </section>
 
+  <!--zd:feature-->
+<div class="frame zd-discover" id="today"><div class="zd-highlights"><article class="feature" data-feature-end="2026-12-11T18:00:00.000Z">
+    <img class="feature-art" src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/204450/ss_14c9773f4d27f7111bf4588c7038a9a078224c66.1920x1080.jpg?t=1794323968" alt="" referrerpolicy="no-referrer">
+    <div class="feature-copy"><span class="feature-tag"><span aria-hidden="true">✦</span> Раздача дня</span>
+    <div class="feature-text"><span class="feature-store">Steam · до 11 декабря в 21:00 МСК</span>
+    <h2><a class="zd-game-link" href="/free-games/games/call-of-juarez-gunslinger/">Call of Juarez: Gunslinger</a></h2>
+    <div class="feature-actions"><a class="zd-btn grab" href="https://store.steampowered.com/app/204450/" target="_blank" rel="noopener noreferrer">Забрать игру <span aria-hidden="true">↗</span></a><button type="button" class="zd-btn watch" data-video="call-of-juarez-gunslinger"><i></i>Трейлер</button></div></div></div></article>
+   <div class="zd-side"><div class="zd-row"><h2>Последний шанс</h2><a class="jump-date" href="#calendar"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4m-9 7h1m3 0h1m3 0h1m-9 3h1m3 0h1"/></svg>Календарь</a></div>
+   <p>Закончатся в ближайшие 24 часа</p>
+   <div class="zd-deadlines"><a class="zd-ending" href="/free-games/games/strange-antiquities/" data-deadline="2026-12-10T16:00:00.000Z"><img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2885870/7ae4a67e90472e7324a7c32ad2ac1dad14bea103/header.jpg?t=1794848784" alt=""  referrerpolicy="no-referrer"><div><span>Epic Games</span><strong>Strange Antiquities</strong><span class="zd-time" data-until="2026-12-10T16:00:00.000Z">10 декабря в 19:00 МСК</span></div></a></div>
+   <p class="zd-none" hidden>Срочных раздач пока нет.</p>
+   <a class="zd-teaser" href="#calendar" data-deadline="2026-12-10T16:00:00.000Z"><span class="tease-icon">✦</span><div><small>Скоро в Epic Games</small><strong>Skull and Bones Deluxe Edition</strong></div><span aria-hidden="true">↓</span></a>
+   </div></div></div>
+<!--/zd:feature-->
   <section id="games" class="frame catalog" aria-label="Каталог игр">
   <div class="catalog-head">
     <h1 id="catalog-title">Бесплатные игры на ПК</h1>
@@ -378,11 +394,9 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
     <div class="stats" id="fSt"></div>
     <div class="meta-row"><span>Последняя проверка <span id="upTime">…</span></span><span id="sBadge"></span></div>
     <button class="tool-btn" id="themeBtn" aria-label="Переключить цветовую тему">Тема</button>
-    <div id="heroBox"></div>
     </div>
     <div id="sharedBanner"></div>
     <div id="fO"><p class="empty">Проверяем раздачи…</p></div>
-    <div id="nextEpicBox"></div>
   </div>
   <div id="secD" style="display:none">
     <div class="controls">
@@ -423,6 +437,27 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
     </div>
   </div>
   </section>
+  <!--zd:calendar-->
+<div class="frame zd-discover"><section id="calendar"><div class="zd-row"><h2>Календарь раздач</h2><span>МСК · UTC+3</span></div>
+    <div class="zd-tabs" aria-label="Фильтр событий"><button data-events="all" aria-pressed="true">Все события</button><button data-events="start" aria-pressed="false">Скоро начнутся</button><button data-events="end" aria-pressed="false">Завершаются</button></div>
+    <div class="zd-agenda"><div class="zd-event" data-kind="start" data-deadline="2026-12-10T16:00:00.000Z">
+    <time datetime="2026-12-10T16:00:00.000Z"><b>10 дек.</b> 19:00</time>
+    <img src="https://cdn1.epicgames.com/offer/0c05e0889c3e42a4be1d81077d6e653a/EGST_Edition_Thumbnail_1920X1080_1920x1080-2d37d0c820514baa97ee137291b9b4c9" alt="" loading="lazy" referrerpolicy="no-referrer">
+    <div class="zd-event-name"><small>Старт · Epic Games</small><h3><a href="https://store.epicgames.com/p/skull-and-bones--deluxe-edition" rel="noopener" target="_blank">Skull and Bones Deluxe Edition</a></h3></div><button class="zd-btn remind" type="button" data-remind="up-0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 10a6.5 6.5 0 0 1 13 0c0 4 2 5 2 7h-17c0-2 2-3 2-7zM10 20q2 3 4 0M12 2v1.5"/></svg>Напомнить в Telegram</button></div><div class="zd-event" data-kind="end" data-deadline="2026-12-10T16:00:00.000Z">
+    <time datetime="2026-12-10T16:00:00.000Z"><b>10 дек.</b> 19:00</time>
+    <img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2885870/7ae4a67e90472e7324a7c32ad2ac1dad14bea103/header.jpg?t=1794848784" alt="" loading="lazy" referrerpolicy="no-referrer">
+    <div class="zd-event-name"><small>Конец раздачи · Epic Games</small><h3><a class="zd-game-link" href="/free-games/games/strange-antiquities/">Strange Antiquities</a></h3></div><button class="zd-btn remind" type="button" data-remind="strange-antiquities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 10a6.5 6.5 0 0 1 13 0c0 4 2 5 2 7h-17c0-2 2-3 2-7zM10 20q2 3 4 0M12 2v1.5"/></svg>Напомнить в Telegram</button></div><div class="zd-event" data-kind="end" data-deadline="2026-12-11T18:00:00.000Z">
+    <time datetime="2026-12-11T18:00:00.000Z"><b>11 дек.</b> 21:00</time>
+    <img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/204450/header.jpg?t=1794323968" alt="" loading="lazy" referrerpolicy="no-referrer">
+    <div class="zd-event-name"><small>Конец раздачи · Steam</small><h3><a class="zd-game-link" href="/free-games/games/call-of-juarez-gunslinger/">Call of Juarez: Gunslinger</a></h3></div><button class="zd-btn remind" type="button" data-remind="call-of-juarez-gunslinger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 10a6.5 6.5 0 0 1 13 0c0 4 2 5 2 7h-17c0-2 2-3 2-7zM10 20q2 3 4 0M12 2v1.5"/></svg>Напомнить в Telegram</button></div><div class="zd-event" data-kind="end" data-deadline="2026-12-14T19:00:00.000Z">
+    <time datetime="2026-12-14T19:00:00.000Z"><b>14 дек.</b> 22:00</time>
+    <img src="https://www.gamerpower.com/offers/1b/6b16dd6860538.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">
+    <div class="zd-event-name"><small>Конец раздачи · Epic Games</small><h3><a class="zd-game-link" href="/free-games/games/julai/">Julai</a></h3></div><button class="zd-btn remind" type="button" data-remind="julai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 10a6.5 6.5 0 0 1 13 0c0 4 2 5 2 7h-17c0-2 2-3 2-7zM10 20q2 3 4 0M12 2v1.5"/></svg>Напомнить в Telegram</button></div><div class="zd-event" data-kind="end" data-deadline="2026-12-14T19:00:00.000Z">
+    <time datetime="2026-12-14T19:00:00.000Z"><b>14 дек.</b> 22:00</time>
+    <img src="https://www.gamerpower.com/offers/1b/6b16def33d391.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">
+    <div class="zd-event-name"><small>Конец раздачи · Epic Games</small><h3><a class="zd-game-link" href="/free-games/games/zi/">Zi</a></h3></div><button class="zd-btn remind" type="button" data-remind="zi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 10a6.5 6.5 0 0 1 13 0c0 4 2 5 2 7h-17c0-2 2-3 2-7zM10 20q2 3 4 0M12 2v1.5"/></svg>Напомнить в Telegram</button></div>
+    <p class="zd-none" hidden>Подтверждённых дат пока нет. Следим за объявлениями магазинов.</p></div></section><div class="zd-hubs"><a href="/free-games/steam/">Раздачи Steam</a><a href="/free-games/epic-games/">Раздачи Epic Games</a><a href="/free-games/games/">Все игры и архив</a></div></div>
+<!--/zd:calendar-->
   <section class="frame info">
     <h2>Как забрать игру бесплатно?</h2>
     <p>Выбери игру, открой предложение и войди в свой аккаунт в магазине. В Steam нажми «Добавить на аккаунт», в Epic Games Store — «Получить». Проверь, что итоговая цена равна нулю, и подтверди заказ. Устанавливать игру сразу необязательно.</p>
@@ -452,6 +487,9 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
 <button class="scroll-top" id="scrollBtn" title="Наверх" aria-label="Наверх">↑</button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="fileIn" accept=".json" style="display:none">
+<!--zd:payload-->
+<dialog id="zd-modal" aria-labelledby="zd-modal-title"><div class="dialog-head"><h2 id="zd-modal-title"></h2><button type="button" class="dialog-close" aria-label="Закрыть">×</button></div><div id="zd-content"></div></dialog><script id="zd-data" type="application/json">{"games":[{"title":"Best Plumber","store":"IndieGala","id":"gp-3328","source":"gp","worth":29.99,"end":null,"day":"","appid":1166580,"summary":"Вращай отрезки труб, чтобы вода добралась от источника до нужной точки. Начинать удобно с углов, где меньше вариантов соединения.","url":"https://www.gamerpower.com/open/best-plumber-pc-giveaway","cover":"https://www.gamerpower.com/offers/1b/68f40b259de93.jpg","keys":false,"ids":["gp-3328"],"slug":"best-plumber","expired":false,"video":"https://video.akamai.steamstatic.com/store_trailers/1166580/244642/4ba93a147ec9a01ec972b6ee78471fe2b1514a18/1751198006/hls_264_master.m3u8?t=1706114402","poster":"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1166580/header.jpg?t=1707532308"},{"title":"Last Room","store":"IndieGala","id":"gp-3331","source":"gp","worth":29.99,"end":null,"day":"","appid":1334010,"summary":"Исследуй средневековые комнаты от первого лица. Предметы обстановки скрывают подсказки к механизмам, а внимательный осмотр открывает секретные уровни.","url":"https://www.gamerpower.com/open/last-room-pc-giveaway","cover":"https://www.gamerpower.com/offers/1b/68f91bd81c328.jpg","keys":false,"ids":["gp-3331"],"slug":"last-room","expired":false,"video":"https://video.akamai.steamstatic.com/store_trailers/1334010/293970/83dadf452f5cc6e4bc47750510a3765959e71af3/1751222875/hls_264_master.m3u8?t=1659610496","poster":"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1334010/0f2d3b885589bda8590a0d6588da35acdc6b7372/header.jpg?t=1772130033"},{"title":"Battle Ram","store":"IndieGala","id":"gp-3324","source":"gp","worth":29.99,"end":null,"day":"","appid":1262060,"summary":"Управляй бараном, сбежавшим из лаборатории. Чтобы освободить арену от роботов, нужно точно выбрать направление разбега и вовремя сменить курс.","url":"https://www.gamerpower.com/open/battle-ram-pc-giveaway","cover":"https://www.gamerpower.com/offers/1b/68efabd65f913.jpg","keys":false,"ids":["gp-3324"],"slug":"battle-ram","expired":false,"video":"https://video.akamai.steamstatic.com/store_trailers/1262060/269986/ea18676f875dc8b0ee4ceeb7d5d725cddc696554/1751211203/hls_264_master.m3u8?t=1724998359","poster":"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1262060/header.jpg?t=1779411066"},{"title":"GigaBash","store":"STOVE","id":"gp-3446","source":"gp","worth":24.99,"end":null,"day":"","appid":1546400,"summary":"Выбери гигантского монстра или боевого робота и сразись за город. Здания здесь можно разрушать, а соперников — бросать друг в друга. Особенно весело играть компанией.","url":"https://www.gamerpower.com/open/gigabash-pc-giveaway","cover":"https://www.gamerpower.com/offers/1b/69567c4ee0fa3.jpg","keys":false,"ids":["gp-3446"],"slug":"gigabash","expired":false,"video":"https://video.akamai.steamstatic.com/store_trailers/1546400/2111568734/4180457a3f33d0247f82f6905e513267fa291306/1783651506/hls_264_master.m3u8?t=1783651784","poster":"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1546400/ae0f1d006f8b75960ff860cb3e4a40dd629d78e7/header.jpg?t=1783651785"},{"title":"Strange Antiquities","store":"Epic Games","id":"ep-72bd05148adb4e2cacb8b2efaa4c0297","source":"ep","worth":17.99,"end":"2026-12-10T16:00:00.000Z","day":"2026-12-10","appid":2885870,"summary":"В антикварной лавке Андермира тебе доверили странные реликвии. Сверяй гравировки со справочниками, находи скрытые свойства предметов и решай, что предложить каждому посетителю.","url":"https://store.epicgames.com/p/strange-antiquities-e37660","cover":"https://cdn1.epicgames.com/spt-assets/d0e3b7c3690c485ca7a435d298262ab2/strange-antiquities-1kl5s.png","keys":false,"ids":["gp-3869","ep-72bd05148adb4e2cacb8b2efaa4c0297"],"slug":"strange-antiquities","expired":false,"video":"https://video.akamai.steamstatic.com/store_trailers/2885870/958252371/a61bf3dcc86ccf7acfc9facc258c6a0fcfea405f/1758117657/hls_264_master.m3u8?t=1758119729","poster":"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2885870/7ae4a67e90472e7324a7c32ad2ac1dad14bea103/header.jpg?t=1794848784"},{"title":"Call of Juarez: Gunslinger","store":"Steam","id":"st-204450","source":"st","worth":14.99,"end":"2026-12-11T18:00:00.000Z","day":"2026-12-11","appid":204450,"summary":"В салуне охотник за головами Сайлас Гривз рассказывает о встречах с легендами Дикого Запада. Пока слушатели спорят о деталях, мир вокруг тебя меняется прямо по ходу рассказа.","url":"https://store.steampowered.com/app/204450/","cover":"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/204450/header.jpg","keys":false,"ids":["gp-1302","st-204450"],"slug":"call-of-juarez-gunslinger","expired":false,"video":"https://video.akamai.steamstatic.com/store_trailers/204450/160327/e161bf62f343ff6505b2f1bcab9e8b94397c8098/1750492808/hls_264_master.m3u8?t=1524844442","poster":"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/204450/header.jpg?t=1794323968"},{"title":"Dwarven Realms","store":"Steam","id":"gp-3716","source":"gp","worth":9.99,"end":null,"day":"","appid":2015240,"summary":"Пробивайся сквозь толпы противников, собирай добычу и сочетай способности героя. Для получения ключа через Alienware Arena нужны 10 ARP. Количество ключей ограничено.","url":"https://www.gamerpower.com/open/dwarven-realms-steam-key-giveaway","cover":"https://www.gamerpower.com/offers/1b/6a59119a8eb8d.jpg","keys":true,"ids":["gp-3716"],"slug":"dwarven-realms","expired":false,"video":"https://video.akamai.steamstatic.com/store_trailers/2015240/1408470443/fc09d37aba43c3c1e6c5bef9c21786e310f702d1/1751067660/hls_264_master.m3u8?t=1796213596","poster":"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2015240/header.jpg?t=1796213597"},{"title":"Julai","store":"Epic Games","id":"gp-3873","source":"gp","worth":8.99,"end":"2026-12-14T19:00:00.000Z","day":"2026-12-14","appid":0,"summary":"Возьми управление футуристическим летательным аппаратом. В Julai движение идёт во всех трёх измерениях, поэтому за обстановкой придётся следить и над собой, и под собой.","url":"https://store.epicgames.com/p/julai-03ca17","cover":"https://www.gamerpower.com/offers/1b/6b16dd6860538.jpg","keys":false,"ids":["gp-3873"],"slug":"julai","expired":false},{"title":"Zi","store":"Epic Games","id":"gp-3874","source":"gp","worth":8.99,"end":"2026-12-14T19:00:00.000Z","day":"2026-12-14","appid":0,"summary":"В этой аркадной игре про танки исход схватки зависит от физики движения и рельефа. В редакторе можно собрать собственную карту и проверить, как она играется.","url":"https://store.epicgames.com/p/next-game-c139be","cover":"https://www.gamerpower.com/offers/1b/6b16def33d391.jpg","keys":false,"ids":["gp-3874"],"slug":"zi","expired":false},{"title":"Rulebound","store":"itch.io","id":"gp-3861","source":"gp","worth":6.99,"end":null,"day":"2026-12-31","appid":5057050,"summary":"В Rulebound нужно одновременно наращивать счётчик и следить за странными событиями вокруг. Стоит сосредоточиться на одной задаче, и другая может выйти из-под контроля.","url":"https://www.gamerpower.com/open/rulebound-itch-io-giveaway","cover":"https://www.gamerpower.com/offers/1b/6b0a0de4276dc.jpg","keys":false,"ids":["gp-3861"],"slug":"rulebound","expired":false,"video":"https://video.akamai.steamstatic.com/store_trailers/5057050/1545152063/cc59588200cfa9ba55a92f5d0ca07b9fdcb9ea65/1794241339/hls_264_master.m3u8?t=1794242956","poster":"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5057050/9656d7d5d306e17791a80ebb26a85a68ecf9ede7/header.jpg?t=1796265912"},{"title":"ANCIENT EVIL","store":"IndieGala","id":"gp-3340","source":"gp","worth":4.99,"end":null,"day":"","appid":1341620,"summary":"Пошаговые сражения устроены как небольшие головоломки. Изучай расположение противников и планируй порядок действий, чтобы пройти поле с минимальными потерями.","url":"https://www.gamerpower.com/open/ancient-evil-pc-giveaway","cover":"https://www.gamerpower.com/offers/1b/69024dade7c16.jpg","keys":false,"ids":["gp-3340"],"slug":"ancient-evil","expired":false,"video":"https://video.akamai.steamstatic.com/store_trailers/1341620/289756/b5479ae74313f3753502aab3043db6f8651077e5/1751224052/hls_264_master.m3u8?t=1732278699","poster":"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1341620/header.jpg?t=1732597483"},{"title":"My Darkest Witch","store":"IndieGala","id":"gp-3346","source":"gp","worth":4.99,"end":null,"day":"","appid":2207120,"summary":"В роли мага Ордена Света переживай волны противников на тесной арене. Между волнами выбирай улучшения и пробуй разные сочетания заклинаний.","url":"https://www.gamerpower.com/open/my-darkest-witch-pc-giveaway","cover":"https://www.gamerpower.com/offers/1b/69061997da81d.jpg","keys":false,"ids":["gp-3346"],"slug":"my-darkest-witch","expired":false,"poster":"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2207120/1a9dd80f0cd22c8e7fb6ad2e9bd31d95762cc146/header.jpg?t=1762268294"},{"title":"Wondering Heart","store":"Epic Games","id":"gp-3876","source":"gp","worth":4.99,"end":null,"day":"2027-01-09","appid":0,"summary":"Разбирайся в деталях нарисованных сцен и решай визуальные головоломки. В Wondering Heart собрана 21 иллюстрация, поэтому игру удобно проходить короткими сессиями.","url":"https://www.gamerpower.com/open/wondering-heart-epic-games-giveaway","cover":"https://www.gamerpower.com/offers/1b/6b1a056d75138.jpg","keys":false,"ids":["gp-3876"],"slug":"wondering-heart","expired":false},{"title":"PInlody Midnight Gold","store":"Epic Games","id":"gp-3877","source":"gp","worth":4.99,"end":null,"day":"2027-01-09","appid":0,"summary":"Виртуальный пинбол с золотым оформлением стола. Удерживай шар в игре и ищи маршруты, которые приносят больше очков за одну попытку.","url":"https://www.gamerpower.com/open/pinlody-midnight-gold-epic-games-giveaway","cover":"https://www.gamerpower.com/offers/1b/6b1a077733ee3.jpg","keys":false,"ids":["gp-3877"],"slug":"pinlody-midnight-gold","expired":false},{"title":"Leaper","store":"IndieGala","id":"gp-3316","source":"gp","worth":4.99,"end":null,"day":"","appid":1495670,"summary":"Пиксельный платформер, в котором нужно собирать яблоки и точно рассчитывать длину прыжка. Быстро перезапускай короткие участки, пока не найдёшь удобный ритм.","url":"https://www.gamerpower.com/open/leaper-pc-giveaway","cover":"https://www.gamerpower.com/offers/1b/68e6513c31514.jpg","keys":false,"ids":["gp-3316"],"slug":"leaper","expired":false,"poster":"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1495670/header.jpg?t=1762255213"},{"title":"TTPK","store":"STOVE","id":"gp-3878","source":"gp","worth":2.99,"end":null,"day":"2026-12-22","appid":0,"summary":"Вертикальная ритм-игра с пиксельной графикой. Следи за дорожкой и подстраивай движение под музыку, чтобы удерживать серию точных попаданий.","url":"https://www.gamerpower.com/open/ttpk-stove-giveaway","cover":"https://www.gamerpower.com/offers/1b/6b1a0b99b867e.jpg","keys":false,"ids":["gp-3878"],"slug":"ttpk","expired":false},{"title":"Dual Chroma: Academy Carols","store":"itch.io","id":"gp-2204","source":"gp","worth":2,"end":null,"day":"","appid":2299730,"summary":"Проведи зимние каникулы в академии в компании замкнутого принца. Это самостоятельная короткая история во вселенной Dual Chroma с диалогами и праздничной атмосферой.","url":"https://www.gamerpower.com/open/dual-chroma-academy-carols-itch-io-giveaway","cover":"https://www.gamerpower.com/offers/1b/63c6f67bb9c8b.jpg","keys":false,"ids":["gp-2204"],"slug":"dual-chroma-academy-carols","expired":false,"video":"https://video.akamai.steamstatic.com/store_trailers/2299730/534266/dbb35b3329d558aec077476da7bd03a9faa71349/1750904449/hls_264_master.m3u8?t=1675481789","poster":"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2299730/header.jpg?t=1685742603"},{"title":"Mysterious House","store":"IndieGala","id":"gp-3334","source":"gp","worth":0.99,"end":null,"day":"","appid":1848150,"summary":"Исследуй загадочный дом в двухмерном платформере. Прежде чем прыгать к выходу, разберись, как связаны препятствия и механизмы в комнате.","url":"https://www.gamerpower.com/open/mysterious-house-pc-giveaway","cover":"https://www.gamerpower.com/offers/1b/68fcca241e9d0.jpg","keys":false,"ids":["gp-3334"],"slug":"mysterious-house","expired":false,"video":"https://video.akamai.steamstatic.com/store_trailers/1848150/423971/3e0c5969f055ad1d5214013a4e3dce56c91ca98c/1751038312/hls_264_master.m3u8?t=1724591283","poster":"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1848150/header.jpg?t=1724594622"}],"upcoming":[{"title":"Skull and Bones Deluxe Edition","mystery":false,"start":"2026-12-10T16:00:00.000Z","store":"Epic Games","url":"https://store.epicgames.com/p/skull-and-bones--deluxe-edition","cover":"https://cdn1.epicgames.com/offer/0c05e0889c3e42a4be1d81077d6e653a/EGST_Edition_Thumbnail_1920X1080_1920x1080-2d37d0c820514baa97ee137291b9b4c9"}],"ended":[]}</script><script src="discovery.js"></script>
+<!--/zd:payload-->
 <script>
 (function(){
 'use strict';
@@ -688,7 +726,12 @@ function withRuDesc(list){
 /* ============================================================
    8. НОРМАЛИЗАЦИЯ
    ============================================================ */
-function nrm(g){return{
+function nrm(g){
+  var record=window.ZD?.timing(g.id);
+  if(record&&(!g.end||g.end===record.end||g.end.slice(0,10)===record.day||g.end.slice(0,10)===record.end?.slice(0,10))){
+    g={...g,desc:record.summary||g.desc,end:record.end||(record.day?record.day+'T21:00:00Z':g.end),appid:record.appid||g.appid};
+  }
+  return{
   id:g.id||'',title:g.title||'',desc:g.desc||'',img:g.img||'',
   url:g.url||'#',end:g.end||null,store:g.store||'other',
   worth:g.worth||0,hot:!!g.hot,ts:g.ts||Date.now(),
@@ -1317,6 +1360,8 @@ function siteBase(){
 }
 // Ссылка на конкретную игру: ведёт на наш сайт с якорем
 function buildShareUrl(g){
+  var record=window.ZD?.match(g.id);
+  if(record)return new URL('games/'+record.slug+'/',document.querySelector('link[rel=canonical]').href).href;
   var u=siteBase()+'?game='+encodeURIComponent(g.id);
   var t=cleanDisplayTitle(g.title);
   if(t)u+='&t='+encodeURIComponent(t);
@@ -1459,6 +1504,8 @@ function skel(n){
   return h+'</div>'
 }
 function fCard(g,i){
+  var record=window.ZD?.match(g.id);
+  var gameLink=record?'games/'+record.slug+'/':'';
   var tk=isTk(g.id),c=cdF(g.end),xp=isX(g),en=isEn(g);
   var dTitle=cleanDisplayTitle(g.title);
   var gr={'epic':'#1a1a2e,#16213e','steam':'#1b2838,#2a475e','gog':'#1a0a2e,#2d1b69','itchio':'#2e1a1a,#691b1b'}[g.store]||'#1a1540,#2d1b69';
@@ -1477,11 +1524,13 @@ function fCard(g,i){
     if(c.x)cdH='<div class="cd cdx"><div class="cd-t">⏰</div><div class="cd-v">'+c.t+'</div></div>';
     else cdH='<div class="cd'+(c.e?' cde':'')+'"><div class="cd-t">'+(c.e?'⚡ Скоро кончится!':'⏰ Осталось:')+'</div><div class="cd-v" data-end="'+g.end+'">'+c.t+'</div></div>'
   }
+  if(record?.day&&!record.end&&!xp)cdH='<div class="cd"><span class="cd-t">До '+new Date(record.day+'T12:00Z').toLocaleDateString('ru-RU',{day:'numeric',month:'long',timeZone:'Europe/Minsk'})+' · уточни время в магазине</span></div>';
   var desc=pickDesc(g.desc,'Описание игры появится скоро.');
   return '<div class="gc'+(xp?' xp':'')+(en&&!xp?' end':'')+'" style="animation-delay:'+(i*.03)+'s">'
     +'<button aria-label="'+(tk?'Убрать из забранных':'Отметить как забранную')+'" class="take-btn'+(tk?' on':'')+'" data-id="'+g.id+'" onclick="_T(\''+g.id+'\')">'+(tk?'✓':'＋')+'</button>'
     +imgH
-    +'<div class="gc-body"><div class="gc-head"><h3 class="gc-title">'+esc(dTitle)+'</h3><div class="gc-badges">'+b+'</div></div>'
+    +'<div class="gc-body"><div class="gc-head"><h3 class="gc-title">'+(gameLink?'<a href="'+esc(gameLink)+'">'+esc(dTitle)+'</a>':esc(dTitle))+'</h3><div class="gc-badges">'+b+'</div></div>'
+    +(gameLink?'<div class="zd-card-tools"><a href="'+esc(gameLink)+'">Об игре ↗</a>'+(record.video?'<button type="button" data-video="'+esc(record.slug)+'"><i></i>Трейлер</button>':'')+(record.end&&!xp?'<button type="button" data-remind="'+esc(record.slug)+'">Напомнить</button>':'')+'</div>':'')
     +ratingHtml(g)
     +'<div class="gc-desc-wrap"><p class="gc-desc">'+esc(desc)+'</p>'+(desc&&desc.length>140?'<button class="desc-toggle" type="button" data-desc="'+g.id+'"><span class="txt">Подробнее</span><span class="arr">▾</span></button>':'')+'</div>'
     +cdH
@@ -2007,7 +2056,7 @@ $('bClr').addEventListener('click',function(){
   }
 });
 $('dLM').addEventListener('click',fetchDealsMore);
-window.addEventListener('scroll',function(){$('scrollBtn').classList.toggle('visible',window.scrollY>400)});
+window.addEventListener('scroll',function(){$('scrollBtn').classList.toggle('visible',window.scrollY>window.innerHeight*1.6)},{passive:true});
 $('scrollBtn').addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
 
 /* ============================================================
