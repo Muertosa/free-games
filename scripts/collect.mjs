@@ -85,7 +85,7 @@ export async function collect(previous,editorial,now=Date.now()){
     const record={...old,...row,slug,summary:row.summary||old?.summary||'',appid:row.appid||old?.appid||0,ids:[...new Set([...(old?.ids||[]),...row.ids])],missing:null};
     // A verified app ID can arrive after an unsuccessful title search.
     if(row.appid&&row.appid!==old?.appid){
-      for(const name of ['checked','ratingsChecked','criticChecked','metacritic','reviews','posPct','video','videoAudio','epicChecked','poster','shots','steamFacts'])delete record[name];
+      for(const name of ['checked','ratingsChecked','criticChecked','releaseYear','developer','backloggd','backloggdChecked','metacritic','reviews','posPct','video','videoAudio','epicChecked','poster','shots','steamFacts'])delete record[name];
     }
     record.end=row.end||null;
     record.day=row.day||record.end?.slice(0,10)||'';

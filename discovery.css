@@ -89,6 +89,8 @@
 .gc-ratings>div{display:grid;grid-template-columns:5.7rem minmax(0,1fr);gap:.4rem;align-items:baseline}
 .gc-ratings b{color:var(--text);font-weight:600}
 .gc-ratings em{font-weight:700;font-style:normal}
+.gc-ratings b a{text-decoration:underline;text-decoration-color:var(--text3);text-underline-offset:.2em}
+.gc-ratings b a:hover{color:var(--accent2);text-decoration-color:currentColor}
 .gc-ratings .review-count{display:block;margin-top:.05rem;color:var(--text2);font-size:.84rem;font-weight:400}
 .score-good{color:#77dda1}
 .score-mixed{color:var(--accent2)}

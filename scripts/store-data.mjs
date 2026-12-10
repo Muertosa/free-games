@@ -1,3 +1,5 @@
+import {updateBackloggd} from './backloggd.mjs';
+
 // Collect the store's public scores once for all visitors. Keep the last working
 // snapshot on transient failures, and never match two games by substring.
 export async function storeJSON(url,label){
@@ -51,6 +53,16 @@ async function epicGallery(g,day,feed){
   const api='https://api.egdata.app';
   const id=direct?.slice(3)||(await feed(api+'/offer-by-slug/'+slug,'Epic offer'))?.id;
   if(!/^[a-f0-9]{32}$/i.test(id))return;
+  // Epic exclusives have no Steam release to disambiguate a title.
+  if(!g.appid&&!g.releaseYear&&!g.developer){
+    const offer=await feed(api+'/offers/'+id,'Epic game identity');
+    if(offer?.id===id&&typeof offer.title==='string'&&offer.title.trim().toLowerCase()===g.title?.trim().toLowerCase()){
+      const year=new Date(offer.pcReleaseDate||offer.releaseDate||'').getUTCFullYear();
+      if(year>=1970)g.releaseYear=year;
+      if(typeof offer.developerDisplayName==='string')g.developer=offer.developerDisplayName.trim();
+    }
+  }
+  if(g.video){g.epicChecked=day;return}
   const media=await feed(api+'/offers/'+id+'/media','Epic gallery');
   if(!media||media._id!==id)return;
   for(const video of media.videos||[]){
@@ -79,12 +91,14 @@ export async function updateStoreData(games,now=Date.now(),feed=storeJSON){
   for(let i=0;i<byApp.length;i+=60){
     const batch=byApp.slice(i,i+60);
     const ids=[...new Set(batch.map(g=>g.appid))].map(appid=>({appid}));
-    const request={ids,context:{language:'english',country_code:'US'},data_request:{include_reviews:true,include_trailers:true}};
+    const request={ids,context:{language:'english',country_code:'US'},data_request:{include_reviews:true,include_trailers:true,include_release:true}};
     const result=await feed('https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json='+encodeURIComponent(JSON.stringify(request)),'Steam reviews');
     const items=new Map((result?.response?.store_items||[]).filter(x=>x.success===1&&x.type===0).map(x=>[x.appid,x]));
     for(const g of batch){
       const item=items.get(g.appid);
       if(!item)continue;
+      const release=item.release?.steam_release_date;
+      if(Number.isSafeInteger(release)&&release>0)g.releaseYear=new Date(release*1000).getUTCFullYear();
       const reviews=item.reviews?.summary_filtered;
       if(Number.isSafeInteger(reviews?.review_count)&&reviews.review_count>0&&Number.isInteger(reviews.percent_positive)&&reviews.percent_positive>=0&&reviews.percent_positive<=100){
         g.reviews=reviews.review_count;
@@ -97,7 +111,7 @@ export async function updateStoreData(games,now=Date.now(),feed=storeJSON){
       g.ratingsChecked=day;
     }
   }
-  const epic=active.filter(g=>g.store==='Epic Games'&&!g.video&&g.epicChecked!==day).slice(0,12);
+  const epic=active.filter(g=>g.store==='Epic Games'&&(!g.video||(!g.appid&&!g.releaseYear&&!g.developer))&&g.epicChecked!==day).slice(0,12);
   for(let i=0;i<epic.length;i+=3)await Promise.all(epic.slice(i,i+3).map(g=>epicGallery(g,day,feed)));
   // Some PC scores are only listed by the deals provider. Match the app ID,
   // never the first similarly named game or an unrelated edition.
@@ -110,4 +124,5 @@ export async function updateStoreData(games,now=Date.now(),feed=storeJSON){
     if(new Set(scores).size===1)g.metacritic=scores[0];
     g.criticChecked=day;
   }
+  await updateBackloggd(games,now);
 }

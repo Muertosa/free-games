@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {origin,detail,steamKeys,epicCalendar,spotlight,ratingHtml} from './templates.mjs';
 import {steamTrailer,updateStoreData} from './store-data.mjs';
 import {collect} from './collect.mjs';
+import {readBackloggd,updateBackloggd} from './backloggd.mjs';
 import {steamFacts} from './game-facts.mjs';
 
 const read=path=>fs.readFileSync(path,'utf8');
@@ -105,9 +106,16 @@ for(const g of games){
     const audio=new URL(g.videoAudio);
     assert(audio.origin==='https://media-cdn.epicgames.com'&&audio.pathname.endsWith('.webm')&&new URL(g.video).origin===audio.origin);
   }
-  if(g.reviews||g.metacritic){
+  if(g.reviews||g.metacritic||g.backloggd){
     assert(ratingHtml(g)&&html.includes(ratingHtml(g)),g.title+' missing ratings');
-    if(!g.expired)assert(snapshot.includes(ratingHtml(g)));
+    if(!g.expired)assert(snapshot.includes(ratingHtml(g,false)));
+  }
+  if(g.backloggd){
+    const {slug,score,votes}=g.backloggd;
+    assert(/^[a-z0-9-]+$/.test(slug)&&Number.isFinite(score)&&score>=.5&&score<=5);
+    assert(Number.isSafeInteger(votes)&&votes>=30);
+    assert(html.includes('href="https://backloggd.com/games/'+slug+'/"'));
+    assert(!ratingHtml(g,false).includes('<a '),'Nested link inside a tile');
   }
   assert.equal(html.includes('class="zd-btn grab"'),!g.expired,g.title);
   if(g.expired)assert(html.includes('Раздача завершена.'));
@@ -122,6 +130,37 @@ assert.match(ratingHtml({reviews:21,posPct:0}),/0%.*21 отзыв</);
 assert.equal(ratingHtml({reviews:0,metacritic:0,posPct:0}),'');
 assert.equal(steamTrailer([{hls_h264:'https://video.steamstatic.com.invalid/a.m3u8'}]),undefined);
 assert.equal(steamTrailer([{name:'DLC Trailer',mp4:{max:'https://a.steamstatic.com/dlc.mp4'}},{name:'Gameplay',mp4:{'480':'https://a.steamstatic.com/ok.mp4'}}]),'https://a.steamstatic.com/ok.mp4');
+const sample={title:'Sea Quest Deluxe Edition',releaseYear:2024,appid:443};
+const communityPage=(votes,score='3.6')=>'<meta property="og:title" content="Sea Quest (2024)">'+
+  '<div id="game-page-meta" data-game-id="820" data-game-slug="sea-quest" data-name="Sea Quest"></div>'+
+  '<script type="application/ld+json">'+JSON.stringify({'@type':'AggregateRating',itemReviewed:{'@type':'Game',name:'Sea Quest'},ratingValue:'3.42',ratingCount:String(votes),bestRating:'5'})+'</script>'+
+  '<p>Avg Rating</p><h1 class="text-center">'+score+'</h1>';
+const goodPage=communityPage(31);
+assert.equal(readBackloggd(communityPage(29),sample),null);
+assert.equal(readBackloggd(goodPage,{...sample,releaseYear:1989}),null);
+assert.equal(readBackloggd(goodPage.replace('data-name="Sea Quest"','data-name="Sea Quest II"'),sample),null);
+assert.equal(readBackloggd(goodPage,{...sample,backloggd:{id:821}}),null);
+assert.throws(()=>readBackloggd(communityPage(31,'6.2'),sample),/score/);
+assert.throws(()=>readBackloggd(communityPage('bad'),sample),/vote/);
+let calls=0;
+const loadPage=async slug=>{assert.equal(slug,'sea-quest');calls++;return goodPage};
+const other={...sample},past={...sample,expired:true};
+await updateBackloggd([sample,other,past],now,loadPage);
+assert.deepEqual(sample.backloggd,{id:820,slug:'sea-quest',score:3.6,votes:31});
+assert.deepEqual(other.backloggd,sample.backloggd);
+assert(!past.backloggd);
+assert.match(ratingHtml(sample),/Backloggd.*3,6<\/em> из 5.*31 оценка/);
+assert.equal(ratingHtml({backloggd:{...sample.backloggd,slug:'bad"onclick'}}),'');
+await updateBackloggd([sample],now+1000,loadPage);
+assert.equal(calls,1);
+await updateBackloggd([sample],now+day,async()=>'<html>Maintenance</html>');
+assert.equal(sample.backloggd.score,3.6);
+await updateBackloggd([sample],now+day,async()=>communityPage(42,'4.1'));
+assert.equal(sample.backloggd.score,4.1);
+assert.match(ratingHtml(sample),/42 оценки/);
+await updateBackloggd([sample],now+2*day,async()=>communityPage(28));
+assert(!sample.backloggd);
+console.log('OK: Backloggd identity, vote threshold, displayed score, caching, updates and outage recovery.');
 const testStats={appid:342,metacritic:60};
 const testEpic={store:'Epic Games',url:'https://store.epicgames.com/p/example',ids:['ep-'+'1'.repeat(32)]};
 const mockStore=async url=>url.includes('GetItems')?{response:{store_items:[{success:1,type:0,appid:342,reviews:{summary_filtered:{review_count:43,percent_positive:89}}}]}}:
