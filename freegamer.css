@@ -176,8 +176,21 @@ body.light{color-scheme:light;--bg:#fbf7ef;--card:white;--text:#101727;--text2:#
 .gc .gc-foot{margin-top:auto;padding-top:.75rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
 .gc-foot .p-free,.gc-foot .price-new{font:700 1.06rem Golos,Arial,sans-serif;color:var(--text)}
 .gc-foot .gc-link,.hero-cta,.load-more-btn{font:600 .99rem/1.3 Golos,Arial,sans-serif;border-radius:3rem;padding:.75rem 1.2rem;color:#101727;background:var(--paper);box-shadow:none}
-.gc-foot .gc-link:hover,.hero-cta:hover,.load-more-btn:hover,.take-btn.on{background:var(--gold);color:#101727;box-shadow:none}
-.take-btn{width:2.6rem;height:2.6rem;color:white;background:#070d1cdd;border:1px solid #ffffff80}
+.gc-foot .gc-link:hover,.hero-cta:hover,.load-more-btn:hover{background:var(--gold);color:#101727;box-shadow:none}
+/* The flag hangs from the cover. Its transparent margins stay tappable. */
+.take-btn{position:absolute;top:0;right:.55rem;z-index:5;width:46px;height:46px;display:grid;place-items:start center;padding:0;border:0;background:none;color:var(--paper);-webkit-tap-highlight-color:transparent}
+.take-btn svg{width:32px;height:auto;pointer-events:none;filter:drop-shadow(0 2px 4px #0308117a);transform-origin:50% 0}
+.take-btn[aria-pressed=true]{color:var(--gold)}
+.take-btn:focus-visible{outline:3px solid #8bdcff;outline-offset:-3px;border-radius:0 0 .65rem .65rem}
+@media(hover:hover) and (pointer:fine){
+  .take-btn[aria-pressed=false]:hover{color:#ffda9f}
+}
+@media(prefers-reduced-motion:no-preference){
+  .take-btn{transition:color .15s}
+  .take-btn svg{transition:transform .16s ease-out}
+  @media(hover:hover) and (pointer:fine){.take-btn:hover svg{transform:scale(1.09)}}
+  .take-btn:active svg{transform:scale(.94)}
+}
 .info,.seo.seo-down{max-width:72ch;margin:3rem auto 1rem}
 .info h2{margin-bottom:1rem;font-size:clamp(1.7rem,3vw,2.3rem)}
 .info p,.seo-body p{margin-top:.85rem;font-size:1rem;line-height:1.6;color:var(--text2)}

@@ -18,7 +18,7 @@ if(!games.length||new Set(games.map(g=>g.slug)).size!==games.length)throw Error(
 for(const g of games)if(!/^[a-z0-9-]+$/.test(g.slug)||!g.title||!g.url.startsWith('https://'))throw Error('Invalid game');
 const stamp=spotlight(games,upcoming,now);
 let root=source;
-for(const [k,content] of Object.entries({collection:`<script type="application/ld+json">${json({'@context':'https://schema.org',...collection(stamp.data.games,origin,'Раздачи игр на ПК сегодня')})}</script>`,list:listing(stamp.data.games),feature:`<div class="frame zd-discover" id="today">${stamp.featured}</div>`,calendar:`<div class="frame zd-discover">${stamp.calendar}${hubLinks}</div>`,payload:`${modal}<script id="zd-data" type="application/json">${json(stamp.data)}</script><script src="discovery.js?v=search2"></script>`})){
+for(const [k,content] of Object.entries({collection:`<script type="application/ld+json">${json({'@context':'https://schema.org',...collection(stamp.data.games,origin,'Раздачи игр на ПК сегодня')})}</script>`,list:listing(stamp.data.games),feature:`<div class="frame zd-discover" id="today">${stamp.featured}</div>`,calendar:`<div class="frame zd-discover">${stamp.calendar}${hubLinks}</div>`,payload:`${modal}<script id="zd-data" type="application/json">${json(stamp.data)}</script><script src="discovery.js?v=controls1"></script>`})){
   const block=new RegExp('<!--zd:'+k+'-->[\\s\\S]*?<!--/zd:'+k+'-->');
   if(!block.test(root))throw Error('Missing slot '+k);
   root=root.replace(block,()=>`<!--zd:${k}-->\n${content}\n<!--/zd:${k}-->`);

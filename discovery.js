@@ -130,6 +130,7 @@ function gallery(root){
   };
   const prev=control('Предыдущий кадр','zd-arrow zd-prev',key=>select(index-1,key));
   const next=control('Следующий кадр','zd-arrow zd-next',key=>select(index+1,key));
+  for(const arrow of [prev,next])arrow.innerHTML='<svg aria-hidden="true"><use href="#chevron"/></svg>';
   const strip=make('div','',detail?'zd-thumbs':'zd-steps');
   const picks=slides.map((s,i)=>{
     const btn=control(s.label+' · '+(i+1)+' из '+slides.length,'zd-pick',key=>select(i,key));
