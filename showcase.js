@@ -45,7 +45,7 @@ function slideTo(index, direction) {
   const to = scenes[next];
   current = next;
   showcase.dataset.scene = next;
-  switches.querySelector('.sr').textContent = to.querySelector('.poster').innerText;
+  switches.querySelector('.sr').textContent = to.querySelector('.home-money:not([hidden]) .money-sr')?.textContent || to.querySelector('.poster').innerText;
   if (reduce.matches || !to.animate) return;
   // A moving edge covers the previous poster. Type settles faster than the scenery.
   const easing = 'cubic-bezier(.65,.06,.18,1)';

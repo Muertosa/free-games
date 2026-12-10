@@ -100,6 +100,11 @@ for(const p of paths){
   }
 }
 const home=read('index.html');
+for(const id of ['home-money','home-amount','home-money-label','savings-amount']){
+  assert.equal(home.split('id="'+id+'"').length,2,'Missing or duplicate savings element '+id);
+}
+assert.match(home, /id="home-money"[\s\S]*?class="money-link" href="#games" data-jump="taken"/);
+assert.match(home, /function renderSavings\(games\)\{[^]*?homeCounter\(games,cents,priced,noun,amount\)/);
 assert(!/data-remind|t\.me\/share\/url|BEGIN:VCALENDAR|\.ics\b/.test(read('discovery.js')));
 assert(home.includes('"@type":"CollectionPage"'));
 assert(home.includes('class="zd-catalog-links"'));
