@@ -101,15 +101,15 @@ function gameMetadata(g){
   return {title,desc:extra?`${first} ${extra}`:first};
 }
 function gameHelp(g){
-  const note=notes[g.id];
-  if(note)return `<section class="zd-explain"><h2>${esc(note[0])}</h2><p>${esc(note[1])} <a href="${esc(g.url)}" rel="noopener" target="_blank">Страница игры в ${esc(g.store)}</a></p></section>`;
+  const note=notes[g.id]||g.ids?.map(id=>notes[id]).find(Boolean);
+  const offerHelp=note?`<section class="zd-explain"><h2>${esc(note[0])}</h2><p>${esc(note[1])} <a href="${esc(g.url)}" rel="noopener" target="_blank">Страница игры в ${esc(g.store)}</a></p></section>`:'';
   const f=g.steamFacts;
-  if(!f||!Number.isSafeInteger(g.appid)||g.appid<=0)return '';
+  if(!f||!Number.isSafeInteger(g.appid)||g.appid<=0)return offerHelp;
   const requirements=[f.ram&&`${f.ram} оперативной памяти`,f.disk&&`${f.disk} свободного места на диске`].filter(Boolean);
   const modes=f.modes?.length?`<p>Режимы и управление в версии Steam — ${esc(f.modes.join(', '))}.</p>`:'';
   const language=typeof f.russian==='boolean'?`<p>${f.russian?'Русский язык указан в списке поддерживаемых языков. Отдельно проверь наличие озвучки в таблице языков Steam.':'Русского языка нет в списке поддерживаемых языков Steam.'}</p>`:'';
-  if(!requirements.length&&!modes&&!language)return '';
-  return `<section class="zd-explain"><h2>Что нужно для игры в ${esc(g.title)} на ПК?</h2>
+  if(!requirements.length&&!modes&&!language)return offerHelp;
+  return offerHelp+`<section class="zd-explain"><h2>Что нужно для игры в ${esc(g.title)} на ПК?</h2>
     ${requirements.length?`<p>Минимальные требования для Windows включают ${esc(requirements.join(' и '))}.</p>`:''}${modes}${language}
     <p><a href="https://store.steampowered.com/app/${g.appid}/?l=russian" target="_blank" rel="noopener">Требования и языки в Steam</a>${g.store==='Steam'?'':`. Версия из ${esc(g.store)} может отличаться по набору языков и поддержке контроллеров.`}</p></section>`;
 }

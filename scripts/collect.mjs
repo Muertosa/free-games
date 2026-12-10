@@ -88,6 +88,8 @@ export async function collect(previous,editorial,now=Date.now()){
     }
     if(!row.end&&old?.end&&((!row.day&&old.published===row.published)||row.day===old.day||row.day===old.end.slice(0,10)))row.end=old.end;
     const record={...old,...row,slug,summary:row.summary||old?.summary||'',appid:row.appid||old?.appid||0,ids:[...new Set([...(old?.ids||[]),...row.ids])],missing:null};
+    // A verified app ID can arrive after an unsuccessful title search.
+    if(row.appid&&row.appid!==old?.appid)delete record.checked;
     record.end=row.end||null;
     record.day=row.day||record.end?.slice(0,10)||'';
     record.expired=!!(record.end&&Date.parse(record.end)<=now||!record.end&&record.day&&Date.parse(record.day+'T21:00Z')<=now);
@@ -105,11 +107,18 @@ export async function collect(previous,editorial,now=Date.now()){
   const normalize=s=>s.trim().replace(/<[^>]*>/g,'').replace(/\s+/g,' ').slice(0,380);
   async function enrich(g){
     let id=g.appid;
+    // Keep the edition's own cover even when Steam lists media under the base title.
+    const base=g.title.replace(/\s+(?:[-–—:]\s*)?(?:deluxe|ultimate|standard|collector['’]s) edition$/i,'').trim();
     if(!id&&g.title.length>=4){
-      const results=await feed('https://store.steampowered.com/api/storesearch/?term='+encodeURIComponent(g.title)+'&cc=us&l=english','Steam search');
-      if(!results)return;
-      const matches=results.items?.filter(m=>key(m.name)===key(g.title))||[];
-      if(matches.length===1)id=matches[0].id;
+      const names=base!==g.title&&base.length>=4?[g.title,base]:[g.title];
+      for(const name of names){
+        const results=await feed('https://store.steampowered.com/api/storesearch/?term='+encodeURIComponent(name)+'&cc=us&l=english','Steam search');
+        if(!Array.isArray(results?.items))return;
+        const matches=results.items.filter(m=>typeof m.name==='string'&&key(m.name)===key(name));
+        if(!matches.length)continue;
+        if(matches.length===1&&Number.isSafeInteger(matches[0].id))id=matches[0].id;
+        break;
+      }
     }
     if(id){
       const hit=await feed(`https://store.steampowered.com/api/appdetails?appids=${id}&cc=us&l=russian`,'Steam metadata');
@@ -117,11 +126,11 @@ export async function collect(previous,editorial,now=Date.now()){
       if(!d||d.type!=='game'||d.steam_appid!==id)return;
       g.appid=id;
       g.steamFacts=steamFacts(d);
-      const trailer=d.movies?.filter(m=>m.hls_h264||m.mp4?.max).sort((a,b)=>Number(/release trailer|story trailer/i.test(b.name))-Number(/release trailer|story trailer/i.test(a.name)))[0];
+      const trailer=d.movies?.filter(m=>m.hls_h264||m.mp4?.max).sort((a,b)=>Number(/release trailer|gameplay trailer|story trailer/i.test(b.name))-Number(/release trailer|gameplay trailer|story trailer/i.test(a.name)))[0];
       const stream=web(trailer?.hls_h264||trailer?.mp4?.max);
       if(stream&&new URL(stream).hostname.endsWith('.steamstatic.com'))g.video=stream;
       g.shots=(d.screenshots||[]).slice(0,4).map(s=>({image:web(s.path_full),thumb:web(s.path_thumbnail)})).filter(s=>s.image&&s.thumb);
-      g.poster=web(d.header_image);
+      g.poster=base!==g.title&&g.cover?g.cover:web(d.header_image);
       g.genre=(d.genres||[]).map(t=>t.description).slice(0,3);
       g.developer=d.developers?.[0]||'';
       if(!g.summary&&/[а-яё]{3}/i.test(d.short_description||''))g.summary=normalize(d.short_description);

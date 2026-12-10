@@ -110,6 +110,36 @@ try{
   globalThis.fetch=mock([{...fixture,id:887787,end_date:'2026-01-19 23:59:00'}],20);
   const repeat=await collect(end,{},now+5*day);
   assert.equal(repeat.games[0].expired,false);assert.equal(repeat.games[0].slug,slug);
+  const edition={...fixture,title:'Sea Quest Deluxe Edition (Epic Games) Giveaway',platforms:'PC, Epic Games Store'};
+  const baseFeed=mock([edition],0);
+  const searches=[];
+  let candidates=[{name:'Sea Quest',id:123},{name:'Sea Quest II',id:124}];
+  globalThis.fetch=async url=>{
+    const u=new URL(url);
+    if(u.pathname==='/api/storesearch/'){
+      const name=u.searchParams.get('term');
+      searches.push(name);
+      return {ok:true,json:async()=>({items:name==='Sea Quest'?candidates:[]})};
+    }
+    if(u.pathname==='/api/appdetails'){
+      assert.equal(u.searchParams.get('appids'),'123');
+      const data={type:'game',steam_appid:123,movies:[{name:'Gameplay Trailer',hls_h264:'https://video.akamai.steamstatic.com/sample.m3u8'}],
+        screenshots:[{path_full:'https://example.org/full.jpg',path_thumbnail:'https://example.org/small.jpg'}]};
+      return {ok:true,json:async()=>({123:{data}})};
+    }
+    return baseFeed(url);
+  };
+  const found=(await collect({}, {}, now)).games[0];
+  assert.deepEqual(searches,['Sea Quest Deluxe Edition','Sea Quest']);
+  assert.equal(found.title,'Sea Quest Deluxe Edition');
+  assert.equal(found.store,'Epic Games');assert.equal(found.url,edition.open_giveaway_url);
+  assert(found.video&&found.shots.length===1);
+  candidates.push({name:'Sea Quest',id:125});
+  const ambiguous=await collect({}, {}, now);
+  assert(!ambiguous.games[0].video,'Ambiguous results must not attach an unrelated gallery');
+  const fixed=await collect(ambiguous,{[edition.id]:[123]},now);
+  assert(fixed.games[0].video,'A confirmed ID should bypass the weekly negative cache');
+  console.log('OK: matching edition media, preserving the offer, rejecting ambiguous matches and rechecking verified IDs.');
   globalThis.fetch=mock([],0,true);
   await assert.rejects(()=>collect(repeat,{},now+6*day),/No usable/);
   console.log('OK: offer → archive → repeated offer, escaped names, hidden Epic reveal, ordinary discounts excluded, outage protection.');
