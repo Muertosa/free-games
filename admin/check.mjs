@@ -14,11 +14,13 @@ const ctx={
   },
   blockConcurrencyWhile:fn=>fn()
 };
-let throttle=false,object;
+let throttle=false,blockReads=false,catalogCalls=0,object;
 const env={
+  ADMIN_LIMIT:{limit:async()=>({success:!blockReads})},
   LOGIN_DIGEST:createHash('sha256').update(key).digest('hex'),
   LOGIN_LIMIT:{limit:async({key})=>{assert.match(key,/^[a-f0-9]{64}$/);return {success:!throttle}}},
   CATALOG:{idFromName:name=>name,get:name=>{assert.equal(name,'zero-drop');return {fetch:req=>{
+    catalogCalls++;
     if(req.method==='POST')assert.equal(req.redirect,'manual');
     return object.fetch(req);
   }}}}
@@ -42,6 +44,12 @@ try{
   await check(worker.fetch(new Request(http+'/login',{method:'POST'}),env),403);
   await check(send('/session'),401);
   await check(change('','hide',0),401);
+  await check(send('/'),200);
+  await check(worker.fetch(new Request('https://example.org/rules'),env),404);
+  blockReads=true;
+  for(const path of ['/','/session','/rules'])assert.equal((await check(send(path),429)).headers.get('retry-after'),'60');
+  blockReads=false;
+  assert.equal(catalogCalls,0,'Anonymous operations must not wake the catalog');
   await check(login(key,ip,{origin:'https://other.example'}),403);
   await check(login(key,ip,{'content-type':'text/plain'}),400);
   await check(login('x'.repeat(9000)),413);

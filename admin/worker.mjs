@@ -1,4 +1,5 @@
 import '../visibility.js';
+import {network,sourceOf} from '../domain/network.mjs';
 import {screen,client} from './screen.mjs';
 const {titleOf,keyOf,idsOf,origin:adminOrigin}=globalThis.ZDVisibility;
 const site='https://muertosa.github.io';
@@ -12,21 +13,13 @@ const headers={'cache-control':'private, no-store','x-content-type-options':'nos
 const cookie=(value,age)=>'__Host-zd='+value+'; Path=/; Max-Age='+age+'; HttpOnly; Secure; SameSite=Lax';
 const redirect=value=>new Response(null,{status:303,headers:{...headers,location:'/', 'set-cookie':cookie(value,value?expiry:0)}});
 const html=(admin,error=false)=>new Response(screen(admin,error),{status:error?401:200,headers:{...headers,'content-type':'text/html; charset=utf-8'}});
-const limited=seconds=>new Response('Слишком много попыток входа. Повторите через '+seconds+' с.',{
+const limited=(seconds,reason='Слишком много попыток входа.')=>new Response(reason+' Повторите через '+seconds+' с.',{
   status:429,headers:{...headers,'retry-after':String(seconds),'content-type':'text/plain; charset=utf-8'}
 });
 const error=status=>new Response(null,{status,headers});
 const digest=async text=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),v=>v.toString(16).padStart(2,'0')).join('');
 const publicView=state=>({revision:state.revision,rules:state.rules.map(({key,ids})=>({key,ids}))});
-// Cloudflare supplies the connecting address. Group rotating IPv6 addresses by /64.
-function network(ip){
-  if(!ip.includes(':'))return ip;
-  const [left,right]=ip.toLowerCase().split('::');
-  const first=left?left.split(':'):[];
-  const last=right?right.split(':'):[];
-  return first.concat(Array(8-first.length-last.length).fill('0'),last)
-    .slice(0,4).map(group=>parseInt(group,16).toString(16)).join(':');
-}
+const sessionPattern=/(?:^|;\s*)__Host-zd=([a-f\d-]{72})(?:;|$)/;
 // Bound streamed requests as well as requests with a declared Content-Length.
 async function boundedBody(request){
   if(!request.body)return new Uint8Array();
@@ -41,7 +34,8 @@ async function boundedBody(request){
 }
 export default {
   async fetch(request,env){
-    const {pathname,origin,protocol}=new URL(request.url);
+    const {pathname,origin,protocol,hostname}=new URL(request.url);
+    if(hostname!==new URL(adminOrigin).hostname)return error(404);
     if(protocol!=='https:'){
       if(request.method!=='GET'&&request.method!=='HEAD')return error(403);
       return Response.redirect(adminOrigin+pathname,301);
@@ -49,11 +43,20 @@ export default {
     if(pathname==='/admin.js'&&request.method==='GET')return new Response(client,{headers:{...headers,'content-type':'text/javascript; charset=utf-8'}});
     if(!['/','/rules','/login','/change','/session','/logout'].includes(pathname))return error(404);
     if(request.method!==(['/login','/change','/logout'].includes(pathname)?'POST':'GET'))return error(405);
+    // Reject anonymous operations before reading their body or waking the catalog object.
+    const hasSession=sessionPattern.test(request.headers.get('cookie')||'');
+    if(pathname!=='/login'){
+      const key=(pathname==='/rules'?'rules:':'admin:')+sourceOf(request);
+      if(!(await env.ADMIN_LIMIT.limit({key})).success)return limited(60,'Слишком много запросов.');
+      if(pathname==='/'&&!hasSession)return html(false);
+      if(pathname==='/session'&&!hasSession)return error(401);
+    }
     if(request.method==='POST'){
       if(Number(request.headers.get('content-length')||0)>maxBody)return error(413);
       const from=request.headers.get('origin');
       if(from!==origin&&!(pathname==='/login'&&from==='null'))return error(403);
       if(pathname==='/change'&&(request.headers.get('content-type')!=='application/json'||request.headers.get('x-zd-action')!=='moderate'))return error(403);
+      if(pathname!=='/login'&&!hasSession)return error(401);
       const headers=new Headers(request.headers);
       if(pathname==='/login'){
         if(request.headers.get('content-type')?.split(';')[0].trim().toLowerCase()!=='application/x-www-form-urlencoded')return error(400);
@@ -117,7 +120,7 @@ export class CatalogAccess {
       });
       return redirect(token);
     }
-    const session=req.headers.get('cookie')?.match(/(?:^|;\s*)__Host-zd=([a-f\d-]{72})(?:;|$)/)?.[1];
+    const session=req.headers.get('cookie')?.match(sessionPattern)?.[1];
     const id=session&&await digest(session);
     const allowed=id&&(await db.get('sessions')||[]).some(s=>s.id===id&&s.until>Date.now());
     if(path==='/')return html(!!allowed);

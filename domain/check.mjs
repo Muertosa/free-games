@@ -14,7 +14,11 @@ global.fetch=async (url,opts)=>{
   const file=url.pathname.slice('/free-games/'.length);
   try{return new Response(readFileSync(file+(file===''||file.endsWith('/')?'index.html':'')))}catch{return new Response(null,{status:404})}
 };
-const get=(path='',init)=>worker.fetch(new Request(new URL(path,root),init));
+const hits=[];
+let block='';
+const limiter=group=>({limit:async({key})=>{hits.push({group,key});return {success:group!==block}}});
+const env={READ_LIMIT:limiter('read'),ASSET_LIMIT:limiter('asset')};
+const get=(path='',init)=>worker.fetch(new Request(new URL(path,root),init),env);
 for(const path of paths){
   const res=await get(path);assert.equal(res.status,200,path);
   const text=await res.text();assert(text.includes('rel="canonical" href="'+root+path+'"'),path);assert(!text.includes(old));
@@ -50,11 +54,53 @@ for(const path of ['robots.txt','sitemap.xml','sitemap.txt','site.webmanifest','
   if(path==='site.webmanifest')assert.equal(JSON.parse(text).start_url,'/');
   if(path==='moderate.js')assert(text.includes("fetch('/api/rules',"));
 }
+const feed='https://zerodrop-admin.losemuertos1.workers.dev/rules';
+calls=[];
 assert.equal((await (await get('api/rules')).json()).revision,1);
+assert.equal((await (await get('api/rules',{headers:{Cookie:'test=1'}})).json()).revision,1);
+assert.deepEqual(calls,[feed]);
+const normalClock=Date.now;
+try{
+  Date.now=()=>normalClock()+6000;
+  const refresh=await get('api/rules');
+  assert.match(refresh.headers.get('cache-control'),/no-store/);
+  assert.deepEqual(calls,[feed,feed]);
+}finally{Date.now=normalClock}
 for(const url of ['http://www.zerodrop.download/free-games/steam/?q=a','http://zerodrop.download/steam/index.html?q=a','/steam?q=a']){
   const r=await get(url);assert.equal(r.status,301);assert.equal(r.headers.get('location'),root+'steam/?q=a');
 }
 calls=[];await get('?q=query&secret=123',{headers:{Cookie:'test=1',Authorization:'do-not-pass'}});assert.deepEqual(calls,[old]);
 for(const url of ['//example.org/','/admin/','/api/change','/1/','/scripts/check.mjs','/free-games//example.org','/%2Fbad','/games/unknown/'])assert.equal((await get(url)).status,404,url);
 assert.equal((await get('',{method:'POST'})).status,405);
+calls=[];hits.length=0;
+for(const path of ['.git/config','ghost.css','googleabc.html','art/unpublished.png','games/'+'a'.repeat(193)+'/']){
+  assert.equal((await get(path)).status,404,path);
+}
+assert.equal(calls.length,0);assert.equal(hits.length,0);
+block='read';
+for(const p of ['','games/','api/rules']){
+  const res=await get(p,{headers:{'CF-Connecting-IP':'2001:db8:0:0::a','X-Forwarded-For':'192.0.2.4'}});
+  assert.equal(res.status,429);assert.equal(res.headers.get('retry-after'),'60');
+  assert.match(res.headers.get('cache-control'),/no-store/);
+}
+block='asset';assert.equal((await get('metrics.js')).status,429);
+assert.equal(calls.length,0);
+assert.deepEqual(hits.map(x=>x.key),['page:2001:db8:0:0','page:2001:db8:0:0','rules:2001:db8:0:0','asset:unknown']);
+block='';
+for(const path of ['library.js?v=2','metrics.js?v=3','giveaways-sw.js','art/flags.svg','art/dragon-small.webp','vendor/hls.min.js']){
+  assert.equal((await get(path)).status,200,path);
+}
+assert(calls.includes(old+'library.js?v=2'));
+calls=[];await get('?v=foobar&zd-check=1-1000000000000');await get('metrics.js?v=totally-random');
+assert.deepEqual(calls,[old,old+'metrics.js']);
+const savedNow=Date.now,now=savedNow();
+try{
+  Date.now=()=>now;calls=[];
+  await get('?zd-check=1-'+now);await get('?zd-check=2-'+(now-1));
+  assert.equal(calls.length,2);assert.equal(calls[0],calls[1]);
+}finally{Date.now=savedNow}
+const originalFetch=global.fetch;
+try{global.fetch=async()=>{throw Error('upstream unavailable')};assert.equal((await get()).status,503)}
+finally{global.fetch=originalFetch}
+console.log('OK: early rejection, rate limits, IPv6 groups, upstream isolation, cache and outage handling');
 console.log('OK: '+paths.length+' pages, internal links, metadata, assets, redirects, rules, request isolation');
