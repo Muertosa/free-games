@@ -13,6 +13,8 @@ const out=(f,text)=>{fs.mkdirSync(dirname(f),{recursive:true});if(!fs.existsSync
 const source=read('index.html');
 const analytics=source.match(/<!-- Google tag \(gtag.js\) -->[\s\S]*?<\/script>\s*<script>[\s\S]*?<\/script>/)?.[0];
 if(!analytics?.includes('telegram_click'))throw Error('Google tag missing');
+const pixel=source.match(/<script defer src="\/free-games\/metrics\.js\?v=[\w.-]+" data-pixel="\d+"><\/script>/)?.[0];
+if(!pixel)throw Error('Meta Pixel tag missing');
 const symbols=source.match(/<svg[^>]+class="symbols"[\s\S]*?<\/svg>/)?.[0];
 if(!symbols)throw Error('Brand symbols missing');
 const old=JSON.parse(read('catalog.json'));
@@ -51,7 +53,7 @@ const sitemap=['<?xml version="1.0" encoding="UTF-8"?>','<urlset xmlns="http://w
 for(const [path,html] of pages){
   if(!html.includes(`rel="canonical" href="${origin+path}"`))throw Error('Bad canonical for '+path);
   const file=path+'index.html';
-  const rendered=withMove(path?html.replace('</head>',()=>analytics+'\n</head>'):html,path)
+  const rendered=withMove(path?html.replace('</head>',()=>analytics+'\n'+pixel+'\n</head>'):html,path)
     .replace(/<script src="(?:\/free-games\/)?discovery\.js\?v=/,tag=>controls+tag).replace(/[ \t]+$/gm,'');
   const previous=lastmod.get(origin+path);
   const modified=previous&&fs.existsSync(file)&&read(file)===rendered?previous:new Date(now).toISOString().slice(0,10);

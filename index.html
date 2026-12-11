@@ -36,6 +36,7 @@
     });
   },true);
 </script>
+<script defer src="/free-games/metrics.js?v=1" data-pixel="1144694324841738"></script>
 <!-- Open Graph -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Бесплатные игры на ПК сегодня — раздачи Steam и Epic Games | Zero Drop">
@@ -297,83 +298,100 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
   @media (min-width:761px){.tease-icon,.zd-mystery{background-image:url(art/dragon.webp)}}
 </style>
 <style>
-/* The counter hangs above the price tag, independently of the headline. */
-.home-money{
-  position:absolute;z-index:4;left:50.6%;top:clamp(5.6rem,6.85vw,7.25rem);
-  width:clamp(13.7rem,20.1vw,20rem);transform:translateX(-50%);
-  container-type:inline-size;text-align:center;color:var(--paper);
-  border-radius:1rem;isolation:isolate;
-  background:radial-gradient(ellipse at 50% 0%,#233248ee,#090f1cf7 74%);
-  box-shadow:0 8px 28px #0007,inset 0 0 18px #0005;
-}
-.home-money[hidden],.home-money [hidden]{display:none}
-.money-frame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
-.money-link{display:flex;flex-direction:column;align-items:center;padding:5.2cqw 5.6cqw 0;gap:2.2cqw;color:inherit;border-radius:inherit}
-.money-heading{font:650 clamp(.8rem,5.6cqw,1.06rem)/1.16 Golos,Arial,sans-serif;letter-spacing:.005em;color:#ffedcf}
-.money-amount{position:relative;display:flex;justify-content:center;align-items:baseline;white-space:nowrap;
-  font:760 min(18cqw,var(--fit,18cqw))/1.14 Golos,Arial,sans-serif;letter-spacing:0;
-  font-variant-numeric:tabular-nums;height:20.55cqw;align-content:center;flex-wrap:wrap;color:#ffc16b}
-.money-amount .cur,.money-amount .money-point{color:#ffbc58;font-weight:700;font-size:.72em}
-.money-amount .cur{margin-right:.075em}
-.money-amount .money-point{margin:0 .05em 0 .01em}
-.money-amount .money-gap{width:.105em}
-.money-amount .digit{position:relative;overflow:hidden;overflow:clip;display:block;text-align:center;
-  width:.704em;height:1.14em;border-radius:.105em;
-  background:linear-gradient(#0a101a,#2a3543 43%,#202c3b 50%,#131e30 51%,#0e1724 87%,#1a2535);
-  box-shadow:0 1px 0 #465269,inset 0 2px 4px #0009,0 0 0 1px #040810}
-.money-amount .digit+.digit{margin-left:.052em}
-.money-amount .frac{font-size:.74em}
-.money-amount .digit:after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(transparent 48%,#060b1545 49%,#060b1545 50%,#fff1 51%,transparent 52%)}
-.money-amount .reel,.money-amount .number{display:block;height:1.14em}
-.money-amount .number{background:linear-gradient(#ffedbc 11%,#ffc164 44%,#ffb54c 70%,#f38b33);
-  background-clip:text;-webkit-background-clip:text;color:transparent}
-.money-amount .frac .number{background-image:linear-gradient(#fff8e7,#ffda95)}
-.money-library,.money-recover{display:flex;align-items:center;justify-content:center;gap:.35em;
-  font:550 clamp(.74rem,4.95cqw,.98rem)/1.25 Golos,Arial,sans-serif;color:#ffe7c5;white-space:nowrap;
-  padding:.12em 0 4.65cqw}
-.money-library svg,.money-recover svg{width:1em;height:1em;color:var(--gold)}
-.money-recover{color:var(--gold);margin:2.2cqw auto 0;border:0;background:none;position:relative}
-.money-recover:before{content:"";position:absolute;inset:-.3rem -.35rem 0}
-.money-link:focus-visible,.money-recover:focus-visible{outline:2px solid #ffdf98;outline-offset:3px}
-@media(hover:hover) and (pointer:fine){
-  .money-link:hover .money-library,.money-recover:hover{color:var(--gold);text-decoration:underline;text-underline-offset:.21em}
-}
-@media(prefers-reduced-motion:no-preference){
-  .money-link svg,.money-recover svg{transition:transform .18s cubic-bezier(.23,1,.32,1)}
-  .money-link:active svg,.money-recover:active svg{transform:translateX(2px)}
-}
-@media(forced-colors:active){.money-amount .number{color:LinkText}}
-@container(max-width:200px){.money-frame>path{display:none}}
-@container(max-width:175px){.money-frame>use:nth-last-of-type(-n+2){display:none}}
-@media(min-width:761px) and (max-width:1050px){
-  .home-money{width:clamp(11.6rem,22vw,14.3rem);left:52%;top:5.9rem}
-}
-@media(min-width:1750px){
-  .home-money{left:51.4%;top:6.45rem}
-}
-@media(min-width:1921px){
-  .showcase .dragon picture{max-width:1920px;margin-inline:auto;
-    mask-image:linear-gradient(90deg,transparent,#000 min(15%,50vw - 960px),#000 max(85%,100% - 50vw + 960px),transparent)}
-  .home-money{left:calc(50% + 27px)}
+/* A single dragon poster. The visitor's balance replaces the introductory copy. */
+.showcase{height:auto;min-height:clamp(510px,42.5vw,695px);display:flex;flex-direction:column;justify-content:center;
+  gap:1.55rem;padding:clamp(7.25rem,8.5vw,9.7rem) 0 clamp(3.8rem,5.8vw,7rem);touch-action:auto}
+.showcase .scene{position:static;height:auto}
+.showcase .words,.showcase .actions{position:relative;bottom:auto}
+.showcase .dragon picture{max-width:2000px;margin-inline:auto}
+.showcase .dragon .intro{margin-bottom:0}
+.money-recover{display:block;background:none;border:0;color:var(--gold);padding:.65rem 0 0;font:550 .96rem Golos,Arial,sans-serif;text-decoration:underline;text-underline-offset:.2em}
+@media(min-width:2001px){.showcase .dragon picture{mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent)}}
+@media(max-width:1050px) and (min-width:761px){
+  .showcase{padding-top:7.5rem;min-height:480px}
+  .showcase .intro{max-width:46vw}
+  .showcase .poster{font-size:8.3vw}
 }
 @media(max-width:760px){
-  .home-money{top:4.7rem;left:var(--gutter);transform:none;width:clamp(8.4rem,39vw,12rem);border-radius:.72rem}
-  .money-heading{font-size:clamp(.72rem,7.25cqw,.91rem)}
-  .money-library,.money-recover{font-size:clamp(.68rem,6.67cqw,.8rem)}
-  .money-link{gap:3.1cqw;padding-top:6cqw}
-  .money-library,.money-recover{padding-bottom:5.7cqw}
-  .money-recover{margin-top:3.1cqw}
-  .showcase .dragon picture{top:1.6rem}
+  .showcase{min-height:0;padding:clamp(15.25rem,68vw,19.5rem) 0 2rem;gap:1.35rem}
+  .showcase .scene picture{height:clamp(18.5rem,86vw,24.4rem);mask-image:linear-gradient(#000 58%,transparent 97%)}
+  .showcase .scene:after{background:linear-gradient(#04091592,transparent 21%,transparent 38%,#04091544 52%,#040915 80%)}
+  .showcase .intro{max-width:26rem}
 }
 @media(orientation:landscape) and (max-height:500px) and (max-width:1050px){
-  .showcase .dragon picture{top:0}
-  .home-money{top:3.65rem;left:50%;transform:translateX(-50%);width:clamp(8.2rem,21.5vw,11rem)}
-  .money-heading{font-size:.73rem}
-  .money-library,.money-recover{font-size:.69rem}
+  .showcase{padding:4.5rem 0 1.5rem;min-height:clamp(20rem,100svh,28rem);gap:1rem}
+  .showcase .scene picture{height:100%;width:77%;margin-left:auto;margin-right:0;mask-image:linear-gradient(90deg,transparent,#000 55%)}
+  .showcase .scene:after{background:linear-gradient(90deg,#040915 8%,#04091580 48%,transparent 80%)}
+  .showcase .intro{max-width:min(55vw,26rem)}
+}
+.dragon.has-savings .words>.poster,.dragon.has-savings .words>.intro{display:none}
+.home-money{max-width:min(46vw,47rem);color:var(--paper);container-type:inline-size}
+.money-heading{font:800 clamp(2rem,3.5vw,3.85rem)/1.09 Source,Georgia,serif;letter-spacing:-.04em;margin-left:-.035em}
+.money-link{display:flex;flex-direction:column;align-items:flex-start;width:fit-content;max-width:100%;color:inherit}
+.money-amount{display:flex;align-items:baseline;white-space:nowrap;margin:.005em 0 .12em -.032em;color:#ffb450;font:800 min(var(--max-font-fit,28cqw),22.5cqw,10.95rem)/1.05 Golos,Arial,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-feature-settings:"tnum";isolation:isolate}
+.money-amount .cur{font-size:.69em;margin-right:.016em;color:#ffbe60}
+.money-amount .frac{font-size:.55em}
+.money-amount .money-point{margin:0 .04em 0 -.025em;font-size:.65em}
+.money-amount .money-gap{width:.16em}
+.money-amount .digit{display:inline-block;text-align:center;position:relative;vertical-align:bottom;overflow:hidden;overflow:clip;width:.617em;mask-image:linear-gradient(transparent,#000 14%,#000 87%,transparent);height:1.05em;line-height:1.05;letter-spacing:0}
+.money-amount .reel,.money-amount .number{display:block;height:1.05em}
+.money-amount .number{background:linear-gradient(176deg,#ffe6ab 4%,#ffc466 39%,#ffac3c 76%,#fa8e30 99%);background-clip:text;-webkit-background-clip:text;color:transparent}
+.money-library,.money-art,.money-title{display:flex;align-items:center}
+.money-library{gap:1.22rem;min-height:3.72rem}
+.money-art{padding:0 .22rem}
+.money-art:empty{display:none}
+.money-bookmark svg{display:block;width:1.85rem;color:var(--gold)}
+.money-art img{box-sizing:border-box;position:relative;width:3.48rem;height:3.72rem;border-radius:.44rem;object-fit:cover;object-position:center;box-shadow:0 3px 8px #0006,0 0 0 2px #111524;transform-origin:center 88%}
+.money-art img+img{margin-left:-1.18rem}
+.money-art img:first-child:not(:only-child){transform:rotate(-10deg) translateY(1px)}
+.money-art img:last-child:not(:only-child){transform:rotate(10deg) translateY(1px)}
+.money-desc{display:grid;gap:.2rem}
+.money-title{font:660 clamp(1.02rem,1.31vw,1.32rem)/1.2 Golos,Arial,sans-serif;letter-spacing:-.02em;gap:.35rem}
+.money-title svg{width:1.18em;height:1.18em;color:var(--gold)}
+#money-price{font-size:clamp(.86rem,1.05vw,1rem);color:#c1c9d7;line-height:1.3}
+@media(hover:hover) and (pointer:fine){
+  .money-link:hover .money-title{color:var(--gold)}
+  .money-link:hover .money-art img:first-child:not(:only-child){transform:translateX(-4px) rotate(-15deg)}
+  .money-link:hover .money-art img:last-child:not(:only-child){transform:translateX(4px) rotate(15deg)}
+  .money-link:hover .money-title svg{transform:translateX(3px)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .money-art img,.money-title svg{transition:transform .24s cubic-bezier(.23,1,.32,1)}
+  .money-title{transition:color .16s ease}
+}
+@media(forced-colors:active){.money-amount .number{color:LinkText}}
+@media(min-width:761px) and (max-width:1050px){
+  .home-money{max-width:48vw}
+  .money-library{gap:1rem}
+  .money-art img{width:2.9rem;height:3.2rem}
+}
+@media(max-width:760px){
+  .home-money{max-width:min(100%,29rem)}
+  .money-heading{font-size:clamp(1.68rem,7.4vw,2.35rem)}
+  .money-amount{font-size:min(var(--max-font-fit,28cqw),27cqw,7rem);margin:.03em 0 .13em -.032em}
+  .money-title{font-size:1rem;gap:.2rem}
+  .money-library{gap:1rem;min-height:3rem}
+  .money-art img{width:2.84rem;height:3.12rem}
+  .money-art img+img{margin-left:-1.13rem}
+  #money-price{font-size:.8rem}
+}
+@media(max-width:365px){
+  .money-library{gap:.72rem}
+  .money-title{font-size:.94rem}
+  .money-art img{width:2.45rem;height:2.8rem}
+  #money-price{font-size:.82rem}
+}
+@media(orientation:landscape) and (max-height:500px) and (max-width:1050px){
+  .home-money{max-width:56vw}
+  .money-heading{font-size:clamp(1.25rem,6.5svh,1.9rem)}
+  .money-amount{font-size:min(19svh,26cqw,var(--max-font-fit,28cqw));margin:.015em 0 .065em -.032em}
+  .money-art img{width:2.2rem;height:2.25rem}
+  .money-library{gap:.75rem;min-height:2.35rem}
+  .money-title{font-size:.92rem}
+  #money-price{font-size:.76rem}
 }
 </style>
-<script defer src="showcase.js?v=poster4"></script>
+<script defer src="showcase.js?v=dragon5"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -387,67 +405,33 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
   <a class="telegram" href="https://t.me/ZeroDropGames" target="_blank" rel="noopener"><i class="tg-plane" aria-hidden="true"></i>Telegram</a>
 </header>
 <main>
-  <section id="home" class="showcase" aria-label="Игры Zero Drop" aria-roledescription="карусель" data-scene="0">
-    <div class="scene dragon on" role="group" aria-label="1 из 3" aria-hidden="false">
+  <section id="home" class="showcase" aria-label="Zero Drop">
+    <div class="scene dragon on">
       <picture><source media="(max-width: 760px)" srcset="art/dragon-small.webp"><img src="art/dragon.webp" width="1774" height="887" alt="" fetchpriority="high"></picture>
       <div class="embers" aria-hidden="true"></div>
-      <div id="home-money" class="home-money" hidden>
-        <svg aria-hidden="true" class="money-frame" viewBox="0 0 300 148" preserveAspectRatio="none" fill="none">
-          <defs>
-            <linearGradient id="money-gold" x2="0" y2="1">
-              <stop stop-color="#ffd690"/><stop offset=".36" stop-color="#b97a39"/><stop offset=".7" stop-color="#82522c"/><stop offset="1" stop-color="#ffd181"/>
-            </linearGradient>
-            <g id="money-inlay" stroke="url(#money-gold)" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M61 13H27q-2 13-15 14v20m6-29q0-6 6-6m-6 6q-6 0-6 6" stroke-width="1.4"/>
-              <path d="M16 12l-4 4-4-4 4-4z" fill="#ffc970" stroke="none"/>
-            </g>
-          </defs>
-          <rect x="1" y="1" width="298" height="146" rx="17" stroke="url(#money-gold)" stroke-width="1.5"/>
-          <rect x="5" y="5" width="290" height="138" rx="13" stroke="#e7a652" stroke-opacity=".28"/>
-          <use href="#money-inlay"/><use href="#money-inlay" transform="translate(300 0) scale(-1 1)"/>
-          <use href="#money-inlay" transform="translate(0 148) scale(1 -1)"/><use href="#money-inlay" transform="translate(300 148) scale(-1 -1)"/>
-          <path d="M35 26h36l4-3 4 3-4 3-4-3M265 26h-36l-4-3-4 3 4 3 4-3" stroke="#e2a660" opacity=".74"/>
-        </svg>
-        <a class="money-link" href="#games" data-jump="taken">
-          <span class="money-sr sr" id="home-money-label"></span>
-          <span class="money-heading" aria-hidden="true">Твоя экономия</span>
-          <span id="home-amount" class="money-amount" aria-hidden="true" dir="ltr"></span>
-          <span class="money-library" aria-hidden="true"><span id="money-games"></span><svg viewBox="0 0 20 20"><path d="M4 10h12m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </a>
-        <button class="money-recover" id="home-transfer" type="button" aria-label="Перенести игры со старого сайта" title="Перенести отметки со старого сайта" hidden>Перенести игры<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 10h12m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      </div>
       <div class="frame words">
+        <div id="home-money" class="home-money" hidden>
+          <p class="money-heading">Ты сэкономил</p>
+          <a class="money-link" href="#games" data-jump="taken">
+            <span class="money-sr sr" id="home-money-label"></span>
+            <span id="home-amount" class="money-amount" aria-hidden="true" dir="ltr"></span>
+            <span class="money-library" aria-hidden="true">
+              <span class="money-art"></span>
+              <span class="money-desc">
+                <span class="money-title"><span id="money-games"></span><svg viewBox="0 0 20 20"><path d="M4 10h12m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span id="money-price"></span>
+              </span>
+            </span>
+          </a>
+        </div>
         <p class="poster">Ценник<br><em>сгорел</em></p>
         <p class="intro">Забирай игры бесплатно в Steam и Epic Games Store. О новых раздачах сообщим в Telegram.</p>
-      </div>
-    </div>
-    <div class="scene rally" role="group" aria-label="2 из 3" aria-hidden="true">
-      <picture><source media="(max-width: 760px)" data-srcset="art/rally-small.webp"><img data-src="art/rally.webp" width="1774" height="887" alt="" fetchpriority="low"></picture>
-      <div class="frame words">
-        <p class="poster">Газ в пол!</p>
-        <p class="intro">У каждой раздачи есть финиш. Сверяйся с&nbsp;таймером и&nbsp;успей добавить игру в&nbsp;библиотеку.</p>
-      </div>
-    </div>
-    <div class="scene pad" role="group" aria-label="3 из 3" aria-hidden="true">
-      <picture><source media="(max-width: 760px)" data-srcset="art/pad-small.webp"><img data-src="art/pad.webp" width="1536" height="1024" alt="" fetchpriority="low"></picture>
-      <div class="frame words">
-        <p class="poster">Во что<br><em>сыграем?</em></p>
-        <p class="intro">В Zero Drop отмечаем, какие игры останутся навсегда, а в какие можно поиграть только на выходных.</p>
+        <button id="home-transfer" class="money-recover" type="button" hidden>Перенести игры со старого сайта</button>
       </div>
     </div>
     <div class="frame actions">
       <a class="primary" target="_blank" rel="noopener" href="https://t.me/ZeroDropGames"><i class="tg-plane" aria-hidden="true"></i>Раздачи в Telegram</a>
       <a class="secondary" href="#today" data-jump="free">Смотреть игры<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 3v14m-6-6 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></a>
-    </div>
-    <div class="frame switches" hidden>
-      <button type="button" aria-label="Предыдущий слайд" class="prev"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <div class="dots">
-        <button aria-label="Дракон" aria-pressed="true"></button>
-        <button aria-label="Ралли" aria-pressed="false"></button>
-        <button aria-label="Геймпад" aria-pressed="false"></button>
-      </div>
-      <button type="button" aria-label="Следующий слайд" class="next"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <span class="sr" aria-live="polite"></span>
     </div>
   </section>
 
@@ -1327,10 +1311,9 @@ function formatUsd(cents){return '$'+usdNumber.format(cents/100)}
 // The header and the saved list use the same prices, aliases and visibility rules.
 const homeCounter=(()=>{
   const box=$('home-money'),scene=box.closest('.scene'),amount=$('home-amount');
-  const library=box.querySelector('.money-library'),recover=$('home-transfer');
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  const art=box.querySelector('.money-art'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const span=(name,value='')=>{const el=document.createElement('span');el.className=name;el.textContent=value;return el};
-  let previous=null,latest=null,inView=false;
+  let previous=null,latest=null,artKey='',inView=false;
   function roll(total,from){
     const digits=String(total).padStart(3,'0');
     const before=String(from||0).padStart(digits.length,'0').slice(-digits.length);
@@ -1343,7 +1326,6 @@ const homeCounter=(()=>{
       else if(i&&i<whole&&(whole-i)%3===0)group.append(span('money-gap'));
       const cell=span('digit'+(i>=whole?' frac':''));
       const wheel=span('reel');
-      // Show the saved amount even while the browser prepares the first animation frame.
       const last=Number(digits[i]),origin=first?last:Number(before[i]);
       const move=!(first&&total===0)&&!reduce.matches&&!!wheel.animate&&(first||origin!==last);
       const steps=move?(first?5+i%4:2):0;
@@ -1355,8 +1337,9 @@ const homeCounter=(()=>{
       if(move)animated.push({wheel,steps,i});
       cell.append(wheel);group.append(cell);
     }
-    // Account for column gaps, the currency sign and the two smaller cent reels.
-    amount.style.setProperty('--fit',(86/(1.98+.76*whole+.105*Math.floor((whole-1)/3)))+'cqw');
+    // Leave room for the currency, comma, grouping spaces and both cents.
+    amount.style.setProperty('--max-font-fit',(96/(1.65+.617*whole+.16*Math.floor((whole-1)/3)))+'cqw');
+    amount.style.maxWidth='100%';
     amount.replaceChildren(group);
     for(const {wheel,steps,i} of animated){
       const end='translateY('+(-steps*100)+'%)';
@@ -1367,7 +1350,7 @@ const homeCounter=(()=>{
     }
   }
   function paint(){
-    if(!inView||!scene.classList.contains('on')||latest===previous||latest==null)return;
+    if(!inView||latest===previous||latest==null)return;
     roll(latest,previous);
     previous=latest;
   }
@@ -1375,19 +1358,38 @@ const homeCounter=(()=>{
     const io=new IntersectionObserver(entries=>{inView=entries[0].isIntersecting;paint()},{threshold:.08});
     io.observe(scene);
   }else inView=true;
-  new MutationObserver(paint).observe(scene,{attributes:true,attributeFilter:['class']});
   reduce.addEventListener?.('change',()=>{if(reduce.matches&&latest!=null)roll(latest,latest)});
   return (games,cents,priced,noun,formatted)=>{
     const count=games.length;
     const label='Забрано · '+count+' '+noun;
-    const detail=!count?'Нажми «+» на обложке игры':!priced?'Нет данных о ценах':
+    const detail=!priced?'Нет данных о ценах':
       count===priced?'По ценам до раздачи':'Учтены цены '+priced+' из '+count;
-    box.hidden=false;
-    const canTransfer=!count&&!transferButton.hidden;
-    library.hidden=canTransfer;
-    recover.hidden=!canTransfer;
+    box.hidden=!count;
+    scene.classList.toggle('has-savings',!!count);
+    // The original address redirects to the new site. Other visitors can import under «Забрано».
+    homeTransfer.hidden=!!count||transferButton.hidden||!document.referrer.startsWith('https://muertosa.github.io/');
+    if(!count){
+      previous=latest=null;
+      amount.replaceChildren();
+      art.replaceChildren();
+      artKey='';
+      return;
+    }
     $('money-games').textContent=label;
+    $('money-price').textContent=detail;
+    $('money-price').hidden=priced===count;
     $('home-money-label').textContent=(count&&!priced?'':('Сэкономлено '+formatted+'. '))+label+'. '+detail+'. Открыть список';
+    const covers=games.slice().sort((a,b)=>(taken[b.id]?.ts||0)-(taken[a.id]?.ts||0))
+      .map(g=>{const record=window.ZD?.match(g.id);return g.img||record?.poster||record?.shots?.[0]?.thumb})
+      .filter(src=>/^https:\/\//.test(src)).slice(0,3).reverse();
+    const key=covers.join('|');
+    if(key!==artKey){
+      artKey=key;
+      art.replaceChildren(...covers.map(src=>{
+        const img=new Image();img.alt='';img.decoding='async';img.fetchPriority='low';
+        img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();img.src=src;return img
+      }));
+    }
     if(count&&!priced){
       previous=latest=null;
       amount.textContent="—";
@@ -1395,7 +1397,7 @@ const homeCounter=(()=>{
     }
     if(latest===cents)return;
     latest=cents;
-    if(!inView||!scene.classList.contains("on"))roll(cents,cents);
+    if(!inView)roll(cents,cents);
     paint();
   };
 })();

@@ -47,6 +47,9 @@ for(const p of paths){
   assert(!published.includes('data-zd-move')&&!published.includes('href="/free-games/'),p);
   assert.equal((html.match(/gtag\('config', 'G-62LT5H19BP'\)/g)||[]).length,1,p);
   assert.equal((html.match(/'telegram_click'/g)||[]).length,1,p);
+  assert.equal((published.match(/src="\/metrics\.js\?v=[\w.-]+" data-pixel="1144694324841738"/g)||[]).length,1,p);
+  assert.equal((published.match(/data-pixel=/g)||[]).length,1,p);
+  assert(!published.includes('facebook.com/tr?'),'No tracking outside the consent handler '+p);
   assert.equal((html.match(/src="[^"]*alerts\.js\?v=/g)||[]).length,1,p);
   assert(!/noindex/i.test(html.match(/<head>[\s\S]*?<\/head>/)[0]),p);
   const title=html.match(/<title>(.+?)<\/title>/)?.[1];
@@ -103,7 +106,10 @@ for(const p of paths){
   }
 }
 const home=read('index.html');
-assert.match(home, /id="home-money"[\s\S]*?id="home-transfer"[\s\S]*?<div class="frame words">\s*<p class="poster">Ценник<br><em>сгорел<\/em><\/p>/);
+assert.match(home, /<div class="frame words">\s*<div id="home-money"[\s\S]*?class="money-heading">Ты сэкономил<\/p>[\s\S]*?<p class="poster">Ценник<br><em>сгорел<\/em><\/p>/);
+assert(!/class="frame switches"|class="scene (rally|pad)"|aria-roledescription="карусель"/.test(home));
+assert(home.includes("scene.classList.toggle('has-savings',!!count)"));
+assert(home.includes('class="money-art"'));
 assert(home.includes('<p class="intro">Забирай игры бесплатно в Steam и Epic Games Store. О новых раздачах сообщим в Telegram.</p>'));
 for(const id of ['home-money','home-amount','home-money-label','home-transfer','savings-amount']){
   assert.equal(home.split('id="'+id+'"').length,2,'Missing or duplicate savings element '+id);
