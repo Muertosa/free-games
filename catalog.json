@@ -975,7 +975,25 @@
       "slug": "ttpk",
       "missing": null,
       "expired": false,
-      "checked": "2026-12-11"
+      "checked": "2026-12-11",
+      "shots": [
+        {
+          "image": "https://d2x8kymwjom7h7.cloudfront.net/live/application_no/SGS0104044/studio/Screenshot1_ts_1796134976818.png",
+          "thumb": "https://image.onstove.com/200x112/d2x8kymwjom7h7.cloudfront.net/live/application_no/SGS0104044/studio/Screenshot1_ts_1796134976818.png/webp"
+        },
+        {
+          "image": "https://d2x8kymwjom7h7.cloudfront.net/live/application_no/SGS0104044/studio/Screenshot2_ts_1796028694000.png",
+          "thumb": "https://image.onstove.com/200x112/d2x8kymwjom7h7.cloudfront.net/live/application_no/SGS0104044/studio/Screenshot2_ts_1796028694000.png/webp"
+        },
+        {
+          "image": "https://d2x8kymwjom7h7.cloudfront.net/live/application_no/SGS0104044/studio/Screenshot3_ts_1796028698304.png",
+          "thumb": "https://image.onstove.com/200x112/d2x8kymwjom7h7.cloudfront.net/live/application_no/SGS0104044/studio/Screenshot3_ts_1796028698304.png/webp"
+        },
+        {
+          "image": "https://d2x8kymwjom7h7.cloudfront.net/live/application_no/SGS0104044/studio/Screenshot4_ts_1796028701236.png",
+          "thumb": "https://image.onstove.com/200x112/d2x8kymwjom7h7.cloudfront.net/live/application_no/SGS0104044/studio/Screenshot4_ts_1796028701236.png/webp"
+        }
+      ]
     },
     {
       "title": "Dual Chroma: Academy Carols",
@@ -1246,7 +1264,25 @@
       "slug": "will-glow-the-wisp-itchio",
       "missing": null,
       "expired": false,
-      "checked": "2026-12-11"
+      "checked": "2026-12-11",
+      "shots": [
+        {
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/640890/ss_297d15de9169ee8b3fe09fca89fa90c898b1f1f5.1920x1080.jpg?t=1759283772",
+          "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/640890/ss_297d15de9169ee8b3fe09fca89fa90c898b1f1f5.600x338.jpg?t=1759283772"
+        },
+        {
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/640890/ss_74c8449bf406536743f9faec842bedd35a87d1b1.1920x1080.jpg?t=1759283772",
+          "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/640890/ss_74c8449bf406536743f9faec842bedd35a87d1b1.600x338.jpg?t=1759283772"
+        },
+        {
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/640890/ss_c187ab1c8395ff3c72525e2d2eb078f181a42f48.1920x1080.jpg?t=1759283772",
+          "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/640890/ss_c187ab1c8395ff3c72525e2d2eb078f181a42f48.600x338.jpg?t=1759283772"
+        },
+        {
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/640890/ss_36b0459f0fc8aaae290ef36c9855021c65cf29dd.1920x1080.jpg?t=1759283772",
+          "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/640890/ss_36b0459f0fc8aaae290ef36c9855021c65cf29dd.600x338.jpg?t=1759283772"
+        }
+      ]
     }
   ],
   "upcoming": [
