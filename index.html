@@ -1048,7 +1048,7 @@ function nrm(g){
   return{
   id:g.id||'',title:g.title||'',desc:g.desc||'',img:g.img||'',
   url:safeWebURL(g.url)||'#',end:g.end||null,store:typeof g.store==='string'&&/^[a-z0-9_-]{1,32}$/.test(g.store)?g.store:'other',
-  worth:g.worth||0,hot:!!g.hot,ts:g.ts||Date.now(),published:String(g.published||record?.published||'').slice(0,10),
+  worth:g.worth||(record?.end&&record.end===g.end?record.worth:0)||0,hot:!!g.hot,ts:g.ts||Date.now(),published:String(g.published||record?.published||'').slice(0,10),
   _rt:g._rt||'',_rs:g._rs||'',
   appid:record?.slug?record.appid:g.appid||'',
   backloggd:record?.backloggd,archiveAppid:record?.archiveAppid,
@@ -1074,26 +1074,27 @@ function fetchEpic(){
     var out=[],upcoming=[];
     for(var i=0;i<el.length;i++){
       var g=el[i];
-      if(!g.promotions)continue;
+      if(!g.promotions||g.offerType==='ADD_ON')continue;
       var orig=0,disc=-1;try{orig=g.price.totalPrice.originalPrice;disc=g.price.totalPrice.discountPrice}catch(e){}
 
+      var vaulted=g.categories?.some(function(c){return c.path==='freegames/vaulted'});
+      var product=g.offerMappings?.[0]?.pageSlug||g.catalogNs?.mappings?.[0]?.pageSlug||g.productSlug||'';
+      var namedVault=vaulted&&typeof product==='string'&&/^[\w-]+$/.test(product.replace(/\/home$/,''))&&!/^(?:mystery|secret) game(?:\s+\d+)?(?:\s*[-–:].*)?$/i.test(g.title);
       // --- АКТИВНАЯ раздача (уже бесплатно) ---
-      var off=g.promotions.promotionalOffers||[];
-      if(off.length&&off[0].promotionalOffers&&off[0].promotionalOffers.length){
-        var o=off[0].promotionalOffers[0];
-        var dp=100;try{dp=o.discountSetting.discountPercentage}catch(e){}
-        if(dp===0&&orig>0&&disc===0){
-          var img='',ki=g.keyImages||[];
-          for(var p=0;p<ki.length;p++)if(ki[p].type==='OfferImageWide'||ki[p].type==='DieselStoreFrontWide'||ki[p].type==='Thumbnail'){img=ki[p].url;break}
-          if(!img&&ki.length)img=ki[0].url;
-          var slug=getSlug(g),desc=pickDesc(g.description,g.shortDescription);
-          if(desc)desc=desc.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
-          out.push(nrm({
-            id:'ep-'+g.id,title:g.title||'',desc:desc,img:img,
-            url:slug?'https://store.epicgames.com/ru/p/'+slug:'https://store.epicgames.com/ru/free-games',
-            end:o.endDate,store:'epic',worth:orig/100,hot:true,ts:Date.now(),published:(o.startDate||'').slice(0,10),_rt:'game',_rs:'Active'
-          }));
-        }
+      var promo=(g.promotions.promotionalOffers||[]).flatMap(function(group){return group.promotionalOffers||[]}).find(function(o){
+        return o.discountSetting?.discountPercentage===0&&Date.parse(o.startDate)<=Date.now()&&Date.parse(o.endDate)>Date.now();
+      });
+      if(promo&&disc===0&&(orig>0||namedVault)){
+        var img='',ki=g.keyImages||[];
+        for(var p=0;p<ki.length;p++)if(ki[p].type==='OfferImageWide'||ki[p].type==='DieselStoreFrontWide'||ki[p].type==='Thumbnail'){img=ki[p].url;break}
+        if(!img&&ki.length)img=ki[0].url;
+        var slug=getSlug(g),desc=pickDesc(g.description,g.shortDescription);
+        if(desc)desc=desc.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+        out.push(nrm({
+          id:'ep-'+g.id,title:g.title||'',desc:desc,img:img,
+          url:slug?'https://store.epicgames.com/ru/p/'+slug:'https://store.epicgames.com/ru/free-games',
+          end:promo.endDate,store:'epic',worth:orig/100,hot:true,ts:Date.now(),published:(promo.startDate||'').slice(0,10),_rt:'game',_rs:'Active'
+        }));
       }
 
       // --- БУДУЩАЯ раздача (станет бесплатной) ---
@@ -1101,7 +1102,7 @@ function fetchEpic(){
       if(up.length&&up[0].promotionalOffers&&up[0].promotionalOffers.length){
         var uo=up[0].promotionalOffers[0];
         var udp=100;try{udp=uo.discountSetting.discountPercentage}catch(e){}
-        if(udp===0&&uo.startDate&&orig>0){
+        if(udp===0&&Date.parse(uo.startDate)>Date.now()&&(orig>0||vaulted)){
           upcoming.push({title:g.title||'',start:uo.startDate});
         }
       }
@@ -1118,7 +1119,7 @@ function fetchEpic(){
     }
     cSet('gv_nextepic',nextEpic);
 
-    return out.filter(function(g){return g.title&&g.worth>0})
+    return out.filter(function(g){return g.title})
   }).catch(function(){nextEpic=null;return[]})
 }
 
@@ -1377,6 +1378,9 @@ function mergeG(){
       else if(g.store==='steam'||g.store==='gog')p=3;
       else if(g.store==='itchio')p=4;
       if(!seenT[k]){seenT[k]={g:g,p:p};return;}
+      // A priced copy of the same offer also carries the confirmed saving.
+      if(!g.worth&&seenT[k].g.worth)return;
+      if(g.worth&&!seenT[k].g.worth){seenT[k]={g:g,p:p};return;}
       if(p<seenT[k].p){seenT[k]={g:g,p:p};return;}
       var cg=seenT[k].g;
       var gw=+(g.worth||0),cw=+(cg.worth||0);

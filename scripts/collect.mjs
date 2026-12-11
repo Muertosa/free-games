@@ -16,10 +16,14 @@ export async function collect(previous,editorial,now=Date.now()){
   const eg=ep?.data?.Catalog?.searchStore?.elements;
   const rows=new Map(),upcoming=[];
   const iso=s=>Number.isFinite(Date.parse(s))?new Date(s).toISOString():null;
-  function add(o){
-    if(!o.title||!o.store||!web(o.url)||!o.id||!key(o.title)||!o.worth)return;
+  function add(o,allowUnpriced=false){
+    if(!o.title||!o.store||!web(o.url)||!o.id||!key(o.title)||(!o.worth&&!allowUnpriced))return;
     const k=o.store+':'+key(o.title),old=rows.get(k);
     const ids=[...new Set([...(old?.ids||[]),o.id])];
+    if(!o.worth&&old?.worth){
+      rows.set(k,{...old,ids,end:o.end||old.end});
+      return;
+    }
     rows.set(k,{...old,...o,ids,cover:web(o.cover)||old?.cover||'',title:o.title.trim(),url:web(o.url)});
   }
   const okGP=Array.isArray(gp)&&gp.length>0;
@@ -40,16 +44,17 @@ export async function collect(previous,editorial,now=Date.now()){
     const slug=(g.offerMappings?.[0]?.pageSlug||g.catalogNs?.mappings?.[0]?.pageSlug||g.productSlug||'').replace(/\/home$/,'');
     const url=slug&&/^[\w-]+$/.test(slug)?'https://store.epicgames.com/p/'+slug:'https://store.epicgames.com/free-games';
     const cover=g.keyImages?.find(i=>/OfferImageWide|DieselStoreFrontWide/.test(i.type))?.url;
+    const vaulted=g.categories?.some(c=>c.path==='freegames/vaulted');
+    const namedVault=vaulted&&/^[\w-]+$/.test(slug)&&!/^(?:mystery|secret) game(?:\s+\d+)?(?:\s*[-–:].*)?$/i.test(g.title);
     const promo=k=>g.promotions?.[k]?.flatMap(gr=>gr.promotionalOffers||[]).filter(o=>o.discountSetting?.discountPercentage===0&&iso(o.startDate)&&iso(o.endDate))||[];
     for(const o of promo('promotionalOffers')){
-      if(p.originalPrice>0&&p.discountPrice===0&&Date.parse(o.startDate)<=now&&Date.parse(o.endDate)>now&&g.offerType!=='ADD_ON'){
-        add({id:'ep-'+g.id,title:g.title,store:'Epic Games',url,cover,worth:p.originalPrice/100,end:iso(o.endDate),source:'ep',published:o.startDate.slice(0,10)});
+      if((p.originalPrice>0||namedVault)&&p.discountPrice===0&&Date.parse(o.startDate)<=now&&Date.parse(o.endDate)>now&&g.offerType!=='ADD_ON'){
+        add({id:'ep-'+g.id,title:g.title,store:'Epic Games',url,cover,worth:Number.isFinite(p.originalPrice)&&p.originalPrice>0?p.originalPrice/100:0,end:iso(o.endDate),source:'ep',published:o.startDate.slice(0,10)},namedVault);
       }
     }
     for(const o of promo('upcomingPromotionalOffers')){
       const mystery=/mystery|secret game/i.test(g.title);
       // Epic may reveal the name of a vaulted giveaway before publishing its list price.
-      const vaulted=g.categories?.some(c=>c.path==='freegames/vaulted');
       if(Date.parse(o.startDate)<=now||(!mystery&&!vaulted&&p.originalPrice<=0)||g.offerType==='ADD_ON')continue;
       const start=iso(o.startDate);
       if(!upcoming.some(e=>e.start===start&&e.title===(mystery?'Секретная игра Epic Games':g.title)))upcoming.push({title:mystery?'Секретная игра Epic Games':g.title,mystery,start,store:'Epic Games',url:mystery?'https://store.epicgames.com/ru/free-games':url,cover:mystery?'':web(cover)});
@@ -84,6 +89,11 @@ export async function collect(previous,editorial,now=Date.now()){
       seen.add(slug);
     }
     if(!row.end&&old?.end&&((!row.day&&old.published===row.published)||row.day===old.day||row.day===old.end.slice(0,10)))row.end=old.end;
+    if(!row.worth&&old?.worth&&row.end&&row.end===old.end){
+      row.worth=old.worth;
+      row.id=old.id;
+      row.published=old.published||row.published;
+    }
     const record={...old,...row,slug,summary:row.summary||old?.summary||'',appid:row.appid||old?.appid||0,ids:[...new Set([...(old?.ids||[]),...row.ids])],missing:null};
     // A verified app ID can arrive after an unsuccessful title search.
     if(row.appid&&row.appid!==old?.appid){

@@ -292,6 +292,38 @@ const mock=(items,discount,broken=false,revealed=false)=>async url=>{
 };
 const fetchBefore=globalThis.fetch;
 try{
+  const start=new Date(now-day).toISOString(),finish=new Date(now+day).toISOString();
+  const offer={id:'a'.repeat(32),title:'Vault release',productSlug:'vault-release',offerType:'OTHERS',
+    price:{totalPrice:{originalPrice:0,discountPrice:0}},categories:[{path:'freegames/vaulted'}],
+    promotions:{promotionalOffers:[{promotionalOffers:[{startDate:start,endDate:finish,discountSetting:{discountPercentage:0}}]}]}};
+  const elements=[offer,{...offer,id:'regular',title:'Always free',categories:[]},
+    {...offer,id:'addon',title:'Expansion',offerType:'ADD_ON'},
+    {...offer,id:'hidden',title:'Mystery Game 2 - Holiday Sale',productSlug:'[]'},
+    {...offer,id:'expired',title:'Past offer',promotions:{promotionalOffers:[{promotionalOffers:[
+      {startDate:start,endDate:new Date(now-1).toISOString(),discountSetting:{discountPercentage:0}}]}]}}];
+  const epicData={data:{Catalog:{searchStore:{elements}}}};
+  const vaultFeeds=items=>async url=>url.includes('freeGamesPromotions')?{ok:true,json:async()=>epicData}:mock(items,0)(url);
+  globalThis.fetch=vaultFeeds([]);
+  const onlyEpic=await collect({}, {},now);
+  assert.deepEqual(onlyEpic.games.map(g=>[g.title,g.worth]),[['Vault release',0]]);
+  globalThis.fetch=vaultFeeds([{...fixture,title:'Vault release (Epic Games) Giveaway',platforms:'PC, Epic Games'}]);
+  const priced=await collect({}, {},now);
+  assert.equal(priced.games.length,1);assert.equal(priced.games[0].worth,10);
+  assert.equal(priced.games[0].id,'gp-'+fixture.id);assert(priced.games[0].ids.includes('ep-'+offer.id));
+  globalThis.fetch=vaultFeeds([]);
+  const preserved=await collect(priced,{},now);
+  assert.equal(preserved.games[0].worth,10);assert.equal(preserved.games[0].id,priced.games[0].id);
+  assert.equal(preserved.games[0].published,priced.games[0].published||start.slice(0,10));
+  const epicCode=home.match(/^function fetchEpic\(\)\{[\s\S]*?^\}/m)[0];
+  const visibleOffers=await runInNewContext(epicCode+'\nfetchEpic()',{
+    safeFetch:async()=>epicData,Date:class extends Date{static now(){return now}},
+    getSlug:g=>g.productSlug,pickDesc:()=>'',nrm:g=>g,cSet(){}
+  });
+  assert.equal(visibleOffers.length,1);assert.equal(visibleOffers[0].title,'Vault release');assert.equal(visibleOffers[0].worth,0);
+  const mergeCode=home.match(/^function mergeG\(\)\{[\s\S]*?^\}/m)[0];
+  const merge=runInNewContext('('+mergeCode+')',{keyFor:g=>g.store+':'+g.title});
+  const withPrice={...visibleOffers[0],id:'gp-42',worth:10};
+  assert.equal(merge(visibleOffers,[withPrice])[0].id,'gp-42');assert.equal(merge([withPrice],visibleOffers)[0].id,'gp-42');
   globalThis.fetch=mock([fixture],0);
   const first=await collect({}, {}, now);
   assert.equal(first.games.length,1);assert.equal(first.upcoming.length,1);
