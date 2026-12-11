@@ -23,7 +23,7 @@ dialog::backdrop{background:#030914b8}dialog{max-height:84dvh;overflow:auto;widt
 <header><b>Zero Drop <span>Админ</span></b><small>Изменения видны всем посетителям</small>
 <button id="hidden" class="highlight" disabled>Скрытые</button><form method="post" action="/logout"><button class="quiet">Выйти</button></form></header>
 <div id="message" role="status"></div>
-<iframe title="Каталог Zero Drop" src="https://muertosa.github.io/free-games/#games" allowfullscreen></iframe>
+<iframe title="Каталог Zero Drop" src="https://zerodrop.download/#games" allowfullscreen></iframe>
 <dialog aria-labelledby="heading"><div class="row"><h2 id="heading">Скрытые игры</h2><button id="close">Закрыть</button></div>
 <div id="list"></div><p id="notice" role="status"></p></dialog><script src="/admin.js"></script>`:`
 <main><b>Zero Drop</b><h1>Управление играми</h1><p>Для входа открой личный файл «Zero Drop — Админ» или введи ключ.</p>
@@ -34,7 +34,7 @@ ${error?'<p role="alert">Ключ не подошёл. Открой личный
 
 export const client=String.raw`
 (()=>{
-  const site='https://muertosa.github.io',frame=document.querySelector('iframe'),el=id=>document.getElementById(id);
+  const site='https://zerodrop.download',frame=document.querySelector('iframe'),el=id=>document.getElementById(id);
   const dialog=document.querySelector('dialog');
   let state,busy=false,timer,ready=false;
   function send(){

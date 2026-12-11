@@ -5,6 +5,7 @@
   "workers_dev": true,
   "preview_urls": false,
   "observability": {"enabled": false},
+  "ratelimits": [{"name":"LOGIN_LIMIT","namespace_id":"9217046","simple":{"limit":12,"period":60}}],
   "durable_objects": {"bindings": [{"name": "CATALOG", "class_name": "CatalogAccess"}]},
   "migrations": [{"tag": "v1", "new_sqlite_classes": ["CatalogAccess"]}]
 }

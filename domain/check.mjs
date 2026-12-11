@@ -18,6 +18,18 @@ for(const path of paths){
   const res=await get(path);assert.equal(res.status,200,path);
   const text=await res.text();assert(text.includes('rel="canonical" href="'+root+path+'"'),path);assert(!text.includes(old));
   assert(!text.includes('"/free-games/'),path);assert.equal((text.match(/src="\/moderate\.js\?v=/g)||[]).length,1);
+  assert.equal(res.headers.get('strict-transport-security'),'max-age=31536000');
+  const csp=res.headers.get('content-security-policy');
+  assert(csp.includes('frame-ancestors https://zerodrop-admin.losemuertos1.workers.dev'));
+  assert(csp.includes("script-src-attr 'none'")&&!csp.match(/script-src [^;]*'unsafe-/));
+  assert(!/\son(?:click|error|load)=["']/i.test(text),path);
+  if(!path){
+    const nonce=csp.match(/'nonce-([^']+)'/)?.[1];
+    assert(nonce&&nonce.length>=22);
+    assert.equal(text.split('<script nonce="'+nonce+'">').length-1,2);
+    assert(!text.includes('<script>'));
+    assert(!(await get()).headers.get('content-security-policy').includes(nonce));
+  }
   for(const [,address] of text.matchAll(/(?:src|href)="(\/[^"]{1,140})"/g)){
     assert(!address.startsWith('//'),address);assert.equal((await get(address)).status,200,address);
   }
