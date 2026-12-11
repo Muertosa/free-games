@@ -2600,11 +2600,11 @@ window.addEventListener('storage',function(event){
   };
   ['click','touchstart','keydown'].forEach(function(ev){document.addEventListener(ev,handler,true)});
 })();
-// Авто-обновление списка раздач раз в 10 минут (если вкладка активна)
+// Автообновление списка раздач раз в час (если вкладка активна)
 setInterval(function(){
   if(document.hidden)return;
   if(sec==='free')loadF(true);
-},10*60*1000);
+},60*60*1000);
 // Миграция старых записей taken: подтягиваем title/worth из seen
 (function migrateTaken(){
   var changed=false;
