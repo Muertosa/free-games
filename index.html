@@ -888,9 +888,9 @@ function getAllTimeWorth(){
 /* ============================================================
    5. СЕТЬ И КЭШ
    ============================================================ */
-function safeFetch(url){
+function safeFetch(url,timeoutMs){
   var controller=new AbortController();
-  var timeout=setTimeout(function(){controller.abort()},url.startsWith('https://www.cheapshark.com/')?8000:4000);
+  var timeout=setTimeout(function(){controller.abort()},timeoutMs||(url.startsWith('https://www.cheapshark.com/')?8000:4000));
   return fetch(url,{signal:controller.signal}).then(function(r){
     if(!r.ok){
       var error=new Error(r.status);
@@ -1069,7 +1069,7 @@ function mapSt(p){p=(p||'').toLowerCase();if(p.indexOf('epic')>=0)return'epic';i
    Парсим АКТИВНЫЕ (promotionalOffers) и БУДУЩИЕ (upcomingPromotionalOffers)
    ============================================================ */
 function fetchEpic(){
-  return pFetch('https://store-site-backend-static-ipv4.ak.epicgames.com/freeGamesPromotions?locale=en-US&country=US&allowCountries=US').then(function(data){
+  return safeFetch('/api/giveaways/epic',10000).then(function(data){
     var el;try{el=data.data.Catalog.searchStore.elements}catch(e){nextEpic=null;return[]}
     var out=[],upcoming=[];
     for(var i=0;i<el.length;i++){
@@ -1164,7 +1164,7 @@ function fetchGP(){
    11. НОВЫЙ ИСТОЧНИК: STEAM SPECIALS (фильтр discount=100%)
    ============================================================ */
 function fetchSteamSpecials(){
-  return pFetch('https://store.steampowered.com/api/featuredcategories/?cc=us&l=english').then(function(d){
+  return safeFetch('/api/giveaways/steam',10000).then(function(d){
     if(!d||typeof d!=='object')return[];
     var all=[];
     Object.keys(d).forEach(function(k){
@@ -1199,31 +1199,23 @@ function fetchSteamSpecials(){
 }
 
 /* ============================================================
-   12. НОВЫЙ ИСТОЧНИК: GOG (бесплатные игры через ajax/filtered)
+   12. НОВЫЙ ИСТОЧНИК: GOG (временные раздачи из каталога магазина)
    ============================================================ */
 function fetchGOG(){
-  return pFetch('https://www.gog.com/games/ajax/filtered?priceRange=0,0&category=game&sort=popularity').then(function(d){
+  return safeFetch('/api/giveaways/gog',10000).then(function(d){
     if(!d||!Array.isArray(d.products))return[];
     var out=[];
     for(var i=0;i<d.products.length;i++){
       var p=d.products[i];
       try{
-        // только реальные игры с базовой ценой >0 и текущей =0 (= идёт акция 100%)
-        if(p.type!==1)continue;
-        if(p.isInDevelopment)continue;
-        var base=parseFloat(p.price&&p.price.baseAmount)||0;
-        var fin=parseFloat(p.price&&p.price.finalAmount)||0;
-        if(base<=0)continue;
-        if(fin>0)continue;
-        if(p.price&&p.price.isDiscounted===false)continue;
-        var img='';
-        if(p.image)img='https:'+p.image+'_product_tile_extended_432x243_2x.webp';
+        var base=Number(p.price?.baseMoney?.amount),final=p.price?.finalMoney?.amount;
+        if(p.productType!=='game'||p.isInDevelopment||!(base>0)||final==null||Number(final)!==0||!p.storeLink)continue;
         out.push(nrm({
           id:'gog-'+p.id,
           title:p.title||'',
           desc:'',
-          img:img,
-          url:p.url?'https://www.gog.com'+p.url:'https://www.gog.com',
+          img:p.coverHorizontal||'',
+          url:p.storeLink,
           end:null,
           store:'gog',
           worth:base,

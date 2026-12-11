@@ -1,6 +1,7 @@
 import {strict as assert} from 'node:assert';
 import {readFileSync} from 'node:fs';
 import worker from './worker.mjs';
+import {storefronts} from '../scripts/storefronts.mjs';
 import {publicText,publishedSource} from '../scripts/public-site.mjs';
 const root='https://zerodrop.download/',old='https://muertosa.github.io/free-games/';
 const map=readFileSync('sitemap.xml','utf8');
@@ -99,6 +100,34 @@ try{
   await get('?zd-check=1-'+now);await get('?zd-check=2-'+(now-1));
   assert.equal(calls.length,2);assert.equal(calls[0],calls[1]);
 }finally{Date.now=savedNow}
+const cacheStore=new Map(),pending=[];
+const stores={epic:{data:{Catalog:{searchStore:{elements:[]}}}},steam:{specials:{items:[]}},gog:{products:[]}};
+const fetchPages=global.fetch;
+globalThis.caches={default:{
+  match:async key=>cacheStore.get(key)?.clone(),
+  put:async(key,response)=>cacheStore.set(key,response)
+}};
+try{
+  for(const [name,data] of Object.entries(stores)){
+    let requests=0;
+    global.fetch=async(url,options)=>{
+      requests++;assert.equal(url,storefronts[name]);assert.equal(options.redirect,'manual');assert(!options.headers);
+      return Response.json(data);
+    };
+    const path=root+'api/giveaways/'+name;
+    const init={headers:{Cookie:'private',Authorization:'private'}};
+    const res=await worker.fetch(new Request(path+'?utm_source=test',init),env,{waitUntil:p=>pending.push(p)});
+    assert.equal(res.status,200);assert.deepEqual(await res.json(),data);
+    assert.equal(res.headers.get('x-content-type-options'),'nosniff');await Promise.all(pending);
+    const head=await get(path,{method:'HEAD'});assert.equal(head.status,200);assert.equal(await head.text(),'');
+    assert.equal(requests,1);assert.equal(cacheStore.size,Object.keys(stores).indexOf(name)+1);
+  }
+  cacheStore.clear();global.fetch=async()=>Response.json({error:'upstream'});
+  const invalid=await get('api/giveaways/gog');assert.equal(invalid.status,503);assert.match(invalid.headers.get('cache-control'),/no-store/);
+  assert.equal((await get('api/giveaways/other')).status,404);
+  assert.equal((await get('api/giveaways/epic',{method:'POST'})).status,405);
+  block='read';assert.equal((await get('api/giveaways/epic')).status,429);
+}finally{block='';global.fetch=fetchPages;delete globalThis.caches}
 const originalFetch=global.fetch;
 try{global.fetch=async()=>{throw Error('upstream unavailable')};assert.equal((await get()).status,503)}
 finally{global.fetch=originalFetch}

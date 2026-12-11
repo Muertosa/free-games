@@ -1,4 +1,5 @@
 // GitHub Pages remains the auto-updating origin. Never forward browser credentials.
+import {storefronts} from '../scripts/storefronts.mjs';
 import {sourceOf} from './network.mjs';
 import {library} from './library.mjs';
 export {GameLibrary} from './library.mjs';
@@ -17,6 +18,7 @@ const assets=new Set([
   'art/flags-more.svg','art/flags.svg','art/share.jpg','art/telegram.png','art/telegram.svg',
   'art/golostext-cyrillic.woff2','art/golostext-latin.woff2','art/sourceserif4-cyrillic.woff2','art/sourceserif4-latin.woff2'
 ].map(file=>'/'+file));
+const feedPaths=new Map(Object.entries(storefronts).map(([name,url])=>['/api/giveaways/'+name,url]));
 const versions=new Set(['1','2','3','zd2','controls3','regions1','dragon5']);
 const security={
   'Strict-Transport-Security':'max-age=31536000',
@@ -41,7 +43,7 @@ function pagePolicy(nonce){
 let publicRules;
 const missing=()=>new Response('Страница не найдена',{status:404,headers:{...security,'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
 export default {
-  async fetch(request,env){
+  async fetch(request,env,ctx){
     const url=new URL(request.url);
     if(url.pathname.startsWith('/api/library/'))return library(request,env);
     if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405,headers:{...security,Allow:'GET, HEAD'}});
@@ -50,15 +52,36 @@ export default {
     if(folder.test(path))path+='/';
     const page=path==='/'||path.endsWith('/')&&folder.test(path.slice(0,-1));
     const moderation=path==='/api/rules';
-    if(!page&&!moderation&&!assets.has(path))return missing();
-    const kind=moderation?'rules':page?'page':'asset';
-    const limit=page||moderation?env.READ_LIMIT:env.ASSET_LIMIT;
+    const feed=feedPaths.get(path);
+    if(!page&&!moderation&&!feed&&!assets.has(path))return missing();
+    const kind=feed?'giveaways':moderation?'rules':page?'page':'asset';
+    const limit=page||moderation||feed?env.READ_LIMIT:env.ASSET_LIMIT;
     if(!(await limit.limit({key:kind+':'+sourceOf(request)})).success){
       return new Response('Слишком много запросов. Повторите через минуту.',{status:429,headers:{
         ...security,'Retry-After':'60','Cache-Control':'private, no-store','Content-Type':'text/plain; charset=utf-8'}});
     }
     if(url.hostname!==host||url.protocol!=='https:'||path!==url.pathname){
       return Response.redirect(site+path+url.search,301);
+    }
+    if(feed){
+      const cache=globalThis.caches?.default;
+      const key=site+path;
+      try{
+        let result=cache&&await cache.match(key);
+        if(!result){
+          const res=await fetch(feed,{redirect:'manual',signal:AbortSignal.timeout(8000)});
+          if(res.status!==200)throw Error('Storefront unavailable');
+          const data=await res.json();
+          const valid=feed===storefronts.epic?Array.isArray(data?.data?.Catalog?.searchStore?.elements):
+            feed===storefronts.gog?Array.isArray(data?.products):Object.values(data||{}).some(section=>Array.isArray(section?.items));
+          if(!valid)throw Error('Invalid storefront response');
+          result=Response.json(data,{headers:{...security,'Cache-Control':'public, max-age=60, s-maxage=300'}});
+          if(cache&&ctx)ctx.waitUntil(cache.put(key,result.clone()).catch(()=>{}));
+        }
+        return request.method==='HEAD'?new Response(null,{headers:result.headers}):result;
+      }catch{
+        return new Response(null,{status:503,headers:{...security,'Retry-After':'60','Cache-Control':'no-store'}});
+      }
     }
     const upstream=new URL(moderation?rules:source+path.slice(1));
     const version=url.searchParams.get('v');

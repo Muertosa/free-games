@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {runInNewContext} from 'node:vm';
 import {publicText} from './public-site.mjs';
 import '../visibility.js';
 import assert from 'node:assert/strict';
@@ -118,6 +119,14 @@ assert.equal((consent.match(/window.gtag\('config', analytics/g)||[]).length,1);
 assert.equal((consent.match(/window.fbq\('trackSingle', pixel, 'PageView'/g)||[]).length,1);
 assert.equal((legal.match(/id="zd-ad-choice"/g)||[]).length,1);
 const home=read('index.html');
+// The homepage must use readable same-origin feeds and the current GOG price format.
+for(const store of ['epic','steam','gog'])assert(home.includes("safeFetch('/api/giveaways/"+store+"',10000)"));
+const gogCode=home.match(/^function fetchGOG\(\)\{[\s\S]*?^\}/m)[0];
+const gogGame={id:5,title:'Gift',storeLink:'https://www.gog.com/en/game/gift',coverHorizontal:'cover',productType:'game'};
+const products=[[20,0],[20,5],[0,0],[20,null]].map(([base,final])=>({...gogGame,price:{baseMoney:{amount:base},finalMoney:{amount:final}}}));
+products.push({...products[0],productType:'dlc'});
+const gogOffers=await runInNewContext(gogCode+'\nfetchGOG()',{nrm:g=>g,safeFetch:async()=>({products})});
+assert.equal(gogOffers.length,1);assert.equal(gogOffers[0].url,gogGame.storeLink);assert.equal(gogOffers[0].worth,20);
 assert(home.includes('id="library-login"')&&home.includes('library.js?v=')&&home.includes('window.ZDLibrary'));
 assert.match(home, /<div class="frame words">\s*<div id="home-money"[\s\S]*?class="money-heading">Ты сэкономил<\/p>[\s\S]*?<p class="poster">Ценник<br><em>сгорел<\/em><\/p>/);
 assert(!/class="frame switches"|class="scene (rally|pad)"|aria-roledescription="карусель"/.test(home));

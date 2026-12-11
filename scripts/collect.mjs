@@ -1,3 +1,4 @@
+import {storefronts} from './storefronts.mjs';
 import {steamFacts} from './game-facts.mjs';
 import {lookupTitle,baseEditionTitle} from './game-title.mjs';
 
@@ -8,9 +9,9 @@ const web=u=>{try{const x=new URL(u);return x.protocol==='https:'&&!x.username&&
 export async function collect(previous,editorial,now=Date.now()){
   const [gp,ep,steam,gog]=await Promise.all([
     feed('https://www.gamerpower.com/api/giveaways?type=game&sort-by=value','GamerPower'),
-    feed('https://store-site-backend-static-ipv4.ak.epicgames.com/freeGamesPromotions?locale=en-US&country=US&allowCountries=US','Epic'),
-    feed('https://store.steampowered.com/api/featuredcategories/?cc=us&l=english','Steam'),
-    feed('https://catalog.gog.com/v1/catalog?limit=48&order=desc:trending&productType=in:game&price=between:0,0&countryCode=US&locale=en-US&currencyCode=USD&discounted=eq:true','GOG')
+    feed(storefronts.epic,'Epic'),
+    feed(storefronts.steam,'Steam'),
+    feed(storefronts.gog,'GOG')
   ]);
   const eg=ep?.data?.Catalog?.searchStore?.elements;
   const rows=new Map(),upcoming=[];
