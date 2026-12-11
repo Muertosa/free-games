@@ -45,8 +45,11 @@ for(const p of paths){
   assert.equal((html.match(/<script data-zd-move>/g)||[]).length,1,p);
   assert(html.includes('location.replace("'+origin+p+'"+location.search+location.hash)'),p);
   assert(!published.includes('data-zd-move')&&!published.includes('href="/free-games/'),p);
-  assert.equal((html.match(/gtag\('config', 'G-62LT5H19BP'\)/g)||[]).length,1,p);
-  assert.equal((html.match(/'telegram_click'/g)||[]).length,1,p);
+  assert.equal((published.match(/data-analytics="G-62LT5H19BP"/g)||[]).length,1,p);
+  assert(!/googletagmanager\.com|connect\.facebook\.net|gtag\(/.test(published),'Tag outside consent manager '+p);
+  assert.equal((published.match(/id="zd-ad-choice"/g)||[]).length,1,p);
+  assert.equal((published.match(/href="\/privacy\.css\?v=/g)||[]).length,1,p);
+  assert(published.includes('data-cookie-settings')&&published.includes('href="/privacy/"'),p);
   assert.equal((published.match(/src="\/metrics\.js\?v=[\w.-]+" data-pixel="1144694324841738"/g)||[]).length,1,p);
   assert.equal((published.match(/data-pixel=/g)||[]).length,1,p);
   assert(!published.includes('facebook.com/tr?'),'No tracking outside the consent handler '+p);
@@ -105,6 +108,12 @@ for(const p of paths){
     const path=m[1];assert(fs.existsSync(!path||path.endsWith('/')?path+'index.html':path),path);
   }
 }
+const legal=publicText(read('privacy/index.html')),consent=read('metrics.js');
+assert(legal.includes('data-privacy-page')&&legal.includes('id="contact"')&&!legal.includes('googletagmanager.com'));
+assert.equal((consent.match(/'telegram_click'/g)||[]).length,1);
+assert.equal((consent.match(/window.gtag\('config', analytics/g)||[]).length,1);
+assert.equal((consent.match(/window.fbq\('trackSingle', pixel, 'PageView'/g)||[]).length,1);
+assert.equal((legal.match(/id="zd-ad-choice"/g)||[]).length,1);
 const home=read('index.html');
 assert.match(home, /<div class="frame words">\s*<div id="home-money"[\s\S]*?class="money-heading">Ты сэкономил<\/p>[\s\S]*?<p class="poster">Ценник<br><em>сгорел<\/em><\/p>/);
 assert(!/class="frame switches"|class="scene (rally|pad)"|aria-roledescription="карусель"/.test(home));

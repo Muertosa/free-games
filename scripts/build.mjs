@@ -11,10 +11,10 @@ const now=Date.now();
 const read=f=>fs.readFileSync(f,'utf8').replace(/\r\n/g,'\n');
 const out=(f,text)=>{fs.mkdirSync(dirname(f),{recursive:true});if(!fs.existsSync(f)||read(f)!==text)fs.writeFileSync(f,text)};
 const source=read('index.html');
-const analytics=source.match(/<!-- Google tag \(gtag.js\) -->[\s\S]*?<\/script>\s*<script>[\s\S]*?<\/script>/)?.[0];
-if(!analytics?.includes('telegram_click'))throw Error('Google tag missing');
-const pixel=source.match(/<script defer src="\/free-games\/metrics\.js\?v=[\w.-]+" data-pixel="\d+"><\/script>/)?.[0];
-if(!pixel)throw Error('Meta Pixel tag missing');
+const consent=source.match(/<link rel="stylesheet" href="\/free-games\/privacy\.css\?v=[\w.-]+">\s*<script defer src="\/free-games\/metrics\.js\?v=[\w.-]+" data-pixel="\d+" data-analytics="G-[A-Z0-9]+"><\/script>/)?.[0];
+const footer=source.match(/<!--zd:footer-->[\s\S]*?<!--\/zd:footer-->/)?.[0];
+if(!consent||!footer)throw Error('Missing consent controls or footer');
+const shared=html=>html.replace('</head>',()=>consent+'\n</head>').replace('</main>',()=>'</main>\n'+footer);
 const symbols=source.match(/<svg[^>]+class="symbols"[\s\S]*?<\/svg>/)?.[0];
 if(!symbols)throw Error('Brand symbols missing');
 const old=JSON.parse(read('catalog.json'));
@@ -53,13 +53,38 @@ const sitemap=['<?xml version="1.0" encoding="UTF-8"?>','<urlset xmlns="http://w
 for(const [path,html] of pages){
   if(!html.includes(`rel="canonical" href="${origin+path}"`))throw Error('Bad canonical for '+path);
   const file=path+'index.html';
-  const rendered=withMove(path?html.replace('</head>',()=>analytics+'\n'+pixel+'\n</head>'):html,path)
+  const rendered=withMove(path?shared(html):html,path)
     .replace(/<script src="(?:\/free-games\/)?discovery\.js\?v=/,tag=>controls+tag).replace(/[ \t]+$/gm,'');
   const previous=lastmod.get(origin+path);
   const modified=previous&&fs.existsSync(file)&&read(file)===rendered?previous:new Date(now).toISOString().slice(0,10);
   out(file,rendered);
   sitemap.push(`  <url><loc>${origin+path}</loc><lastmod>${modified}</lastmod></url>`);
 }
+// The legal page is always readable and never loads optional services.
+const legal=shared(`<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Политика конфиденциальности и cookie | Zero Drop</title>
+<meta name="description" content="Как Zero Drop хранит список игр, какие данные нужны для показа раздач и как настроить аналитику и рекламные cookie.">
+<link rel="canonical" href="${origin}privacy/">
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#060c17">
+<link rel="icon" href="/free-games/favicon.svg?v=zd2" type="image/svg+xml">
+<link rel="stylesheet" href="/free-games/freegamer.css?v=controls3">
+<link rel="stylesheet" href="/free-games/discovery.css?v=regions1">
+</head>
+<body class="zd-inside" data-privacy-page>
+${symbols}
+<header class="frame top">
+  <a class="brand" href="/free-games/"><svg aria-hidden="true"><use href="#logo"/></svg>Zero Drop</a>
+  <nav><a href="/free-games/#games">Раздачи</a><a href="/free-games/#calendar">Календарь</a></nav>
+  <a class="telegram" href="https://t.me/ZeroDropGames" target="_blank" rel="noopener noreferrer"><i class="tg-plane" aria-hidden="true"></i>Telegram</a>
+</header>
+${read('scripts/privacy.html').trim()}
+</body></html>
+`);
+out('privacy/index.html',withMove(legal,'privacy/'));
 // Replace any previous public copy, including the direct URL, without deleting source records.
 for(const g of data.games.filter(blocked))out('games/'+g.slug+'/index.html',
   '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=/free-games/#games"><title>Раздачи Zero Drop</title></head><body><a href="/free-games/#games">К раздачам</a></body></html>\n');

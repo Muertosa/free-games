@@ -1,24 +1,88 @@
-// Only the public site measures visits. Exclude the admin frame, redirects and local previews.
+// The live top-level site is the only place where optional tags may run.
 (() => {
   'use strict';
-  if (self !== top || location.origin !== 'https://zerodrop.download') return;
-  const id = document.currentScript.dataset.pixel;
-  if (!/^\d+$/.test(id) || document.getElementById('zd-ad-choice')) return;
+  const script = document.currentScript;
+  const pixel = script.dataset.pixel;
+  const analytics = script.dataset.analytics;
+  const live = self === top && location.origin === 'https://zerodrop.download';
+  const policy = document.body.hasAttribute('data-privacy-page');
+  const box = document.getElementById('zd-ad-choice');
+  if (!box || self !== top || box.dataset.ready) return;
+  box.dataset.ready = 'true';
+  const key = 'zd.consent.v2';
+  const lifetime = 180 * 86400000;
+  const gaOff = 'ga-disable-' + analytics;
+  const gpc = navigator.globalPrivacyControl === true;
+  const form = box.querySelector('form');
+  const options = box.querySelector('.zd-options');
+  const expand = box.querySelector('[aria-controls="zd-options"]');
+  const save = box.querySelector('[value="save"]');
+  const yes = box.querySelector('[value="yes"]');
+  const ga = form.elements.analytics;
+  const fb = form.elements.marketing;
+  let choice, startedGA = false, startedFB = false, timer, editing = false;
+  let blockedStorage = false;
+  const empty = () => ({analytics:false, marketing:false, time:Date.now()});
 
-  const key = 'zd.meta.consent.v1';
-  const read = () => { try { return localStorage.getItem(key); } catch { return null; } };
-  let started = false;
-  function apply(choice) {
-    if (choice !== 'yes') {
-      if (started) window.fbq('consent', 'revoke');
-      return;
-    }
-    if (started) {
-      window.fbq('consent', 'grant');
-      return;
-    }
-    started = true;
-    // Standard Meta browser queue. Do not fetch the SDK before the visitor opts in.
+  function stored() {
+    try {
+      const v = JSON.parse(localStorage.getItem(key));
+      if (v && typeof v.analytics === 'boolean' && typeof v.marketing === 'boolean' &&
+          Number.isSafeInteger(v.time) && v.time <= Date.now() && Date.now() - v.time < lifetime) {
+        return {...v, marketing:v.marketing && !gpc};
+      }
+    } catch { /* If storage is disabled, ask once per page and default to off. */ }
+    return null;
+  }
+
+  function clearCookies(pattern) {
+    if (!live) return;
+    try {
+      for (const pair of document.cookie.split(/;\s*/)) {
+        const name = pair.split('=')[0];
+        if (!pattern.test(name)) continue;
+        for (const scope of ['', '; Domain=zerodrop.download']) {
+          document.cookie = name + '=; Path=/; Max-Age=0; Secure; SameSite=Lax' + scope;
+        }
+      }
+    } catch { /* The browser can disallow cookie access. */ }
+  }
+
+  function load(url) {
+    const tag = document.createElement('script');
+    tag.async = true;
+    tag.src = url;
+    document.head.append(tag);
+  }
+
+  function startAnalytics() {
+    if (startedGA || !/^G-[A-Z0-9]+$/.test(analytics)) return;
+    startedGA = true;
+    window.dataLayer ||= [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', {
+      analytics_storage:'granted', ad_storage:'denied', ad_user_data:'denied', ad_personalization:'denied'
+    });
+    window.gtag('js', new Date());
+    window.gtag('config', analytics, {
+      allow_google_signals:false, allow_ad_personalization_signals:false,
+      cookie_expires:lifetime / 1000, cookie_update:false, page_location:location.origin + location.pathname
+    });
+    load('https://www.googletagmanager.com/gtag/js?id=' + analytics);
+  }
+
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href="https://t.me/ZeroDropGames"]');
+    if (!link || !startedGA || !choice?.analytics || window[gaOff]) return;
+    const placement = link.closest('header') ? 'header' : link.closest('.showcase') ? 'cover' :
+      link.closest('.zd-card-tools') ? 'card' : link.closest('.zd-calendar-tools,.zd-archive') ? 'calendar' :
+      link.closest('.zd-follow,.zd-detail') ? 'article' : link.closest('.zd-footer') ? 'footer' : 'info';
+    window.gtag('event', 'telegram_click', {destination:'ZeroDropGames', placement});
+  }, true);
+
+  function startMeta() {
+    if (startedFB || !/^\d+$/.test(pixel)) return;
+    startedFB = true;
     if (!window.fbq) {
       const fbq = window.fbq = function () {
         if (fbq.callMethod) fbq.callMethod.apply(fbq, arguments);
@@ -29,67 +93,105 @@
       fbq.loaded = true;
       fbq.version = '2.0';
       fbq.queue = [];
-      const sdk = document.createElement('script');
-      sdk.async = true;
-      sdk.src = 'https://connect.facebook.net/en_US/fbevents.js';
-      document.head.append(sdk);
+      load('https://connect.facebook.net/en_US/fbevents.js');
     }
-    window.fbq('init', id);
-    window.fbq('trackSingle', id, 'PageView');
+    window.fbq('init', pixel);
+    window.fbq('trackSingle', pixel, 'PageView');
   }
 
-  const styles = document.createElement('style');
-  styles.textContent = [
-    '#zd-ad-choice{display:flex;align-items:center;justify-content:space-between;gap:10px 24px;padding:14px 0;flex-wrap:wrap;font:450 14px/1.45 Golos,Arial,sans-serif;color:var(--text2,#cbd4e3)}',
-    '#zd-ad-choice[hidden]{display:none}',
-    '#zd-ad-choice p{flex:1 1 360px;margin:0;color:inherit;font:inherit}',
-    '#zd-ad-choice a,.zd-ad-settings{text-decoration:underline;text-underline-offset:3px;color:inherit}',
-    '#zd-ad-choice div{display:flex;gap:8px;flex-wrap:wrap}',
-    '#zd-ad-choice button{border:0;border-radius:24px;min-height:40px;background:var(--card,#19263a);padding:8px 16px;color:var(--text,#fff1d9);font:600 14px Golos,Arial,sans-serif}',
-    '.zd-ad-settings{display:block;margin:8px auto 32px;font:450 14px Golos,Arial,sans-serif;background:none;border:0;padding:10px;cursor:pointer;color:var(--text2,#cbd4e3)}',
-    '@media(hover:hover){#zd-ad-choice button:hover,.zd-ad-settings:hover{color:var(--accent2,#ffb452)}}'
-  ].join('\n');
-  document.head.append(styles);
-  const banner = document.createElement('aside');
-  banner.id = 'zd-ad-choice';
-  banner.className = 'frame';
-  banner.setAttribute('aria-label', 'Рекламные файлы cookie');
-  banner.innerHTML = '<p>Разрешить Meta Pixel использовать cookie и передавать в Meta данные о посещениях для оценки рекламы? <a href="https://www.facebook.com/privacy/policies/cookies/" target="_blank" rel="noopener noreferrer">Подробнее</a></p>' +
-    '<div><button type="button" value="yes">Разрешить</button><button type="button" value="no">Отклонить</button></div>';
-  const settings = document.createElement('button');
-  settings.type = 'button';
-  settings.className = 'zd-ad-settings';
-  settings.textContent = 'Настройки рекламных cookie';
-  settings.setAttribute('aria-controls', banner.id);
-  document.querySelector('main').after(settings);
-  function show(value) {
-    banner.hidden = !value;
-    settings.setAttribute('aria-expanded', String(value));
+  function apply(next) {
+    choice = next;
+    clearTimeout(timer);
+    if (next && !blockedStorage) {
+      // Browser timers are limited to about 24 days.
+      timer = setTimeout(sync, Math.min(86400000, Math.max(1, next.time + lifetime - Date.now())));
+    }
+    if (!live) return;
+    const stopGA = startedGA && !next?.analytics;
+    const stopFB = startedFB && !next?.marketing;
+    window[gaOff] = !next?.analytics;
+    if (stopGA) window.gtag('consent', 'update', {analytics_storage:'denied'});
+    if (stopFB) window.fbq('consent', 'revoke');
+    if (!next?.analytics) clearCookies(/^(_ga(?:_[\w-]+)?|_gid|_gat(?:_[\w-]+)?)$/);
+    if (!next?.marketing) clearCookies(/^_fb[pc]$/);
+    // Unload previously authorised third-party code, including its event handlers.
+    if (stopGA || stopFB) {
+      location.reload();
+      return;
+    }
+    if (policy) return;
+    if (next?.analytics) startAnalytics();
+    if (next?.marketing) startMeta();
   }
-  const choice = read();
-  show(choice !== 'yes' && choice !== 'no' && !navigator.globalPrivacyControl);
-  (document.querySelector('#home') || document.querySelector('header')).after(banner);
-  apply(choice);
-  let editing = false;
-  settings.onclick = () => {
-    editing = true;
-    settings.before(banner);
-    show(true);
-    banner.querySelector('button').focus({preventScroll:true});
-    banner.scrollIntoView({block:'nearest'});
+
+  function details(open) {
+    options.hidden = !open;
+    save.hidden = !open;
+    expand.hidden = open;
+    expand.setAttribute('aria-expanded', String(open));
+    box.classList.toggle('is-expanded', open);
+  }
+
+  function show(settings) {
+    editing = settings;
+    box.querySelector('.zd-close').setAttribute('aria-label', settings ? 'Закрыть без изменений' : 'Продолжить без аналитики и рекламы');
+    ga.checked = !!choice?.analytics;
+    fb.checked = !!choice?.marketing && !gpc;
+    fb.disabled = gpc;
+    box.querySelector('.zd-gpc').hidden = !gpc;
+    yes.textContent = gpc ? 'Разрешить аналитику' : 'Принять все';
+    details(settings);
+    if (!box.open) box.showModal();
+    box.querySelector('h2').focus({preventScroll:true});
+    box.scrollTop = 0;
+  }
+
+  function decide(value) {
+    const next = empty();
+    next.analytics = value === 'yes' || (value === 'save' && ga.checked);
+    next.marketing = !gpc && (value === 'yes' || (value === 'save' && fb.checked));
+    try {
+      localStorage.setItem(key, JSON.stringify(next));
+      blockedStorage = false;
+    } catch {
+      blockedStorage = true;
+      try { localStorage.removeItem(key); } catch {}
+    }
+    try { localStorage.removeItem('zd.meta.consent.v1'); } catch {}
+    box.close();
+    apply(next);
+  }
+
+  function sync() {
+    if (blockedStorage) return;
+    const next = stored();
+    if (next && box.open && (!choice || choice.time !== next.time)) box.close();
+    apply(next);
+    if (!next && !policy && !box.open) show(false);
+  }
+
+  expand.onclick = () => { details(true); ga.focus({preventScroll:true}); box.scrollTop = 0; };
+  form.onsubmit = event => {
+    event.preventDefault();
+    decide(event.submitter?.value || 'no');
   };
-  banner.onclick = event => {
-    const button = event.target.closest('button');
-    if (!button) return;
-    try { localStorage.setItem(key,button.value); } catch {}
-    show(false);
-    if (editing) settings.focus({preventScroll:true});
-    apply(button.value);
+  box.oncancel = event => {
+    event.preventDefault();
+    if (editing || policy) box.close();
+    else decide('no');
   };
+  box.querySelector('.zd-close').onclick = () => {
+    if (editing || policy) box.close();
+    else decide('no');
+  };
+  for (const button of document.querySelectorAll('[data-cookie-settings]')) {
+    button.hidden = false;
+    button.onclick = () => show(true);
+  }
   window.addEventListener('storage', event => {
-    if (event.key !== key && event.key !== null) return;
-    const value = read();
-    show(!value && !navigator.globalPrivacyControl);
-    apply(value);
+    if (event.key === key || event.key === null) { blockedStorage = false; sync(); }
   });
+  window.addEventListener('pageshow', event => { if (event.persisted) sync(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && choice && !blockedStorage) sync(); });
+  sync();
 })();

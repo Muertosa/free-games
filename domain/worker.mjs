@@ -2,7 +2,7 @@
 import {origin,source,publicText} from '../scripts/public-site.mjs';
 const {hostname:host,origin:site}=new URL(origin);
 const rules='https://zerodrop-admin.losemuertos1.workers.dev/rules';
-const folder=/^\/(?:games(?:\/[a-z0-9-]+)?|steam(?:\/keys)?|epic-games(?:\/calendar)?)$/;
+const folder=/^\/(?:privacy|games(?:\/[a-z0-9-]+)?|steam(?:\/keys)?|epic-games(?:\/calendar)?)$/;
 const publicFile=/^\/(?:[a-z0-9-]+\.(?:css|js|webmanifest|ico|png|svg)|catalog\.json|sitemap\.(?:xml|txt)|robots\.txt|[a-f0-9]{32}\.txt|google[a-f0-9]+\.html|vendor\/hls\.min\.js|art\/[a-z0-9-]+\.(?:webp|woff2|png|jpg|svg))$/;
 const missing=()=>new Response('Страница не найдена',{status:404,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
 export default {

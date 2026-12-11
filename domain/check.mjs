@@ -22,6 +22,10 @@ for(const path of paths){
     assert(!address.startsWith('//'),address);assert.equal((await get(address)).status,200,address);
   }
 }
+const privacy=await get('privacy/');assert.equal(privacy.status,200);
+const legal=await privacy.text();
+assert(legal.includes('href="'+root+'privacy/"')&&legal.includes('data-privacy-page')&&!legal.includes('/free-games/'));
+assert.equal((await get('privacy')).headers.get('location'),root+'privacy/');
 for(const path of ['robots.txt','sitemap.xml','sitemap.txt','site.webmanifest','discovery.js','moderate.js']){
   const text=await (await get(path)).text();assert(!text.includes(old)&&!text.includes('/free-games/'),path);
   if(path==='sitemap.xml')assert.equal(text.split(root).length-1,paths.length);
