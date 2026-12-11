@@ -88,7 +88,7 @@ export async function updateRegions(games,now=Date.now(),feed=regionalJSON){
       if(row&&state)row.status.set(cc,state);
     }
   });
-  if(epic.length&&(!us||epic.some(row=>weekly.some(o=>sameEpic(row.g,o)))))work.push(async cc=>{
+  if(epic.length)work.push(async cc=>{
     const data=cc==='US'?us:await read(regionalFeed(cc));
     for(const o of epicRows(data)){
       if(!promoActive(o,now))continue;

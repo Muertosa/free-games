@@ -404,6 +404,23 @@ try{
   assert(!key.regions);
   assert.deepEqual(epic.regions.no,['BY']);
   assert(epic.regions.yes.includes('KZ')&&!epic.regions.yes.includes('RU')&&!epic.regions.yes.includes('AM'));
+  // A new Epic giveaway may be active only in a regional storefront.
+  const otherPromo={...promo,id:'b'.repeat(32),productSlug:'sea-quest-dlc'};
+  for(const usOffers of [[],[otherPromo],null]){
+    const regionalGame={title:promo.title,store:'Epic Games',id:'ep-'+offer};
+    const requested=[];
+    await updateRegions([regionalGame],now,async url=>{
+      if(url.startsWith('https://api.egdata.app/'))return {id:offer,title:promo.title,countriesBlacklist:['BY']};
+      const cc=new URL(url).searchParams.get('country');
+      requested.push(cc);
+      if(cc==='US'&&usOffers===null)return null;
+      const elements=cc==='US'?usOffers:['BY','KZ'].includes(cc)?[promo]:[];
+      return {data:{Catalog:{searchStore:{elements}}}};
+    });
+    assert.deepEqual(requested.sort(),[...countries].sort(),'Every country must be checked once even without a US promotion');
+    assert.deepEqual(regionalGame.regions.yes,['KZ']);
+    assert.deepEqual(regionalGame.regions.no,['BY']);
+  }
   await updateRegions([g],now+7*3600000,async()=>null);
   assert.equal(g.regions.checked,now);
   await updateRegions([g],now+25*3600000,async()=>null);
