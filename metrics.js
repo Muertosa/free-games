@@ -72,12 +72,23 @@
   }
 
   document.addEventListener('click', event => {
-    const link = event.target.closest('a[href="https://t.me/ZeroDropGames"]');
-    if (!link || !startedGA || !choice?.analytics || window[gaOff]) return;
+    if (!live || policy || !event.isTrusted) return;
+    const link = event.target.closest('a[href]');
+    if (!link || link.protocol !== 'https:') return;
+    const telegram = link.href === 'https://t.me/ZeroDropGames';
+    const claim = link.matches('.zd-btn.grab, .hero-cta, #fO .gc-link:not(.dis)') && link.origin !== location.origin;
+    if (!telegram && !claim) return;
     const placement = link.closest('header') ? 'header' : link.closest('.showcase') ? 'cover' :
       link.closest('.zd-card-tools') ? 'card' : link.closest('.zd-calendar-tools,.zd-archive') ? 'calendar' :
       link.closest('.zd-follow,.zd-detail') ? 'article' : link.closest('.zd-footer') ? 'footer' : 'info';
-    window.gtag('event', 'telegram_click', {destination:'ZeroDropGames', placement});
+    // A click is not proof of joining the channel or completing a store order.
+    const info = {destination:telegram ? 'ZeroDropGames' : 'store', placement};
+    if (startedGA && choice?.analytics && !window[gaOff]) {
+      window.gtag('event', telegram ? 'telegram_click' : 'game_claim_click', info);
+    }
+    if (startedFB && choice?.marketing && !gpc) {
+      window.fbq('trackSingleCustom', pixel, telegram ? 'TelegramClick' : 'GameClaimClick', info);
+    }
   }, true);
 
   function startMeta() {

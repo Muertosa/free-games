@@ -111,6 +111,7 @@ for(const p of paths){
 const legal=publicText(read('privacy/index.html')),consent=read('metrics.js');
 assert(legal.includes('data-privacy-page')&&legal.includes('id="contact"')&&!legal.includes('googletagmanager.com'));
 assert.equal((consent.match(/'telegram_click'/g)||[]).length,1);
+assert(consent.includes("'game_claim_click'")&&consent.includes("'trackSingleCustom', pixel, telegram ? 'TelegramClick' : 'GameClaimClick'"));
 assert.equal((consent.match(/window.gtag\('config', analytics/g)||[]).length,1);
 assert.equal((consent.match(/window.fbq\('trackSingle', pixel, 'PageView'/g)||[]).length,1);
 assert.equal((legal.match(/id="zd-ad-choice"/g)||[]).length,1);
