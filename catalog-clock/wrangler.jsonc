@@ -1,0 +1,13 @@
+{
+  "name": "zerodrop-catalog-clock",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-01-15",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true
+  },
+  "triggers": {
+    "crons": []
+  }
+}
