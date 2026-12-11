@@ -350,15 +350,15 @@
     {
       "title": "Call of Juarez: Gunslinger",
       "store": "Steam",
-      "id": "st-204450",
-      "source": "st",
+      "id": "gp-1302",
+      "source": "gp",
       "worth": 14.99,
       "end": "2026-12-11T18:00:00.000Z",
       "day": "2026-12-11",
       "appid": 204450,
       "summary": "В салуне охотник за головами Сайлас Гривз рассказывает о встречах с легендами Дикого Запада. Пока слушатели спорят о деталях, мир вокруг тебя меняется прямо по ходу рассказа.",
       "url": "https://store.steampowered.com/app/204450/",
-      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/204450/header.jpg",
+      "cover": "https://www.gamerpower.com/offers/1b/61b24798b4c85.jpg",
       "keys": false,
       "published": "2026-12-09",
       "ids": [
@@ -367,7 +367,7 @@
       ],
       "slug": "call-of-juarez-gunslinger",
       "missing": null,
-      "expired": false,
+      "expired": true,
       "video": "https://video.akamai.steamstatic.com/store_trailers/204450/160324/3e82606af4933fc560da6b75e1249fca0934aea0/1750492799/hls_264_master.m3u8?t=1524844430",
       "shots": [
         {
@@ -413,54 +413,7 @@
         "votes": 10763
       },
       "ratingsChecked": "2026-12-11",
-      "backloggdChecked": "2026-12-11",
-      "regions": {
-        "campaign": "st-204450|204450|2026-12-09|2026-12-11T18:00:00.000Z|",
-        "checked": 1796975219159,
-        "yes": [
-          "BY",
-          "RU",
-          "KZ",
-          "UZ",
-          "AM",
-          "AZ",
-          "KG",
-          "TJ",
-          "MD",
-          "TM",
-          "UA",
-          "GE",
-          "LV",
-          "LT",
-          "EE",
-          "PL",
-          "DE",
-          "TR",
-          "CZ",
-          "FR",
-          "GB",
-          "IT",
-          "ES",
-          "NL",
-          "FI",
-          "RS",
-          "RO",
-          "IL",
-          "AE",
-          "US",
-          "CA",
-          "BR",
-          "AR",
-          "CN",
-          "KR",
-          "JP",
-          "IN",
-          "AU",
-          "ID",
-          "SA"
-        ],
-        "no": []
-      }
+      "backloggdChecked": "2026-12-11"
     },
     {
       "title": "Dwarven Realms",
@@ -578,7 +531,7 @@
       "backloggdChecked": "2026-12-11",
       "regions": {
         "campaign": "gp-3873||2026-12-07|2026-12-14T19:00:00.000Z|julai-03ca17",
-        "checked": 1796975219159,
+        "checked": 1797017903328,
         "yes": [],
         "no": [
           "KR"
@@ -636,7 +589,7 @@
       "backloggdChecked": "2026-12-11",
       "regions": {
         "campaign": "gp-3874||2026-12-07|2026-12-14T19:00:00.000Z|next-game-c139be",
-        "checked": 1796975219159,
+        "checked": 1797017903328,
         "yes": [],
         "no": [
           "KR"
@@ -1226,7 +1179,7 @@
       "backloggdChecked": "2026-12-11",
       "regions": {
         "campaign": "gp-3879|2853730|2026-12-10|2026-12-17T16:00:00.000Z|skull-and-bones--deluxe-edition",
-        "checked": 1796975219159,
+        "checked": 1797017903328,
         "yes": [
           "KZ",
           "UZ",
@@ -1272,6 +1225,28 @@
           "CN"
         ]
       }
+    },
+    {
+      "title": "Will Glow the Wisp (itchio)",
+      "store": "itch.io",
+      "id": "gp-1482",
+      "source": "gp",
+      "worth": 2.99,
+      "end": null,
+      "day": "2027-01-05",
+      "appid": 0,
+      "summary": "",
+      "url": "https://www.gamerpower.com/open/will-glow-the-wisp-itchio",
+      "cover": "https://www.gamerpower.com/offers/1b/626ffdf25e02f.jpg",
+      "keys": false,
+      "published": "2026-12-11",
+      "ids": [
+        "gp-1482"
+      ],
+      "slug": "will-glow-the-wisp-itchio",
+      "missing": null,
+      "expired": false,
+      "checked": "2026-12-11"
     }
   ],
   "upcoming": [
