@@ -12,7 +12,7 @@ const original=globalThis.fetch;
 try{
   globalThis.fetch=async(url,options)=>{
     const u=new URL(url);
-    assert.equal(u.origin,'https://api.github.com');assert.equal(options.redirect,'error');
+    assert.equal(u.origin,'https://api.github.com');assert.equal(options.redirect,'manual');
     if(u.pathname==='/app/installations/123/access_tokens'){
       const [claims64,payload64,sig64]=options.headers.Authorization.replace(/^Bearer /,'').split('.');
       assert(verify('RSA-SHA256',Buffer.from(claims64+'.'+payload64),publicKey,Buffer.from(sig64,'base64url')));
@@ -35,5 +35,6 @@ try{
   assert.equal(await refresh(when,settings),'Already dispatched '+hour);assert.equal(posted,1);
   listed=[];postStatus=403;
   await assert.rejects(refresh(when,settings),/HTTP 403/);
+  postStatus=302;await assert.rejects(refresh(when,settings),/HTTP 302/);
   console.log('OK: scoped installation token, signed JWT, hourly dispatch, replay and denied dispatch');
 }finally{globalThis.fetch=original}

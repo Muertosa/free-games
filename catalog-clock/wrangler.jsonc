@@ -8,6 +8,6 @@
     "enabled": true
   },
   "triggers": {
-    "crons": ["50 * * * *"]
+    "crons": ["17 * * * *"]
   }
 }

@@ -19,7 +19,7 @@ async function appJwt(app,now){
 async function github(path,bearer,body){
   const method=body?'POST':'GET';
   const response=await fetch(api+path,{
-    method,redirect:'error',signal:AbortSignal.timeout(15000),
+    method,redirect:'manual',signal:AbortSignal.timeout(15000),
     headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',
       'Content-Type':'application/json','User-Agent':'ZeroDrop-catalog-clock',Authorization:'Bearer '+bearer},
     body:body?JSON.stringify(body):undefined
