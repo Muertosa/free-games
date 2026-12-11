@@ -1,7 +1,5 @@
 name: Zero Drop catalog
 on:
-  schedule:
-    - cron: '23 * * * *'
   workflow_dispatch:
     inputs:
       schedule_hour:
@@ -45,7 +43,7 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git commit -m "Refresh Zero Drop listings and game pages"
             git push origin HEAD:main
-          elif [ "$GITHUB_EVENT_NAME" = "schedule" ] || [ -n "$SCHEDULE_HOUR" ]; then
+          elif [ -n "$SCHEDULE_HOUR" ]; then
             echo "No catalog changes"
             exit 0
           fi

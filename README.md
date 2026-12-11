@@ -39,7 +39,7 @@
 
 ## Обновление каталога
 
-Для запуска `catalog.yml` из Cloudflare предусмотрен отдельный обработчик `zerodrop-catalog-clock` и приватное приложение GitHub с разрешением Actions только для `Muertosa/free-games`. Расписание задаёт `catalog-clock/wrangler.jsonc`. Ключ приложения хранится в секрете `GITHUB_APP`. Запуск таймера виден в GitHub Actions под названием `Zero Drop hourly` с часом UTC. Проверка обработчика выполняется командой `node catalog-clock/check.mjs`.
+На 17-й минуте каждого часа обработчик Cloudflare `zerodrop-catalog-clock` запускает `catalog.yml` через приватное приложение GitHub с разрешением Actions только для `Muertosa/free-games`. Расписание задаёт `catalog-clock/wrangler.jsonc`. Ключ приложения хранится в секрете `GITHUB_APP`. Запуск таймера виден в GitHub Actions под названием `Zero Drop hourly` с часом UTC. Проверка обработчика выполняется командой `node catalog-clock/check.mjs`.
 
 Команда `node scripts/build.mjs` собирает страницы из локального каталога. Флаг `--refresh` обновляет данные из магазинов. Проверки запускаются командой `node scripts/check.mjs`.
 
