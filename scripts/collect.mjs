@@ -1,4 +1,5 @@
 import {steamFacts} from './game-facts.mjs';
+import {lookupTitle,baseEditionTitle} from './game-title.mjs';
 
 import {storeJSON as feed,steamTrailer,updateStoreData} from './store-data.mjs';
 const key=s=>s.toLowerCase().replace(/[®™©]/g,'').replace(/[^\p{L}\p{N}]/gu,'');
@@ -111,9 +112,10 @@ export async function enrichCatalog(games,now=Date.now(),force=false){
   async function enrich(g){
     let id=g.appid;
     // Keep the edition's own cover even when Steam lists media under the base title.
-    const base=g.title.replace(/\s+(?:[-–—:]\s*)?(?:deluxe|ultimate|standard|collector['’]s) edition$/i,'').trim();
-    if(!id&&g.title.length>=4){
-      const names=base!==g.title&&base.length>=4?[g.title,base]:[g.title];
+    const title=lookupTitle(g);
+    const base=baseEditionTitle(title);
+    if(!id&&title.length>=4){
+      const names=base!==title&&base.length>=4?[title,base]:[title];
       for(const name of names){
         const results=await feed('https://store.steampowered.com/api/storesearch/?term='+encodeURIComponent(name)+'&cc=us&l=english','Steam search');
         if(!Array.isArray(results?.items))return;
@@ -139,7 +141,7 @@ export async function enrichCatalog(games,now=Date.now(),force=false){
       const stream=steamTrailer(d.movies);
       if(stream){g.video=stream;delete g.videoAudio}
       if(d.screenshots?.length)g.shots=(d.screenshots||[]).slice(0,4).map(s=>({image:web(s.path_full),thumb:web(s.path_thumbnail)})).filter(s=>s.image&&s.thumb);
-      g.poster=base!==g.title&&g.cover?g.cover:web(d.header_image);
+      g.poster=base!==title&&g.cover?g.cover:web(d.header_image);
       g.genre=(d.genres||[]).map(t=>t.description).slice(0,3);
       g.developer=d.developers?.[0]||'';
       if(!g.summary&&/[а-яё]{3}/i.test(d.short_description||''))g.summary=normalize(d.short_description);

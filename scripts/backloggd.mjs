@@ -1,9 +1,10 @@
 import {setTimeout as wait} from 'node:timers/promises';
+import {lookupTitle,baseEditionTitle} from './game-title.mjs';
 
 // Public game pages only. No user logs, internal API, or requests from visitors.
 const base='https://backloggd.com/games/';
 const key=s=>s.replace(/[®™©]/g,'').normalize('NFKD').toLowerCase().replace(/&/g,'and').replace(/[^\p{L}\p{N}]/gu,'');
-const titleOf=g=>g.title.replace(/\s+(?:[-–—:]\s*)?(?:deluxe|ultimate|standard|collector['’]s) edition$/i,'').trim();
+const titleOf=g=>baseEditionTitle(lookupTitle(g));
 const slugOf=g=>titleOf(g).replace(/[®™©]/g,'').normalize('NFKD').toLowerCase()
   .replace(/[\u0300-\u036f'’]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const decode=s=>s.replace(/&(?:amp|quot|#39|#x27|apos);/gi,entity=>({'&amp;':'&','&quot;':'"'}[entity.toLowerCase()]||"'"));

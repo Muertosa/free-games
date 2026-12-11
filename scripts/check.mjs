@@ -330,6 +330,50 @@ try{
   const fixed=await collect(ambiguous,{[edition.id]:[123]},now);
   assert(fixed.games[0].video,'A confirmed ID should bypass the weekly negative cache');
   console.log('OK: matching edition media, preserving the offer, rejecting ambiguous matches and rechecking verified IDs.');
+  const taggedOffer={...fixture,title:'Sea Quest (Itchio) Giveaway',platforms:'PC, Itch.io'};
+  const taggedFeed=mock([taggedOffer],0);
+  globalThis.fetch=async url=>{
+    const u=new URL(url);
+    if(u.pathname==='/api/storesearch/'){
+      const term=u.searchParams.get('term');
+      return {ok:true,json:async()=>({items:term==='Sea Quest'?candidates:[]})};
+    }
+    if(u.pathname==='/api/appdetails')return {ok:true,json:async()=>({123:{data:{type:'game',steam_appid:123}}})};
+    if(u.pathname.includes('/IStoreBrowseService/'))return {ok:true,json:async()=>({response:{store_items:[{
+      success:1,type:0,appid:123,release:{steam_release_date:Date.UTC(2024,0,1)/1000},
+      reviews:{summary_filtered:{review_count:43,percent_positive:89}}
+    }]}})};
+    if(u.hostname==='backloggd.com'){
+      assert.equal(u.pathname,'/games/sea-quest/');
+      return {ok:true,text:async()=>goodPage};
+    }
+    return taggedFeed(url);
+  };
+  candidates=[{name:'Sea Quest',id:123},{name:'Sea Quest II',id:124}];
+  const saved={title:'Sea Quest (Itchio)',store:'itch.io',slug:'my-existing-url',appid:0,checked:'2025-12-01'};
+  for(const previous of [{},{games:[saved]}]){
+    const catalog=await collect(previous,{},now);
+    assert.equal(catalog.games.length,1);
+    const game=catalog.games[0];
+    assert.equal(game.appid,123);
+    assert.equal(game.title,'Sea Quest (Itchio)');
+    assert.equal(game.store,'itch.io');
+    assert.equal(game.url,taggedOffer.open_giveaway_url);
+    if(previous.games)assert.equal(game.slug,'my-existing-url');
+    assert.equal(game.posPct,89);
+    assert.equal(game.reviews,43);
+    assert.deepEqual(game.backloggd,{id:820,slug:'sea-quest',score:3.6,votes:31});
+  }
+  for(const [suffix,store] of [['itch.io Key','itch.io'],['Steam','Steam'],['Epic Games Store','Epic Games'],['GOG.com','GOG']]){
+    const labelled={...sample,title:'Sea Quest Deluxe Edition ('+suffix+')',store};
+    assert.deepEqual(readBackloggd(goodPage,labelled),{id:820,slug:'sea-quest',score:3.6,votes:31});
+  }
+  assert.equal(readBackloggd(goodPage,{...sample,title:'Sea Quest (Remastered)',store:'itch.io'}),null);
+  assert.equal(readBackloggd(goodPage,{...sample,title:'Sea Quest (Itchio)',store:'GOG'}),null);
+  assert.equal(readBackloggd(goodPage,{...sample,title:'Sea Quest (itch.io)',store:'itch.io',releaseYear:1999}),null);
+  candidates.push({name:'Sea Quest',id:125});
+  const uncertain=(await collect({}, {},now)).games[0];
+  assert(!uncertain.appid&&!uncertain.backloggd&&!uncertain.reviews);
   globalThis.fetch=mock([],0,true);
   await assert.rejects(()=>collect(repeat,{},now+6*day),/No usable/);
   console.log('OK: offer → archive → repeated offer, escaped names, hidden Epic reveal, ordinary discounts excluded, outage protection.');

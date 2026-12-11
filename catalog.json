@@ -1252,7 +1252,7 @@
       "worth": 2.99,
       "end": null,
       "day": "2027-01-05",
-      "appid": 0,
+      "appid": 640890,
       "summary": "",
       "url": "https://www.gamerpower.com/open/will-glow-the-wisp-itchio",
       "cover": "https://www.gamerpower.com/offers/1b/626ffdf25e02f.jpg",
@@ -1282,7 +1282,20 @@
           "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/640890/ss_36b0459f0fc8aaae290ef36c9855021c65cf29dd.1920x1080.jpg?t=1759283772",
           "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/640890/ss_36b0459f0fc8aaae290ef36c9855021c65cf29dd.600x338.jpg?t=1759283772"
         }
-      ]
+      ],
+      "developer": "PartTimeIndie",
+      "releaseYear": 2017,
+      "reviews": 37,
+      "posPct": 86,
+      "ratingsChecked": "2026-12-11",
+      "criticChecked": "2026-12-11",
+      "backloggd": {
+        "id": 36978,
+        "slug": "will-glow-the-wisp",
+        "score": 1.8,
+        "votes": 89
+      },
+      "backloggdChecked": "2026-12-11"
     }
   ],
   "upcoming": [
