@@ -327,6 +327,10 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
 .dragon.has-savings .words>.poster,.dragon.has-savings .words>.intro{display:none}
 .home-money{max-width:min(46vw,47rem);color:var(--paper);container-type:inline-size}
 .money-heading{font:800 clamp(2rem,3.5vw,3.85rem)/1.09 Source,Georgia,serif;letter-spacing:-.04em;margin-left:-.035em}
+.money-heading.is-quip{font-size:min(6.2cqw,2.95rem);text-wrap:balance}
+@media(max-width:760px) and (min-height:501px), (orientation:portrait) and (max-width:760px){
+  .money-heading.is-quip{font-size:clamp(1.55rem,7.3vw,2.35rem)}
+}
 .money-link{display:flex;flex-direction:column;align-items:flex-start;width:fit-content;max-width:100%;color:inherit}
 .money-amount{display:flex;align-items:baseline;white-space:nowrap;margin:.005em 0 .12em -.032em;color:#ffb450;font:800 min(var(--max-font-fit,28cqw),22.5cqw,10.95rem)/1.05 Golos,Arial,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-feature-settings:"tnum";isolation:isolate}
 .money-amount .cur{font-size:.69em;margin-right:.016em;color:#ffbe60}
@@ -1305,6 +1309,13 @@ function formatUsd(cents){return '$'+usdNumber.format(cents/100)}
 // The header and the saved list use the same prices, aliases and visibility rules.
 const homeCounter=(()=>{
   const box=$('home-money'),scene=box.closest('.scene'),amount=$('home-amount');
+  // Choose once per page load so catalog updates never change the caption.
+  const heading=box.querySelector('.money-heading');
+  const draw=Math.random();
+  if(draw<0.2){
+    heading.textContent=draw<0.1?'Сэкономил, значит заработал':'Сколько ты не отдал Гейбу';
+    heading.classList.add('is-quip');
+  }
   const art=box.querySelector('.money-art'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const span=(name,value='')=>{const el=document.createElement('span');el.className=name;el.textContent=value;return el};
   let previous=null,latest=null,artKey='',inView=false;
