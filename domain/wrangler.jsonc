@@ -8,5 +8,8 @@
     {"pattern": "www.zerodrop.download", "custom_domain": true}
   ],
   "preview_urls": false,
+  "ratelimits": [{"name":"TG_LIMIT","namespace_id":"9217047","simple":{"limit":12,"period":60}}],
+  "durable_objects": {"bindings": [{"name":"LIBRARIES","class_name":"GameLibrary"}]},
+  "migrations": [{"tag":"v1","new_sqlite_classes":["GameLibrary"]}],
   "observability": { "enabled": false }
 }

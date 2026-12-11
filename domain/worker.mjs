@@ -1,4 +1,6 @@
 // GitHub Pages remains the auto-updating origin. Never forward browser credentials.
+import {library} from './library.mjs';
+export {GameLibrary} from './library.mjs';
 import {origin,source,publicText} from '../scripts/public-site.mjs';
 const {hostname:host,origin:site}=new URL(origin);
 const rules='https://zerodrop-admin.losemuertos1.workers.dev/rules';
@@ -22,7 +24,8 @@ function pagePolicy(nonce){
 }
 const missing=()=>new Response('Страница не найдена',{status:404,headers:{...security,'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
 export default {
-  async fetch(request){
+  async fetch(request,env){
+    if(new URL(request.url).pathname.startsWith('/api/library/'))return library(request,env);
     if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405,headers:{...security,Allow:'GET, HEAD'}});
     const url=new URL(request.url);
     if(url.hostname!==host&&url.hostname!=='www.'+host)return missing();

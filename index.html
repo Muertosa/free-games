@@ -105,6 +105,17 @@ body.light .search-box{background:#fff;border-color:#d1d5db}
 .tiny-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
 .chk{display:inline-flex;gap:6px;align-items:center;color:var(--text3);font-size:12px;background:rgba(255,255,255,0.03);border:1px solid var(--border);padding:6px 10px;border-radius:8px;cursor:pointer}
 .chk input{accent-color:var(--accent)}
+.library,.library-actions,.library button{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}
+.library{justify-content:space-between;gap:.85rem 1.5rem;margin:0 0 1.5rem;padding:0 clamp(1rem,2vw,1.6rem) 1.3rem;border-bottom:1px solid var(--border)}
+.library-copy{flex:1 1 19rem}
+.library h3{font:650 1.1rem/1.25 Golos,Arial,sans-serif;letter-spacing:-.02em;color:var(--text)}
+.library p{font:400 .94rem/1.45 Golos,Arial,sans-serif;color:var(--text2);margin-top:.32rem;text-wrap:pretty}
+.library button{justify-content:center;min-height:44px;padding:.65rem 1.05rem;background:var(--card);border:1px solid var(--border);border-radius:2rem;color:var(--text);font:600 .94rem/1.35 Golos,Arial,sans-serif}
+.library :is(#library-login,#library-merge){background:var(--paper);color:var(--ink);border-color:transparent}
+.library .tg-plane{width:1.25rem;height:1.25rem}
+.library button:disabled{opacity:.65;cursor:wait}
+@media(hover:hover){.library button:not(:disabled):hover{background:var(--gold);color:var(--ink)}}
+@media(max-width:540px){.library{padding-inline:0}.library-actions,.library button{width:100%}.library-copy{flex-basis:100%}}
 .saved-savings{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem 1.5rem;padding:1.2rem clamp(1rem,2vw,1.6rem);margin-bottom:1.4rem;border-radius:1rem;background:var(--card)}
 #transfer-claimed{border:0;background:none;color:var(--accent2);font:560 .91rem/1.35 Golos,Arial,sans-serif;padding:.65rem 0;min-height:44px;margin-bottom:-.55rem;text-align:left}
 #transfer-claimed:disabled{opacity:.6}
@@ -550,6 +561,18 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
       <div><h2>Всего сэкономлено</h2><p id="savings-note"></p><button id="transfer-claimed" type="button" hidden>Перенести игры со старого сайта</button></div>
       <strong id="savings-amount"></strong>
     </div>
+    <section class="library" id="library-box" aria-labelledby="library-title" hidden>
+      <div class="library-copy">
+        <h3 id="library-title">Игры на всех устройствах</h3>
+        <p id="library-note" role="status"></p>
+      </div>
+      <div class="library-actions">
+        <button id="library-login" type="button"><i class="tg-plane" aria-hidden="true"></i>Войти через Telegram</button>
+        <button id="library-merge" type="button" hidden>Добавить игры из этого браузера</button>
+        <button id="library-retry" type="button" hidden>Повторить</button>
+        <button id="library-logout" type="button" hidden>Выйти</button>
+      </div>
+    </section>
     <div id="free-search" hidden><input type="search" class="search-box" id="fS" placeholder="Название или описание игры" aria-label="Найти игру"></div>
     <div id="settings" hidden>
     <div class="controls">
@@ -661,7 +684,7 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
       <div class="seo-body">
         <h2>Как отличить раздачу навсегда от бесплатных выходных?</h2>
         <p>При раздаче навсегда игра остаётся в библиотеке после окончания акции. Если магазин предлагает только бесплатные выходные, после них для продолжения игры потребуется покупка. Перед получением проверь условия на странице магазина.</p>
-        <p>Zero Drop собирает предложения из Epic Games Store, Steam, GOG и GamerPower. Нажми плюс на обложке, чтобы сохранить игру в разделе «Забрано» в этом браузере. Для переноса списка на другое устройство используй экспорт и импорт в фильтрах.</p>
+        <p>Zero Drop собирает предложения из Epic Games Store, Steam, GOG и GamerPower. Нажми плюс на обложке, чтобы сохранить игру в разделе «Забрано». Там можно войти через Telegram и добавить игры из этого браузера. На другом устройстве войди в тот же аккаунт. Без входа доступны экспорт и импорт в фильтрах.</p>
       </div>
     </details>
   </section>
@@ -704,7 +727,7 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
     </div>
     <button type="button" class="zd-close" aria-label="Закрыть без согласия"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <div id="zd-options" class="zd-options" hidden>
-      <div class="zd-choice"><span><b>Работа сайта</b><small>«Забрано», сумма экономии и настройки сохраняются в этом браузере.</small></span><span class="zd-required">Всегда</span></div>
+      <div class="zd-choice"><span><b>Работа сайта</b><small>Без входа игры сохраняются в браузере. Для синхронизации через Telegram нужен сеансовый cookie.</small></span><span class="zd-required">Всегда</span></div>
       <label class="zd-choice"><span><b>Аналитика</b><small>Google Analytics учитывает просмотры страниц и переходы в Telegram.</small></span><input type="checkbox" name="analytics" role="switch" aria-label="Аналитика Google"></label>
       <label class="zd-choice"><span><b>Реклама</b><small>Meta Pixel передаёт в Meta сведения о посещении для оценки рекламы.</small></span><input type="checkbox" name="marketing" role="switch" aria-label="Реклама Meta"></label>
       <p>Выбор действует 180 дней. Изменить его можно внизу любой страницы.</p>
@@ -760,6 +783,7 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
   return showEmpty?'<div class="zd-no-rating">Пока нет подтверждённых оценок</div>':'';
 }</script>
 <!--/zd:payload-->
+<script src="/free-games/library.js?v=1"></script>
 <script data-zd-code>
 (function(){
 'use strict';
@@ -818,8 +842,19 @@ var _tt;function toast(m,t){var e=$('toast');e.textContent=m;e.className='toast 
 /* ============================================================
    4. ХРАНИЛИЩЕ (localStorage)
    ============================================================ */
-function loadTk(){try{taken=JSON.parse(localStorage.getItem('gv_t')||'{}')}catch(e){taken={}}}
-function saveTk(){try{localStorage.setItem('gv_t',JSON.stringify(taken))}catch(e){}}
+var library;
+function guestList(){
+  try{
+    const value=JSON.parse(localStorage.getItem('gv_t')||'{}');
+    if(value&&typeof value==='object'&&!Array.isArray(value))return value;
+  }catch{}
+  return {};
+}
+function loadTk(){taken=guestList()}
+function saveTk(){
+  if(library?.save())return true;
+  try{localStorage.setItem('gv_t',JSON.stringify(taken));return true}catch{return false}
+}
 function loadPr(){try{var p=JSON.parse(localStorage.getItem('gv_p')||'{}');if(p.fs&&p.fs!=='date')fSo=p.fs;if(p.ht)$('hT').checked=true;if(p.th)theme=p.th;if(p.dm)dMn=p.dm;if(p.dx)dMx=p.dx;if(p.dp!==undefined)dPr=p.dp;if(p.ds)dSo=p.ds;if(p.dstore)dStore=p.dstore}catch(e){}}
 function savePr(){try{localStorage.setItem('gv_p',JSON.stringify({fs:fSo,ht:$('hT').checked,th:theme,dm:dMn,dx:dMx,dp:dPr,ds:dSo,dstore:dStore}))}catch(e){}}
 function apTh(){document.body.classList.toggle('light',theme==='light');$('themeBtn').textContent=theme==='dark'?'Светлая тема':'Тёмная тема'}
@@ -1548,6 +1583,7 @@ function renderSavings(games){
   if(priced<count)note=priced?'По ценам до раздачи · учтено '+priced+' из '+count:'Нет данных о ценах до раздачи';
   homeCounter(games,cents,priced,noun,amount);
   $('saved-savings').hidden=fTab!=='taken';
+  library?.visible(fTab==='taken'&&sec==='free');
   $('fSt').hidden=fTab==='taken';
   if($('savings-amount').textContent!==amount)$('savings-amount').textContent=amount;
   if($('savings-note').textContent!==note)$('savings-note').textContent=note;
@@ -2500,8 +2536,7 @@ if(location.origin==='https://zerodrop.download'){
         const game=savedGame(item.id,item);
         if(game)taken[item.id]=game;
       }
-      try{localStorage.setItem('gv_t',JSON.stringify(taken))}
-      catch{loadTk();finish('Браузер не смог сохранить отметки');return}
+      if(!saveTk()){loadTk();finish('Браузер не смог сохранить отметки');return}
       updC();renF();
       const added=visibleTaken().length-before;
       finish(added?'Перенесено игр — '+added:event.data.games.length?'Эти игры уже в списке':'В этом браузере прежних отметок нет');
@@ -2545,7 +2580,7 @@ $('fileIn').addEventListener('change',function(e){
 });
 $('bClr').addEventListener('click',function(){
   if(!Object.keys(taken).length){toast('Пусто','info');return}
-  if(confirm('Очистить? ('+Object.keys(taken).length+')')){
+  if(confirm((library?.active()?'Удалить игры из аккаунта на всех устройствах?':'Очистить список в этом браузере?')+' ('+Object.keys(taken).length+')')){
     taken={};saveTk();updC();renF();toast('🗑️ Очищено','info')
   }
 });
@@ -2558,7 +2593,7 @@ $('scrollBtn').addEventListener('click',function(){window.scrollTo({top:0,behavi
    ============================================================ */
 loadTk();loadPr();loadSeen();loadSound();apTh();updSoundBtn();
 window.addEventListener('storage',function(event){
-  if(event.key==='gv_t'||event.key===null){loadTk();updC();renF()}
+  if(!library?.active()&&(event.key==='gv_t'||event.key===null)){loadTk();updC();renF()}
 });
 // Разблокировка автоплея аудио по первому взаимодействию пользователя
 (function(){
@@ -2612,6 +2647,8 @@ window.addEventListener('zd-visibility',function(){
   if(DG.length)renD();else initDealsBadge();
   renderNextEpic();
 });
+library=window.ZDLibrary?.({get:()=>taken,guest:guestList,isTaken:isTk,valid:savedGame,notify:toast,
+  replace:list=>{taken=list;updC();renF()}});
 renderSavings(visibleTaken());
 loadF();initDealsBadge();
 updTm();setInterval(updTm,1000);

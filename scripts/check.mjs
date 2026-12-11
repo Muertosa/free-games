@@ -109,6 +109,8 @@ for(const p of paths){
   }
 }
 const legal=publicText(read('privacy/index.html')),consent=read('metrics.js');
+assert(legal.includes('__Host-zd-library')&&!legal.includes('src="/library.js'));
+assert(!read('library.js').includes('TELEGRAM_LOGIN_KEY'));
 assert(legal.includes('data-privacy-page')&&legal.includes('id="contact"')&&!legal.includes('googletagmanager.com'));
 assert.equal((consent.match(/'telegram_click'/g)||[]).length,1);
 assert(consent.includes("'game_claim_click'")&&consent.includes("'trackSingleCustom', pixel, telegram ? 'TelegramClick' : 'GameClaimClick'"));
@@ -116,6 +118,7 @@ assert.equal((consent.match(/window.gtag\('config', analytics/g)||[]).length,1);
 assert.equal((consent.match(/window.fbq\('trackSingle', pixel, 'PageView'/g)||[]).length,1);
 assert.equal((legal.match(/id="zd-ad-choice"/g)||[]).length,1);
 const home=read('index.html');
+assert(home.includes('id="library-login"')&&home.includes('library.js?v=')&&home.includes('window.ZDLibrary'));
 assert.match(home, /<div class="frame words">\s*<div id="home-money"[\s\S]*?class="money-heading">Ты сэкономил<\/p>[\s\S]*?<p class="poster">Ценник<br><em>сгорел<\/em><\/p>/);
 assert(!/class="frame switches"|class="scene (rally|pad)"|aria-roledescription="карусель"/.test(home));
 assert(home.includes("scene.classList.toggle('has-savings',!!count)"));
