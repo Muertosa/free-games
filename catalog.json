@@ -59,14 +59,14 @@
       "posPct": 74,
       "criticChecked": "2026-12-10",
       "releaseYear": 2019,
-      "ratingsChecked": "2026-12-10",
+      "ratingsChecked": "2026-12-11",
       "backloggd": {
         "id": 125397,
         "slug": "best-plumber",
         "score": null,
         "votes": 2
       },
-      "backloggdChecked": "2026-12-10"
+      "backloggdChecked": "2026-12-11"
     },
     {
       "title": "Last Room",
@@ -127,14 +127,14 @@
       "posPct": 74,
       "criticChecked": "2026-12-10",
       "releaseYear": 2021,
-      "ratingsChecked": "2026-12-10",
+      "ratingsChecked": "2026-12-11",
       "backloggd": {
         "id": 150804,
         "slug": "last-room",
         "score": null,
         "votes": 4
       },
-      "backloggdChecked": "2026-12-10"
+      "backloggdChecked": "2026-12-11"
     },
     {
       "title": "Battle Ram",
@@ -202,8 +202,8 @@
         "score": 2.2,
         "votes": 69
       },
-      "ratingsChecked": "2026-12-10",
-      "backloggdChecked": "2026-12-10"
+      "ratingsChecked": "2026-12-11",
+      "backloggdChecked": "2026-12-11"
     },
     {
       "title": "GigaBash",
@@ -273,8 +273,8 @@
         "score": 3.4,
         "votes": 411
       },
-      "ratingsChecked": "2026-12-10",
-      "backloggdChecked": "2026-12-10"
+      "ratingsChecked": "2026-12-11",
+      "backloggdChecked": "2026-12-11"
     },
     {
       "title": "Strange Antiquities",
@@ -403,20 +403,20 @@
         "russian": true
       },
       "metacritic": 79,
-      "reviews": 21230,
+      "reviews": 21247,
       "posPct": 94,
       "releaseYear": 2013,
       "backloggd": {
         "id": 1976,
         "slug": "call-of-juarez-gunslinger",
         "score": 3.6,
-        "votes": 10758
+        "votes": 10763
       },
-      "ratingsChecked": "2026-12-10",
-      "backloggdChecked": "2026-12-10",
+      "ratingsChecked": "2026-12-11",
+      "backloggdChecked": "2026-12-11",
       "regions": {
         "campaign": "st-204450|204450|2026-12-09|2026-12-11T18:00:00.000Z|",
-        "checked": 1796941820329,
+        "checked": 1796975219159,
         "yes": [
           "BY",
           "RU",
@@ -524,8 +524,8 @@
         "score": 2.7,
         "votes": 38
       },
-      "ratingsChecked": "2026-12-10",
-      "backloggdChecked": "2026-12-10"
+      "ratingsChecked": "2026-12-11",
+      "backloggdChecked": "2026-12-11"
     },
     {
       "title": "Julai",
@@ -574,11 +574,11 @@
       "archiveAppid": 458900,
       "reviews": 68,
       "posPct": 69,
-      "archiveChecked": "2026-12-10",
-      "backloggdChecked": "2026-12-10",
+      "archiveChecked": "2026-12-11",
+      "backloggdChecked": "2026-12-11",
       "regions": {
         "campaign": "gp-3873||2026-12-07|2026-12-14T19:00:00.000Z|julai-03ca17",
-        "checked": 1796941820329,
+        "checked": 1796975219159,
         "yes": [],
         "no": [
           "KR"
@@ -632,11 +632,11 @@
       "archiveAppid": 527570,
       "reviews": 24,
       "posPct": 100,
-      "archiveChecked": "2026-12-10",
-      "backloggdChecked": "2026-12-10",
+      "archiveChecked": "2026-12-11",
+      "backloggdChecked": "2026-12-11",
       "regions": {
         "campaign": "gp-3874||2026-12-07|2026-12-14T19:00:00.000Z|next-game-c139be",
-        "checked": 1796941820329,
+        "checked": 1796975219159,
         "yes": [],
         "no": [
           "KR"
@@ -700,8 +700,8 @@
       "posPct": 100,
       "criticChecked": "2026-12-10",
       "releaseYear": 2026,
-      "ratingsChecked": "2026-12-10",
-      "backloggdChecked": "2026-12-10"
+      "ratingsChecked": "2026-12-11",
+      "backloggdChecked": "2026-12-11"
     },
     {
       "title": "ANCIENT EVIL",
@@ -761,8 +761,8 @@
       "posPct": 66,
       "criticChecked": "2026-12-10",
       "releaseYear": 2021,
-      "ratingsChecked": "2026-12-10",
-      "backloggdChecked": "2026-12-10"
+      "ratingsChecked": "2026-12-11",
+      "backloggdChecked": "2026-12-11"
     },
     {
       "title": "My Darkest Witch",
@@ -807,7 +807,7 @@
         "Инди"
       ],
       "developer": "Fasu Studio",
-      "checked": "2026-12-10",
+      "checked": "2026-12-11",
       "steamFacts": {
         "modes": [
           "одиночная игра"
@@ -819,14 +819,14 @@
       "posPct": 68,
       "criticChecked": "2026-12-10",
       "releaseYear": 2022,
-      "ratingsChecked": "2026-12-10",
+      "ratingsChecked": "2026-12-11",
       "backloggd": {
         "id": 226038,
         "slug": "my-darkest-witch",
         "score": null,
         "votes": 1
       },
-      "backloggdChecked": "2026-12-10"
+      "backloggdChecked": "2026-12-11"
     },
     {
       "title": "Wondering Heart",
@@ -848,7 +848,7 @@
       "slug": "wondering-heart",
       "missing": null,
       "expired": false,
-      "checked": "2026-12-10",
+      "checked": "2026-12-11",
       "shots": [
         {
           "image": "https://cdn1.epicgames.com/spt-assets/4b4d027289464943a73640029c3a2423/wondering-heart-1jvo9.jpg",
@@ -867,10 +867,10 @@
           "thumb": "https://cdn1.epicgames.com/spt-assets/4b4d027289464943a73640029c3a2423/wondering-heart-1g0iv.png?h=338&w=600&resize=1"
         }
       ],
-      "epicChecked": "2026-12-10",
+      "epicChecked": "2026-12-11",
       "developer": "Amber Circuit",
       "releaseYear": 2026,
-      "backloggdChecked": "2026-12-10",
+      "backloggdChecked": "2026-12-11",
       "regions": {
         "campaign": "gp-3876||2026-12-09|2027-01-09T01:27:00.000Z|wondering-heart-411758",
         "checked": 1796941820329,
@@ -906,7 +906,7 @@
       "slug": "pinlody-midnight-gold",
       "missing": null,
       "expired": false,
-      "checked": "2026-12-10",
+      "checked": "2026-12-11",
       "shots": [
         {
           "image": "https://cdn1.epicgames.com/spt-assets/9659ffacb4dd49aa8b8a3c53be68a6fc/pinlody-midnight-gold-16u2o.jpg",
@@ -925,10 +925,10 @@
           "thumb": "https://cdn1.epicgames.com/spt-assets/9659ffacb4dd49aa8b8a3c53be68a6fc/pinlody-16n8q.jpg?h=338&w=600&resize=1"
         }
       ],
-      "epicChecked": "2026-12-10",
+      "epicChecked": "2026-12-11",
       "developer": "Amber Circuit",
       "releaseYear": 2026,
-      "backloggdChecked": "2026-12-10",
+      "backloggdChecked": "2026-12-11",
       "regions": {
         "campaign": "gp-3877||2026-12-09|2027-01-09T01:28:00.000Z|pinlody-midnight-gold-0befd9",
         "checked": 1796941820329,
@@ -986,7 +986,7 @@
         "Казуальные игры"
       ],
       "developer": "PixelLeap Games",
-      "checked": "2026-12-10",
+      "checked": "2026-12-11",
       "steamFacts": {
         "modes": [
           "одиночная игра"
@@ -999,8 +999,8 @@
       "posPct": 73,
       "criticChecked": "2026-12-10",
       "releaseYear": 2020,
-      "ratingsChecked": "2026-12-10",
-      "backloggdChecked": "2026-12-10"
+      "ratingsChecked": "2026-12-11",
+      "backloggdChecked": "2026-12-11"
     },
     {
       "title": "TTPK",
@@ -1022,7 +1022,7 @@
       "slug": "ttpk",
       "missing": null,
       "expired": false,
-      "checked": "2026-12-10"
+      "checked": "2026-12-11"
     },
     {
       "title": "Dual Chroma: Academy Carols",
@@ -1083,14 +1083,14 @@
       "posPct": 80,
       "criticChecked": "2026-12-10",
       "releaseYear": 2023,
-      "ratingsChecked": "2026-12-10",
+      "ratingsChecked": "2026-12-11",
       "backloggd": {
         "id": 238546,
         "slug": "dual-chroma-academy-carols",
         "score": 2.9,
         "votes": 7
       },
-      "backloggdChecked": "2026-12-10"
+      "backloggdChecked": "2026-12-11"
     },
     {
       "title": "Mysterious House",
@@ -1151,8 +1151,8 @@
       "posPct": 91,
       "criticChecked": "2026-12-10",
       "releaseYear": 2021,
-      "ratingsChecked": "2026-12-10",
-      "backloggdChecked": "2026-12-10"
+      "ratingsChecked": "2026-12-11",
+      "backloggdChecked": "2026-12-11"
     },
     {
       "title": "Skull and Bones Deluxe Edition",
@@ -1211,7 +1211,7 @@
         "Ролевые игры"
       ],
       "developer": "Ubisoft Singapore",
-      "reviews": 4778,
+      "reviews": 4779,
       "posPct": 65,
       "metacritic": 58,
       "criticChecked": "2026-12-10",
@@ -1222,11 +1222,11 @@
         "score": 1.6,
         "votes": 549
       },
-      "ratingsChecked": "2026-12-10",
-      "backloggdChecked": "2026-12-10",
+      "ratingsChecked": "2026-12-11",
+      "backloggdChecked": "2026-12-11",
       "regions": {
         "campaign": "gp-3879|2853730|2026-12-10|2026-12-17T16:00:00.000Z|skull-and-bones--deluxe-edition",
-        "checked": 1796941820329,
+        "checked": 1796975219159,
         "yes": [
           "KZ",
           "UZ",
@@ -1285,12 +1285,24 @@
     }
   ],
   "moderation": {
-    "revision": 7,
+    "revision": 9,
     "rules": [
       {
         "key": "dwarvenrealms",
         "ids": [
           "gp-3716"
+        ]
+      },
+      {
+        "key": "pinlodymidnightgold",
+        "ids": [
+          "gp-3877"
+        ]
+      },
+      {
+        "key": "wonderingheart",
+        "ids": [
+          "gp-3876"
         ]
       }
     ]
