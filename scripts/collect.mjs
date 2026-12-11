@@ -73,7 +73,7 @@ export async function collect(previous,editorial,now=Date.now()){
     }
   }
   for(const p of gog?.products||[]){
-    if(p.productType!=='game'||!(Number(p.price?.baseMoney?.amount)>0)||Number(p.price?.finalMoney?.amount)!==0)continue;
+    if(p.productType!=='game'||!(Number(p.price?.baseMoney?.amount)>0)||p.price?.finalMoney?.amount==null||Number(p.price.finalMoney.amount)!==0)continue;
     add({id:'gog-'+p.id,title:p.title,store:'GOG',source:'gog',worth:Number(p.price.baseMoney.amount),url:p.storeLink,cover:p.coverHorizontal});
   }
   if(!rows.size)throw Error('No usable sources. Keeping previous publication.');

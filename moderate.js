@@ -5,7 +5,7 @@ const {origin,idsOf,titleOf,testFor,validate}=window.ZDVisibility;
 const snapshot=JSON.parse(document.getElementById('zd-data').textContent);
 let state=validate(JSON.parse(document.getElementById('zd-visibility').textContent));
 let blocked=testFor(state.rules),owner=false,busy=false,lastPoll=0,request;
-const atBuild=state,omittedAtBuild=blocked;
+let atBuild=state,omittedAtBuild=blocked;
 const frame=window!==parent;
 const cards=new Map();
 const visible=g=>!blocked(g);
@@ -31,15 +31,18 @@ function register(el,game,slot){
   if(!el||!game?.title||game.mystery)return;
   staticItems.push({el,game,slot});
 }
-const games=[...snapshot.games,...(snapshot.media||[])];
-const bySlug=new Map(games.map(g=>[g.slug,g]));
-for(const el of document.querySelectorAll('.feature,.zd-tile,.zd-ending,.zd-event,[data-zd-title],.zd-more li')){
-  const title=el.dataset.zdTitle||el.querySelector('h3 a,strong,.zd-game-link')?.textContent;
-  const slug=el.dataset.gallery||el.querySelector('[data-gallery]')?.dataset.gallery;
-  const game=bySlug.get(slug)||games.find(g=>g.title===title)||snapshot.upcoming?.find(g=>g.title===title)||{title};
-  const slot=el.matches('.feature')?el.querySelector('.feature-actions'):el.matches('.zd-tile,.zd-event')?el:null;
-  register(el,game,slot);
+function registerListings(snapshot){
+  const games=[...snapshot.games,...(snapshot.media||[])];
+  const bySlug=new Map(games.map(g=>[g.slug,g]));
+  for(const el of document.querySelectorAll('.feature,.zd-tile,.zd-ending,.zd-event,[data-zd-title],.zd-more li')){
+    const title=el.dataset.zdTitle||el.querySelector('h3 a,strong,.zd-game-link')?.textContent;
+    const slug=el.dataset.gallery||el.querySelector('[data-gallery]')?.dataset.gallery;
+    const game=bySlug.get(slug)||games.find(g=>g.title===title)||snapshot.upcoming?.find(g=>g.title===title)||{title};
+    const slot=el.matches('.feature')?el.querySelector('.feature-actions'):el.matches('.zd-tile,.zd-event')?el:null;
+    register(el,game,slot);
+  }
 }
+registerListings(snapshot);
 const detail=document.querySelector('.zd-main .zd-detail');
 let notice;
 if(detail&&snapshot.games[0]){
@@ -108,7 +111,14 @@ async function current(saved){
   }
   await request;return blocked;
 }
-window.ZDModeration={visible,grid,current};
+function update(snapshot,moderation){
+  staticItems.length=0;
+  registerListings(snapshot);
+  atBuild=validate(moderation);
+  omittedAtBuild=testFor(atBuild.rules);
+  if(atBuild.revision>state.revision)apply(atBuild);else render();
+}
+window.ZDModeration={visible,grid,current,update};
 if(frame){
   window.addEventListener('message',e=>{
     if(e.origin!==origin||e.source!==parent||e.data?.type!=='zd-owner')return;

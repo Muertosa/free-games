@@ -145,5 +145,10 @@ function expire(){
 setInterval(()=>{if(!document.hidden)expire()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)expire()});
 window.ZDRegions=mount;
+mount.update=snapshot=>{
+  games.clear();
+  for(const game of [...snapshot.games,...(snapshot.media||[])])games.set(game.slug,game);
+  if(dialog?.open)syncDialog();
+};
 mount();
 })();

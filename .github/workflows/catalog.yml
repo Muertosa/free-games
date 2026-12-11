@@ -36,7 +36,7 @@ jobs:
           SCHEDULE_HOUR: ${{ inputs.schedule_hour }}
         run: |
           set -eu
-          git add -- index.html catalog.json sitemap.xml sitemap.txt games steam epic-games
+          git add -- index.html catalog.json catalog-revisions.json sitemap.xml sitemap.txt games steam epic-games
           if ! git diff --cached --quiet; then
             echo "ZD_UPDATED=true" >> "$GITHUB_ENV"
             git config user.name "github-actions[bot]"

@@ -1,5 +1,4 @@
 import fs from 'node:fs';
-import {runInNewContext} from 'node:vm';
 import {publicText} from './public-site.mjs';
 import '../visibility.js';
 import assert from 'node:assert/strict';
@@ -119,14 +118,17 @@ assert.equal((consent.match(/window.gtag\('config', analytics/g)||[]).length,1);
 assert.equal((consent.match(/window.fbq\('trackSingle', pixel, 'PageView'/g)||[]).length,1);
 assert.equal((legal.match(/id="zd-ad-choice"/g)||[]).length,1);
 const home=read('index.html');
-// The homepage must use readable same-origin feeds and the current GOG price format.
-for(const store of ['epic','steam','gog'])assert(home.includes("safeFetch('/api/giveaways/"+store+"',10000)"));
-const gogCode=home.match(/^function fetchGOG\(\)\{[\s\S]*?^\}/m)[0];
-const gogGame={id:5,title:'Gift',storeLink:'https://www.gog.com/en/game/gift',coverHorizontal:'cover',productType:'game'};
-const products=[[20,0],[20,5],[0,0],[20,null]].map(([base,final])=>({...gogGame,price:{baseMoney:{amount:base},finalMoney:{amount:final}}}));
-products.push({...products[0],productType:'dlc'});
-const gogOffers=await runInNewContext(gogCode+'\nfetchGOG()',{nrm:g=>g,safeFetch:async()=>({products})});
-assert.equal(gogOffers.length,1);assert.equal(gogOffers[0].url,gogGame.storeLink);assert.equal(gogOffers[0].worth,20);
+const publications=JSON.parse(read('catalog-revisions.json'));
+const lists=['/','/games/','/steam/','/steam/keys/','/epic-games/','/epic-games/calendar/'];
+assert.deepEqual(Object.keys(publications).sort(),lists.sort());
+for(const [path,revision] of Object.entries(publications)){
+  const html=read(path.slice(1)+'index.html');
+  assert.match(revision,/^[0-9a-f]{20}$/);
+  assert(html.includes('name="zd-publication" content="'+revision+'" data-page="'+path+'"'));
+  assert.equal((html.match(/<script defer src="[^"]*catalog-live\.js[^"]*"><\/script>/g)||[]).length,1);
+}
+assert(!/api\/giveaways\/|gamerpower\.com\/api\/giveaways|freeGamesPromotions|api\.allorigins\.win|corsproxy\.io/.test(home));
+assert(read('.github/workflows/catalog.yml').includes('index.html catalog.json catalog-revisions.json'));
 assert(home.includes('id="library-login"')&&home.includes('library.js?v=')&&home.includes('window.ZDLibrary'));
 assert.match(home, /<div class="frame words">\s*<div id="home-money"[\s\S]*?class="money-heading">Ты сэкономил<\/p>[\s\S]*?<p class="poster">Ценник<br><em>сгорел<\/em><\/p>/);
 assert(!/class="frame switches"|class="scene (rally|pad)"|aria-roledescription="карусель"/.test(home));
@@ -314,16 +316,13 @@ try{
   const preserved=await collect(priced,{},now);
   assert.equal(preserved.games[0].worth,10);assert.equal(preserved.games[0].id,priced.games[0].id);
   assert.equal(preserved.games[0].published,priced.games[0].published||start.slice(0,10));
-  const epicCode=home.match(/^function fetchEpic\(\)\{[\s\S]*?^\}/m)[0];
-  const visibleOffers=await runInNewContext(epicCode+'\nfetchEpic()',{
-    safeFetch:async()=>epicData,Date:class extends Date{static now(){return now}},
-    getSlug:g=>g.productSlug,pickDesc:()=>'',nrm:g=>g,cSet(){}
-  });
-  assert.equal(visibleOffers.length,1);assert.equal(visibleOffers[0].title,'Vault release');assert.equal(visibleOffers[0].worth,0);
-  const mergeCode=home.match(/^function mergeG\(\)\{[\s\S]*?^\}/m)[0];
-  const merge=runInNewContext('('+mergeCode+')',{keyFor:g=>g.store+':'+g.title});
-  const withPrice={...visibleOffers[0],id:'gp-42',worth:10};
-  assert.equal(merge(visibleOffers,[withPrice])[0].id,'gp-42');assert.equal(merge([withPrice],visibleOffers)[0].id,'gp-42');
+  const gogGame={id:5,title:'Gift',storeLink:'https://www.gog.com/en/game/gift',productType:'game'};
+  const prices=[[20,0],[20,5],[0,0],[20,null]];
+  const products=prices.map(([base,final],i)=>({...gogGame,id:i+1,title:'Gift '+i,price:{baseMoney:{amount:base},finalMoney:{amount:final}}}));
+  products.push({...products[0],id:5,title:'DLC',productType:'dlc'});
+  globalThis.fetch=async url=>url.includes('catalog.gog')?{ok:true,json:async()=>({products})}:mock([],0)(url);
+  const gogOffers=(await collect({}, {},now)).games;
+  assert.deepEqual(gogOffers.map(g=>[g.title,g.url,g.worth]),[['Gift 0',gogGame.storeLink,20]]);
   globalThis.fetch=mock([fixture],0);
   const first=await collect({}, {}, now);
   assert.equal(first.games.length,1);assert.equal(first.upcoming.length,1);

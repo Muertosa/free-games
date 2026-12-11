@@ -2,13 +2,19 @@
 'use strict';
 const data=JSON.parse(document.getElementById('zd-data').textContent);
 const byId=new Map(),byName=new Map();
-for(const old of data.ended||[])for(const id of old.ids)byId.set(id,old);
-for(const game of data.games){
-  byName.set(game.slug,game);
-  for(const id of game.ids)byId.set(id,game);
+window.ZD={match:id=>byId.get(id)?.slug?byId.get(id):null,timing:id=>byId.get(id)};
+function indexCatalog(snapshot){
+  byId.clear();byName.clear();
+  for(const old of snapshot.ended||[])for(const id of old.ids)byId.set(id,old);
+  for(const game of snapshot.games){
+    byName.set(game.slug,game);
+    for(const id of game.ids)byId.set(id,game);
+  }
+  for(const game of snapshot.media||[])byName.set(game.slug,game);
+  window.ZD.catalog=snapshot.games;
+  window.ZD.upcoming=snapshot.upcoming||[];
 }
-for(const game of data.media||[])byName.set(game.slug,game);
-window.ZD={catalog:data.games,match:id=>byId.get(id)?.slug?byId.get(id):null,timing:id=>byId.get(id)};
+indexCatalog(data);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 function animateIn(el){
   if(!reduce.matches&&el.animate)el.animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'translateY(0)'}],{duration:240,easing:'cubic-bezier(.2,.7,.3,1)'});
@@ -223,7 +229,7 @@ function gallery(root){
 }
 document.querySelectorAll('.feature[data-gallery],.zd-inside [data-gallery]').forEach(gallery);
 window.ZD.releaseGrid=container=>{if(playing&&container.contains(playing.stage))unloadVideo()};
-// Ratings, translations and store responses refresh independently. Keep active media in place.
+// Keep an active trailer in place when the published list changes.
 window.ZD.renderGrid=(container,html)=>{
   const old=container.querySelector('.games-grid');
   const used=old?.querySelectorAll('.zd-gallery:not([data-frame="0"]),.zd-gallery:focus-within');
@@ -279,6 +285,21 @@ function refresh(){
   }
 }
 window.ZD.refreshVisibility=refresh;
+let observer;
+const observed='.showcase,.feature,.zd-side,.zd-event,.zd-detail';
+window.ZD.applyPublication=(snapshot,roots,moderation)=>{
+  indexCatalog(snapshot);
+  window.ZDRegions?.update?.(snapshot);
+  window.ZDModeration?.update?.(snapshot,moderation);
+  for(const root of roots){
+    root.querySelectorAll('.feature[data-gallery],.zd-tile-media[data-gallery]').forEach(gallery);
+    window.ZDRegions?.(root);
+    if(observer)root.querySelectorAll(observed).forEach(el=>observer.observe(el));
+    root.querySelectorAll('[data-events]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.events===filter)));
+  }
+  refresh();
+  window.dispatchEvent(new Event('zd-catalog-updated'));
+};
 document.addEventListener('click',event=>{
   const target=event.target.closest('[data-events]');
   if(!target)return;
@@ -290,12 +311,12 @@ refresh();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 setInterval(()=>{if(!document.hidden)refresh()},1000);
 if('IntersectionObserver' in window){
-  const seen=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
+  observer=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
     target.classList.toggle('in-view',isIntersecting);
     if(isIntersecting&&!target.dataset.revealed){
       target.dataset.revealed='1';if(!target.classList.contains('showcase'))animateIn(target);
     }
   }),{threshold:.08});
-  document.querySelectorAll('.showcase,.feature,.zd-side,.zd-event,.zd-detail').forEach(e=>seen.observe(e));
+  document.querySelectorAll(observed).forEach(e=>observer.observe(e));
 }
 })();
