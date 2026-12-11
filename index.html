@@ -303,10 +303,37 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
   gap:1.55rem;padding:clamp(7.25rem,8.5vw,9.7rem) 0 clamp(3.8rem,5.8vw,7rem);touch-action:auto}
 .showcase .scene{position:static;height:auto}
 .showcase .words,.showcase .actions{position:relative;bottom:auto}
-.showcase .dragon picture{max-width:2000px;margin-inline:auto}
+/* Both sources are 2:1. Match the SVG to the image's cover crop, then drift them as one. */
+.showcase .dragon-frame{position:absolute;inset:0;width:100%;height:100%;max-width:2000px;margin-inline:auto;overflow:hidden;pointer-events:none;--crop-x:50%;--crop-y:60%}
+.dragon-drift{position:absolute;inset:0;container-type:size}
+.showcase .dragon-drift picture{inset:0;width:100%;height:100%;mask-image:none}
+.showcase .dragon .dragon-drift picture img{object-position:var(--crop-x) var(--crop-y);animation:none}
+.tag-print{display:none}
+@supports(width:1cqw){
+  .tag-print{display:block;position:absolute;width:max(100cqw,200cqh);height:auto;max-width:none;top:var(--crop-y);left:var(--crop-x);transform:translate(calc(-1 * var(--crop-x)),calc(-1 * var(--crop-y)))}
+}
+@media(prefers-reduced-motion:no-preference){
+  .dragon-drift{animation:drift-art 14s ease-in-out infinite alternate paused}
+  .tag-scorch{animation:scorch-ink 6.8s ease-in-out infinite paused}
+  .tag-coals{animation:lift-coals 6.8s ease-out infinite paused}
+  .showcase.in-view :is(.dragon-drift,.tag-scorch,.tag-coals){animation-play-state:running}
+}
+@keyframes scorch-ink{
+  0%,100%{transform:translateY(3px);opacity:.7}
+  36%{transform:translateY(-9px);opacity:1}
+  44%{transform:translateY(-6px);opacity:.95}
+  55%{transform:translateY(-13px);opacity:1}
+  80%{transform:translateY(0);opacity:.85}
+}
+@keyframes lift-coals{
+  0%,100%{opacity:0}
+  42%{opacity:0;transform:translate(0,5px)}
+  54%{opacity:1}
+  85%{opacity:0;transform:translate(7px,-21px)}
+}
 .showcase .dragon .intro{margin-bottom:0}
 .money-recover{display:block;background:none;border:0;color:var(--gold);padding:.65rem 0 0;font:550 .96rem Golos,Arial,sans-serif;text-decoration:underline;text-underline-offset:.2em}
-@media(min-width:2001px){.showcase .dragon picture{mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent)}}
+@media(min-width:2001px){.showcase .dragon-frame{mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent)}}
 @media(max-width:1050px) and (min-width:761px){
   .showcase{padding-top:7.5rem;min-height:480px}
   .showcase .intro{max-width:46vw}
@@ -314,15 +341,34 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
 }
 @media(max-width:760px){
   .showcase{min-height:0;padding:clamp(15.25rem,68vw,19.5rem) 0 2rem;gap:1.35rem}
-  .showcase .scene picture{height:clamp(18.5rem,86vw,24.4rem);mask-image:linear-gradient(#000 58%,transparent 97%)}
+  .showcase .dragon-frame{--crop-x:97%;--crop-y:50%;height:clamp(18.5rem,86vw,24.4rem);mask-image:linear-gradient(#000 58%,transparent 97%)}
   .showcase .scene:after{background:linear-gradient(#04091592,transparent 21%,transparent 38%,#04091544 52%,#040915 80%)}
   .showcase .intro{max-width:26rem}
 }
 @media(orientation:landscape) and (max-height:500px) and (max-width:1050px){
   .showcase{padding:4.5rem 0 1.5rem;min-height:clamp(20rem,100svh,28rem);gap:1rem}
-  .showcase .scene picture{height:100%;width:77%;margin-left:auto;margin-right:0;mask-image:linear-gradient(90deg,transparent,#000 55%)}
+  .showcase .dragon-frame{--crop-x:84%;--crop-y:50%;height:100%;width:77%;margin-left:auto;margin-right:0;mask-image:linear-gradient(90deg,transparent,#000 55%)}
   .showcase .scene:after{background:linear-gradient(90deg,#040915 8%,#04091580 48%,transparent 80%)}
   .showcase .intro{max-width:min(55vw,26rem)}
+}
+@media(min-width:761px) and (max-width:900px){
+  .showcase .actions{gap:.55rem}
+  .showcase .actions a{font-size:.9rem;padding-inline:.9rem;gap:.45rem}
+  .showcase .secondary svg{display:none}
+}
+@media(orientation:landscape) and (max-height:500px) and (max-width:810px){
+  .showcase .dragon-frame{--crop-x:65%}
+  .showcase .actions a{padding-inline:.7rem;gap:.4rem}
+  .showcase .secondary svg{display:none}
+}
+@media(orientation:landscape) and (max-height:500px) and (max-width:640px){
+  .showcase .dragon-frame{--crop-x:59%}
+  .showcase .primary .tg-plane{display:none}
+  .showcase .actions a{font-size:.82rem;padding-inline:.6rem}
+}
+@media(orientation:landscape) and (max-width:520px){
+  .showcase .primary .channel-prefix{display:none}
+  .showcase .primary .tg-plane{display:inline-block}
 }
 .dragon.has-savings .words>.poster,.dragon.has-savings .words>.intro{display:none}
 .home-money{max-width:min(46vw,47rem);color:var(--paper);container-type:inline-size}
@@ -411,7 +457,50 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
 <main>
   <section id="home" class="showcase" aria-label="Zero Drop">
     <div class="scene dragon on">
-      <picture><source media="(max-width: 760px)" srcset="art/dragon-small.webp"><img src="art/dragon.webp" width="1774" height="887" alt="" fetchpriority="high"></picture>
+      <div class="dragon-frame" aria-hidden="true">
+        <div class="dragon-drift">
+          <picture><source media="(max-width: 760px)" srcset="art/dragon-small.webp"><img src="art/dragon.webp" width="1774" height="887" alt="" fetchpriority="high"></picture>
+          <!-- Decorative $99.99 stamp on the paper, independent of the visitor's savings. -->
+          <svg class="tag-print" viewBox="0 0 1774 887" focusable="false" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <path id="tag-nine" fill-rule="evenodd" d="M2 46Q18 44 20 26C10 33 0 27 0 16 0 6 7 0 16 0 27 0 33 7 33 20 33 38 21 49 3 50ZM20.8 21C22 10 20 4 16 4 10 4 11 24 16 24Q19 24 20.8 21Z"/>
+              <g id="tag-type">
+                <path d="M-52-16h2v4q4 0 7 2v6h-3q-1-5-5-5c-5 0-5 5 2 8 12 5 7 14-1 14v4h-2v-4q-5 0-8-2V4h3q1 6 6 6c6 0 4-5-2-8-11-5-9-13 1-14Z"/>
+                <use href="#tag-nine" x="-40" y="-25"/>
+                <use href="#tag-nine" x="-5" y="-25"/>
+                <circle cx="32" cy="15" r="3.2"/>
+                <g transform="translate(32 -24) scale(.42 .5)"><use href="#tag-nine"/><use href="#tag-nine" x="36"/></g>
+                <path d="M33 6h27v2H33zM38 13h21v1H38z"/>
+                <path d="M-57-31H-6L0-34 6-31H58V-30H6L0-27-6-30H-57ZM-56 30H-32L-28 30.6-27 30H22L25 30.6 27 30H52L55 31 50 31.6H35L34 31 31 31.7H-55Z" opacity=".72"/>
+              </g>
+              <pattern id="tag-grain" width="21" height="18" patternUnits="userSpaceOnUse">
+                <path stroke="#111" stroke-width=".9" d="M1 8l2-.4m4 8 1.5-.3m6-10 3-1m1 7 1-1M6 3l.7-.6"/>
+              </pattern>
+              <mask id="tag-wear" maskUnits="userSpaceOnUse" x="-65" y="-40" width="130" height="80">
+                <path fill="white" d="M-65-40H65V40H-65Z"/>
+                <path fill="url(#tag-grain)" d="M-65-40H65V40H-65Z"/>
+                <path stroke="#222" fill="none" d="M-45 27l8-6 1 1 3-3 1 1 11-6M3 27l6-9-1-3 4-4M25-15l-6 4 2 1-6 4M53 6l3-4 1 1 6-7"/>
+              </mask>
+              <mask id="tag-cut" maskUnits="userSpaceOnUse" x="-65" y="-40" width="130" height="80"><use href="#tag-type" fill="white"/></mask>
+              <linearGradient id="tag-heat" x1="0" y1="0" x2=".1" y2="1">
+                <stop stop-color="#8d2106"/><stop offset=".32" stop-color="#e64206"/><stop offset=".5" stop-color="#ffad23"/><stop offset=".64" stop-color="#ef4803"/><stop offset="1" stop-color="#701702"/>
+              </linearGradient>
+            </defs>
+            <g class="tag-ink" transform="translate(1011 637) rotate(-21)">
+              <g mask="url(#tag-wear)">
+                <use href="#tag-type" fill="#431b0d" opacity=".94"/>
+                <g mask="url(#tag-cut)">
+                  <path class="tag-scorch" fill="url(#tag-heat)" d="M-61 28l11-3 2 2 9-5 4 2 3-4 4 2 8-8-1 6 4-2 5 6 8-2 4-4 3 2 1-4 5-3 5 3 4-5-1 5 7-4 2 2 4-5 8-3 3 3 4-5 1 2 4-2 3-7 3 1 6-8v58H-61Z"/>
+                </g>
+              </g>
+              <g class="tag-coals" opacity="0">
+                <path fill="#fa5800" d="M-30 19l4-5-2 5zm41-6 1-4 1 2zm35-10 3-4-1 4zm7-8 3-7v6z"/>
+                <path fill="#fff2a0" d="M-29 18l2-3-1 3zm40-5 1-3v2zm36-10 2-3-1 3zm7-9 1-4v4z"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
       <div class="embers" aria-hidden="true"></div>
       <div class="frame words">
         <div id="home-money" class="home-money" hidden>
@@ -434,7 +523,7 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
       </div>
     </div>
     <div class="frame actions">
-      <a class="primary" target="_blank" rel="noopener" href="https://t.me/ZeroDropGames"><i class="tg-plane" aria-hidden="true"></i>Раздачи в Telegram</a>
+      <a class="primary" target="_blank" rel="noopener" href="https://t.me/ZeroDropGames"><i class="tg-plane" aria-hidden="true"></i><span><span class="channel-prefix">Раздачи в </span>Telegram</span></a>
       <a class="secondary" href="#today" data-jump="free">Смотреть игры<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 3v14m-6-6 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></a>
     </div>
   </section>
