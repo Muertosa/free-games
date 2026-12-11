@@ -2,7 +2,7 @@
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {setTimeout as delay} from 'node:timers/promises';
-import {origin,publicText} from './public-site.mjs';
+import {origin,publicText,publishedSource} from './public-site.mjs';
 
 const key='d6c3f0fd6d42469f8ecda80fd779e6c2';
 const keyLocation=origin+key+'.txt';
@@ -22,7 +22,8 @@ if(mode==='--dry-run'){console.log('IndexNow payload checked for',paths.length,'
 const get=async url=>{
   const response=await fetch(url,{signal:AbortSignal.timeout(12000),redirect:'error',cache:'no-store'});
   if(!response.ok)throw Error(response.status+' '+url);
-  return normalized(await response.text());
+  const content=normalized(await response.text());
+  return new URL(url).pathname==='/'?publishedSource(content,response.headers.get('content-security-policy')):content;
 };
 const pending=new Map(paths.map(path=>[files.get(path),normalized(publicText(readFileSync(path,'utf8')))]));
 pending.set(keyLocation,key);

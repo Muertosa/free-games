@@ -1,6 +1,7 @@
 import {strict as assert} from 'node:assert';
 import {readFileSync} from 'node:fs';
 import worker from './worker.mjs';
+import {publicText,publishedSource} from '../scripts/public-site.mjs';
 const root='https://zerodrop.download/',old='https://muertosa.github.io/free-games/';
 const map=readFileSync('sitemap.xml','utf8');
 const paths=[...map.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>new URL(m[1]).pathname.replace(/^\/(free-games\/)?/,''));
@@ -28,6 +29,11 @@ for(const path of paths){
     assert(nonce&&nonce.length>=22);
     assert.equal(text.split('<script nonce="'+nonce+'">').length-1,2);
     assert(!text.includes('<script>'));
+    const expected=publicText(readFileSync('index.html','utf8'));
+    assert.equal(publishedSource(text,csp),expected);
+    assert.notEqual(publishedSource(text.replace('function savedGame','function altered'),csp),expected);
+    assert.notEqual(publishedSource(text,csp.replace(nonce,'invalid')),expected);
+    assert.notEqual(publishedSource(text.replace('nonce=','bad='),csp),expected);
     assert(!(await get()).headers.get('content-security-policy').includes(nonce));
   }
   for(const [,address] of text.matchAll(/(?:src|href)="(\/[^"]{1,140})"/g)){
