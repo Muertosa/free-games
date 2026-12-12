@@ -40,7 +40,7 @@
 .jump-date svg,.zd-btn svg{width:1.08rem;height:1.08rem}
 .zd-ending,.zd-teaser,.zd-event{display:flex;gap:1rem;align-items:center}
 .zd-ending{padding-block:1rem;border-top:1px solid var(--border)}
-.zd-ending img,.zd-event img,.zd-mystery{width:clamp(6.5rem,9vw,9.7rem);aspect-ratio:1.76;object-fit:cover;border-radius:.6rem;flex:none}
+.zd-ending img,.zd-event img,.zd-mystery{width:clamp(6.5rem,9vw,9.7rem);aspect-ratio:1.76;object-fit:contain;border-radius:.6rem;flex:none}
 .zd-ending strong,.zd-teaser strong,.zd-list strong{display:block;font-size:1.1rem;line-height:1.18;letter-spacing:-.025em;overflow-wrap:anywhere}
 .zd-ending strong{margin-block:.25rem}
 .zd-time{font-size:.89rem;color:var(--accent2);font-variant-numeric:tabular-nums}
@@ -121,7 +121,7 @@
 }
 .zd-detail{display:grid;grid-template-columns:1.18fr 1fr;align-items:start;gap:clamp(2rem,4vw,4rem)}
 .zd-shot{border-radius:1rem;background:var(--card);overflow:hidden}
-.zd-shot img,.zd-thumbs img,.zd-list img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.zd-shot img,.zd-thumbs img,.zd-list img{width:100%;aspect-ratio:16/9;object-fit:contain}
 .zd-thumbs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.75rem;margin-top:1rem}
 .zd-thumbs button{position:relative;padding:0;border:0;background:#050914;border-radius:.5rem;overflow:hidden;opacity:.72}
 .zd-thumbs button[aria-pressed=true]{outline:2px solid var(--gold);outline-offset:3px;opacity:1}
@@ -211,8 +211,7 @@
   @keyframes drift-art{from{transform:scale(1)}to{transform:scale(1.055)}}
   .feature-art,.showcase .scene.on picture img{animation:drift-art 14s ease-in-out infinite alternate;animation-play-state:paused}
   .feature.in-view .feature-art,.showcase.in-view .scene.on picture img{animation-play-state:running}
-  .gc .gi,.zd-btn,.zd-list img,.jump-date svg{transition:transform 230ms ease-out}
-  .gc:hover .gi,.zd-tile:hover .zd-tile-media>img{transform:scale(1.025)}
+  .zd-btn,.jump-date svg{transition:transform 230ms ease-out}
   .zd-btn:active{transform:scale(.97)}
   .jump-date:hover svg{transform:translateY(-2px)}
 }
@@ -223,7 +222,7 @@
 .zd-cover{display:contents}
 .zd-gallery:not([data-frame="0"])>.zd-cover>img{visibility:hidden}
 .zd-card-media,.zd-tile-media,.zd-shot{position:relative;aspect-ratio:16/9;background:#040812}
-.zd-card-media{flex:none;overflow:hidden}
+.zd-card-media{flex:none;overflow:hidden;aspect-ratio:460/215}
 .zd-gallery:not([data-frame="0"])>.feature-copy,
 .zd-gallery:not([data-frame="0"])>.feature-art,
 .zd-gallery:not([data-frame="0"])>.gi,

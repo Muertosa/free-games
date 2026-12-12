@@ -169,8 +169,8 @@ body.light{color-scheme:light;--bg:#fbf7ef;--card:white;--text:#101727;--text2:#
 .catalog .next-epic-cd,.catalog .next-epic-cd b,.catalog .next-epic-title{color:var(--text)}
 .games-grid,.sk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem}
 .gc,.gc:hover,.gc.end,.gc.end:hover,.gc.deal-card,.gc.deal-card:hover{min-width:0;display:flex;flex-direction:column;border:0;background:var(--card);animation:none;box-shadow:none;transform:none}
-.gc .gi,.gc .gi-ph,.gc.deal-card .gi{aspect-ratio:16/9;object-fit:cover;width:100%;height:auto}
-.gc.deal-card .gi{aspect-ratio:460/215}
+.gc .gi,.gc .gi-ph{aspect-ratio:460/215;width:100%;height:auto;flex:none}
+.gc .gi{object-fit:contain;background:#040812}
 .gc-body{display:flex;flex-direction:column;flex:1;padding:1.15rem;gap:.8rem}
 .gc-head{flex-direction:column;margin:0}
 .gc-title{font:700 1.3rem/1.15 Golos,Arial,sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
