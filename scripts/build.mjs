@@ -18,9 +18,10 @@ if(!consent||!footer)throw Error('Missing consent controls or footer');
 const accountHeader=source.match(/<!--zd:account-header-->[\s\S]*?<!--\/zd:account-header-->/)?.[0];
 const accountScript=source.match(/<script src="\/free-games\/library\.js\?v=[\w.-]+"><\/script>/)?.[0];
 if(!accountHeader||!accountScript)throw Error('Missing account controls');
-const shared=html=>html.replace('<!--zd:account-slot-->',()=>accountHeader)
+const sharedPart=part=>part.replace(/<!--zd:home-only-->[\s\S]*?<!--\/zd:home-only-->\n?/g,'');
+const shared=html=>html.replace('<!--zd:account-slot-->',()=>sharedPart(accountHeader))
   .replace('<meta charset="UTF-8">',tag=>html.includes('<!--zd:account-slot-->')?tag+'\n'+accountScript:tag)
-  .replace('</head>',()=>consent+'\n</head>').replace('</main>',()=>'</main>\n'+footer);
+  .replace('</head>',()=>consent+'\n</head>').replace('</main>',()=>'</main>\n'+sharedPart(footer));
 const symbols=source.match(/<svg[^>]+class="symbols"[\s\S]*?<\/svg>/)?.[0];
 if(!symbols)throw Error('Brand symbols missing');
 const old=JSON.parse(read('catalog.json'));

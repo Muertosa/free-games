@@ -174,7 +174,12 @@ assert.match(home, /id="home-money"[\s\S]*?class="money-link" href="#games" data
 assert.match(home, /function renderSavings\(games\)\{[^]*?homeCounter\(games,cents,priced,noun,amount\)/);
 assert(!/data-remind|t\.me\/share\/url|BEGIN:VCALENDAR|\.ics\b/.test(read('discovery.js')));
 assert(home.includes('"@type":"CollectionPage"'));
-assert(home.includes('class="zd-catalog-links"'));
+const storeNav=home.match(/<footer\b[^>]*>[\s\S]*?<nav [^>]*class="zd-catalog-links">([\s\S]*?)<\/nav>/)?.[1];
+assert(storeNav && !home.slice(0,home.indexOf('<footer')).includes('class="zd-catalog-links"'));
+assert.equal((storeNav.match(/<a href=/g)||[]).length,4);
+assert.match(home,/<div class="top-tools">[^]*?id="themeBtn"[^]*?id="account-trigger"/);
+assert(!/id="(?:bRef|bSnd|bExp|bImp|bClr|fileIn)"/.test(home));
+assert.match(home,/class="filter-options"[^]*?<aside id="game-alerts"/);
 assert.deepEqual(steamFacts({}),{modes:[],ram:undefined,disk:undefined,russian:undefined});
 const specs=steamFacts({categories:[{id:2}],supported_languages:'English, русский',pc_requirements:{minimum:'<strong>Memory:</strong>2 GB RAM<br>Hard Drive: 5 GB'}});
 assert.deepEqual(specs,{modes:['одиночная игра'],ram:'2 ГБ',disk:'5 ГБ',russian:true});
