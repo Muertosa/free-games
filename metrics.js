@@ -75,7 +75,7 @@
     if (!live || policy || !event.isTrusted) return;
     const link = event.target.closest('a[href]');
     if (!link || link.protocol !== 'https:') return;
-    const telegram = link.href === 'https://t.me/ZeroDropGames';
+    const telegram = link.hostname === 't.me' && link.hasAttribute('data-channel-link');
     const claim = link.matches('.zd-btn.grab, .hero-cta, #fO .gc-link:not(.dis)') && link.origin !== location.origin;
     if (!telegram && !claim) return;
     const placement = link.closest('header') ? 'header' : link.closest('.showcase') ? 'cover' :

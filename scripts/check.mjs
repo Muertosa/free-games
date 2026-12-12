@@ -36,6 +36,21 @@ const plane=fs.readFileSync('art/telegram.png');
 assert.equal(plane.toString('ascii',1,4),'PNG');
 assert(plane.readUInt32BE(16)>=96&&plane.readUInt32BE(16)===plane.readUInt32BE(20)&&plane[25]===6,'Telegram needs a high-resolution square RGBA mask');
 assert.match(read('freegamer.css'),/\.tg-plane\{[^}]*mask:url\(art\/telegram\.png\)/);
+const channelInvite='https://t.me/+eai5H1pXvK44YmJi';
+function checkChannelLinks(html,path){
+  const anchors=html.match(/<a\b[^>]*href="https:\/\/t\.me\/[^"]+"[^>]*>[\s\S]*?<\/a>/g)||[];
+  const channel=[];
+  for(const a of anchors){
+    if(a.includes('href="https://t.me/ZeroDropGames?direct"')){
+      assert(!a.includes('data-channel-link'),'Contact counted as subscription '+path);
+      continue;
+    }
+    assert(a.includes('href="'+channelInvite+'"')&&a.includes('data-channel-link'),'Wrong channel invitation '+path);
+    channel.push(a);
+  }
+  assert(channel.length,'No channel links '+path);
+  return channel;
+}
 const titles=new Set(),descriptions=new Set();
 for(const p of paths){
   const html=read(p+'index.html');
@@ -63,16 +78,15 @@ for(const p of paths){
   assert.equal((html.match(/<h1[ >]/g)||[]).length,1,p);
   assert(html.includes(`rel="canonical" href="${origin+p}"`),p);
   assert(html.includes('name="description" content="'),p);
-  assert(html.includes('https://t.me/ZeroDropGames'),p);
+  const channelButtons=checkChannelLinks(html,p);
   assert(!html.includes('href="#plane"'),'Legacy Telegram icon '+p);
-  const channelButtons=html.match(/<a [^>]*href="https:\/\/t\.me\/ZeroDropGames"[^>]*>[\s\S]*?<\/a>/g)||[];
   assert(channelButtons.some(a=>a.includes('class="telegram"')),'Missing Telegram header '+p);
   for(const a of channelButtons.filter(a=>/class="(?:telegram|primary|zd-btn zd-channel)"|aria-label="Канал Zero Drop в Telegram"/.test(a))){
     assert(a.includes('class="tg-plane" aria-hidden="true"'),'Missing Telegram mask '+p);
   }
   assert(!/data-remind|zd-modal|t\.me\/share\/url|напомнить|добавить в календарь/i.test(html),'Old reminder UI '+p);
   if(!p||p==='epic-games/calendar/'||p.startsWith('games/')&&p!=='games/'){
-    const links=html.match(/<a class="zd-btn zd-channel" href="https:\/\/t\.me\/ZeroDropGames"/g)||[];
+    const links=channelButtons.filter(a=>a.includes('class="zd-btn zd-channel"'));
     assert.equal(links.length,1,'Direct Telegram channel link '+p);
   }
   assert(!html.includes('data-video=')&&!html.includes('data-shot='),'Stale separate media control '+p);
@@ -109,6 +123,7 @@ for(const p of paths){
   }
 }
 const legal=publicText(read('privacy/index.html')),consent=read('metrics.js');
+checkChannelLinks(legal,'privacy/');
 assert(legal.includes('__Host-zd-library')&&!legal.includes('src="/library.js'));
 assert(!read('library.js').includes('TELEGRAM_LOGIN_KEY'));
 assert(legal.includes('data-privacy-page')&&legal.includes('id="contact"')&&!legal.includes('googletagmanager.com'));

@@ -89,7 +89,7 @@ ${symbols}
 <header class="frame top">
   <a class="brand" href="/free-games/"><svg aria-hidden="true"><use href="#logo"/></svg>Zero Drop</a>
   <nav><a href="/free-games/#games">Раздачи</a><a href="/free-games/#calendar">Календарь</a></nav>
-  <a class="telegram" href="https://t.me/ZeroDropGames" target="_blank" rel="noopener noreferrer"><i class="tg-plane" aria-hidden="true"></i>Telegram</a>
+  <a class="telegram" href="https://t.me/+eai5H1pXvK44YmJi" data-channel-link target="_blank" rel="noopener noreferrer"><i class="tg-plane" aria-hidden="true"></i>Telegram</a>
 </header>
 ${read('scripts/privacy.html').trim()}
 </body></html>
