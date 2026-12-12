@@ -32,3 +32,37 @@ console.log('OK: private snapshots, TTL, daily deduplication, deletion history, 
 import {recover} from './recover.mjs';
 assert.deepEqual((await recover(data)).taken,data.games);
 await assert.rejects(recover({...data,format:0}));
+let alarmAt;
+ctx.storage.transactionSync=fn=>fn();
+ctx.storage.setAlarm=t=>{alarmAt=t};
+ctx.storage.delete=k=>store.delete(k);
+const checkTime=Date.UTC(2026,11,14,12);
+const originalNow=Date.now;
+Date.now=()=>checkTime;
+try{
+  db.exec('UPDATE meta SET revision=3');
+  const response=await obj.fetch(new Request('https://library.internal/logout',{method:'POST',
+    body:JSON.stringify({session:'private',scope:'erase',revision:3})}));
+  assert.equal(response.status,200);assert(alarmAt>checkTime);
+  await run(2);assert.equal(values.size,3);
+  kv.delete=async()=>{throw Error('KV outage')};
+  await obj.alarm();
+  assert(alarmAt>=checkTime+3600000);
+  assert(values.has('account:'+id));
+  kv.delete=async key=>values.delete(key);
+  values.set('account:someone-else',{});
+  values.set('v1:2026-12-12:someone-else',{});
+  await obj.alarm();
+  assert.deepEqual([...values.keys()],['account:someone-else','v1:2026-12-12:someone-else']);
+  assert.equal(store.has('backupRegistered'),false);
+  let background;
+  ctx.waitUntil=promise=>{background=promise};
+  const session='f'.repeat(64);
+  db.prepare('INSERT INTO sessions VALUES (?,?)').run(session,checkTime+60000);
+  const synced=await obj.fetch(new Request('https://library.internal/sync',{method:'POST',
+    headers:{'X-ZD-Session':session},body:JSON.stringify({tag:session.slice(0,32),revision:0,changes:{'gp-42':{w:2.99,title:'New',ts:42}}})}));
+  assert.equal(synced.status,200);
+  await background;
+  assert(values.has('account:'+id));
+  console.log('OK: delayed backup purge, other accounts preserved and re-registration.');
+}finally{Date.now=originalNow}

@@ -85,6 +85,26 @@ try{
   const now=realNow();Date.now=()=>now+61000;
   assert.equal((await patch(other,overLimit,2)).status,200);
 }finally{Date.now=realNow}
+const a=await login(901),b=await login(901);
+assert.equal((await patch(a,{'gp-2':game})).status,200);
+const manage=(s,scope,props={})=>api('logout',{scope,tag:s.data.tag,...props},s.cookie.split(';')[0]);
+assert.equal((await manage(a,'erase',{revision:1})).status,400);
+assert.equal((await manage(a,'all',{tag:b.data.tag})).status,409);
+assert.equal((await manage(a,'else')).status,400);
+assert.equal((await manage(a,'all')).data.scope,'all');
+for(const s of [a,b])assert.equal((await session(s)).data.signedIn,false);
+const c=await login(901),d=await login(901);
+assert.equal((await session(c)).data.games['gp-2'].w,12.34);
+const erase={confirm:'delete-collection',revision:1};
+assert.equal((await patch(d,{'gp-3':game},1)).status,200);
+assert.equal((await manage(c,'erase',erase)).status,409);
+assert.equal(Object.keys((await session(c)).data.games).length,2);
+assert.equal((await manage(c,'erase',{...erase,revision:2})).data.scope,'erase');
+assert.equal((await manage(c,'erase',{...erase,revision:2})).status,401);
+assert.equal((await patch(d,{'gp-4':game},2)).status,401);
+assert.deepEqual((await session(await login(901))).data.games,{});
+assert.equal((await session(second)).data.signedIn,true);
+console.log('OK: logout everywhere, preserved collection, deletion confirmation, stale revision, session isolation and clean sign-in.');
 await checkOidc({env,login,patch,session});
 let deniedKey;
 env.LIBRARY_LIMIT.limit=async({key})=>{deniedKey=key;return {success:false}};

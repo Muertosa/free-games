@@ -1,3 +1,4 @@
+import {register,purge} from './backup.mjs';
 // Store only opaque session digests and collection data.
 import {sourceOf} from './network.mjs';
 const site='https://zerodrop.download';
@@ -99,6 +100,11 @@ export async function library(request,env){
   if(Number.isSafeInteger(body.revision))payload.revision=body.revision;
   const session=await digest(token);
   if(action==='logout'&&body.tag!==session.slice(0,32))return error(409);
+  if(action==='logout'&&body.scope!==undefined){
+    if(!['all','erase'].includes(body.scope))return error(400);
+    if(body.scope==='erase'&&(body.confirm!=='delete-collection'||!Number.isSafeInteger(body.revision)))return error(400);
+    payload.scope=body.scope;
+  }
   if(action==='session'&&body.tag!==session.slice(0,32))delete payload.revision;
   const result=await space.get(id).fetch('https://library.internal/'+action,{
     method:'POST',body:JSON.stringify({...payload,session})});
@@ -118,15 +124,28 @@ export class GameLibrary {
     sql.exec('CREATE TABLE IF NOT EXISTS sync_budget (id INTEGER PRIMARY KEY, used INTEGER, expires INTEGER)');
     sql.exec('CREATE TABLE IF NOT EXISTS games (id TEXT PRIMARY KEY, body TEXT NOT NULL)');
     sql.exec('CREATE TABLE IF NOT EXISTS meta (id INTEGER PRIMARY KEY, last_login INTEGER, revision INTEGER)');
+    sql.exec('CREATE TABLE IF NOT EXISTS pending_erasure (id INTEGER PRIMARY KEY, at INTEGER)');
     sql.exec('INSERT OR IGNORE INTO meta VALUES (1,0,0)');
   }
   async alarm(){
-    await register(this.ctx,this.backups);
+    const sql=this.storage.sql;
+    const [job]=sql.exec('SELECT at FROM pending_erasure');
+    try{
+      if(job){
+        await purge(this.ctx,this.backups,job.at);
+        sql.exec('DELETE FROM pending_erasure WHERE at=?',job.at);
+      }
+      const [{revision}]=sql.exec('SELECT revision FROM meta WHERE id=1');
+      if(revision>0)await register(this.ctx,this.backups);
+    }catch{
+      await this.storage.setAlarm(Date.now()+3600000);
+    }
   }
   async fetch(request){
     const action=new URL(request.url).pathname, sql=this.storage.sql;
     // Internal Durable Object binding only. The site accepts four named actions.
     if(action==='/backup'&&request.method==='POST'&&new URL(request.url).hostname==='library.internal'){
+      if(Array.from(sql.exec('SELECT 1 FROM pending_erasure')).length)return new Response(null,{status:204});
       const [{revision}]=sql.exec('SELECT revision FROM meta WHERE id=1');
       const games=Object.fromEntries(Array.from(sql.exec('SELECT id,body FROM games'),r=>[r.id,JSON.parse(r.body)]));
       return reply({format:1,created:Date.now(),revision,games});
@@ -161,6 +180,27 @@ export class GameLibrary {
     }else{
       if(!active(data.session))return action==='/session'?reply({signedIn:false}):error(401);
       if(action==='/logout'){
+        if(data.scope==='erase'){
+          if(data.revision!==meta.revision)return error(409);
+          if(this.backups&&meta.revision>0){
+            await this.storage.setAlarm(now+120000);
+            if(!active(data.session))return error(401);
+            const [latest]=sql.exec('SELECT revision FROM meta WHERE id=1');
+            if(latest.revision!==meta.revision)return error(409);
+          }
+          this.storage.transactionSync(()=>{
+            if(this.backups&&meta.revision>0)sql.exec('INSERT OR REPLACE INTO pending_erasure VALUES (1,?)',now);
+            sql.exec('DELETE FROM games');
+            sql.exec('DELETE FROM sync_budget');
+            sql.exec('UPDATE meta SET revision=0,last_login=0 WHERE id=1');
+            sql.exec('DELETE FROM sessions');
+          });
+          return reply({signedIn:false,scope:'erase'});
+        }
+        if(data.scope==='all'){
+          sql.exec('DELETE FROM sessions');
+          return reply({signedIn:false,scope:'all'});
+        }
         sql.exec('DELETE FROM sessions WHERE digest=?',data.session);
         return reply({signedIn:false});
       }

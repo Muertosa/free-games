@@ -19,7 +19,7 @@ const assets=new Set([
   'art/flags-more.svg','art/flags.svg','art/share.jpg','art/telegram.png','art/telegram.svg',
   'art/golostext-cyrillic.woff2','art/golostext-latin.woff2','art/sourceserif4-cyrillic.woff2','art/sourceserif4-latin.woff2'
 ].map(file=>'/'+file));
-const versions=new Set(['1','2','3','4','zd2','controls3','regions1','dragon5','push1','push2']);
+const versions=new Set(['1','2','3','4','zd2','controls3','regions1','dragon5','push1','push2','account5']);
 const security={
   'Strict-Transport-Security':'max-age=31536000',
   'Cross-Origin-Opener-Policy':'same-origin-allow-popups',

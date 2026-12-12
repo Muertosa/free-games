@@ -284,7 +284,14 @@ html:has(#account-dialog[open]){overflow:hidden}
 .account-action{margin-top:1.35rem;padding:.8rem 1.2rem;border-radius:2rem;background:#ffb452;color:#181324}
 .account-action .tg-plane{width:1.13rem;height:1.13rem}
 .account-quiet{margin-top:.5rem;padding:.36rem .1rem;background:transparent;color:#eadac5}
-#account-dialog button[hidden]{display:none}
+#account-dialog [hidden]{display:none}
+#account-dialog #account-erase,#account-dialog #account-confirm[data-erase]{color:#ffaaa3}
+#account-dialog #account-erase{width:100%;justify-content:flex-start;border-top:1px solid #344256;padding-top:.9rem;margin-top:.7rem}
+#account-tools .account-quiet{margin-top:.15rem;text-align:left}
+#account-dialog button:disabled{opacity:.6;cursor:wait}
+#account-confirmation{display:flex;align-items:center;gap:.45rem 1rem;margin-top:1.25rem;flex-wrap:wrap}
+#account-confirmation button{margin:0}
+#account-dialog #account-erase:hover,#account-dialog #account-confirm[data-erase]:hover{text-decoration:underline}
 @media(hover:hover){
   .account-trigger:hover{background:#24344a;color:var(--gold)}
   .account-action:hover{background:#ffcb78}

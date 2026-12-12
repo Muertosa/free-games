@@ -10,6 +10,7 @@ window.ZDLibrary=function(model){
   const account=id=>document.getElementById('account-'+id);
   const trigger=account('trigger'),dialog=account('dialog');
   const accountTitle=account('title'),accountCopy=account('copy');
+  let confirmation;
   const guestTitle=accountTitle?.textContent,guestCopy=accountCopy?.textContent;
   // A revision hint saves repeat list downloads on game pages. Only the server decides sign-in.
   const hintKey='zd.library.revision';
@@ -50,16 +51,27 @@ window.ZDLibrary=function(model){
       account('state').textContent=state;
       trigger.title=tag?'Аккаунт Telegram':state==='OFF'?'Войти через Telegram':'Аккаунт Telegram';
       trigger.setAttribute('aria-label',tag?'ON — вход через Telegram выполнен':state==='OFF'?'OFF — войти через Telegram':'Аккаунт Telegram');
-      accountTitle.textContent=tag?'Telegram подключён':guestTitle;
-      accountCopy.textContent=tag?'Твоя экономия привязана к этому аккаунту. Войди через тот же Telegram на другом устройстве, чтобы увидеть свою сумму.':guestCopy;
-      account('note').textContent=message||(hasAdditions?'Есть игры, которые ты отметил до входа. Добавь их, чтобы учесть в общей сумме.':'');
+      if(confirmation&&(confirmation.tag!==tag||dirty()||confirmation.revision!==revision))confirmation=null;
+      const erase=confirmation?.scope==='erase';
+      accountTitle.textContent=confirmation?(erase?'Удалить данные?':'Выйти везде?'):tag?'Telegram подключён':guestTitle;
+      accountCopy.textContent=guestCopy;
+      if(confirmation)accountCopy.textContent=erase?
+        'Список игр и сумма экономии исчезнут из аккаунта Zero Drop. Ты выйдешь на всех устройствах. Отменить удаление нельзя. Гостевой список, Telegram и игры в магазинах останутся.':
+        'Ты выйдешь из Zero Drop на всех устройствах, включая это. Игры и сумма экономии сохранятся.';
+      else if(tag)accountCopy.textContent='Скачай список забранных игр с ценами в формате JSON. Файл можно загрузить обратно через «Фильтры» → «Импорт».';
+      account('note').textContent=message||(hasAdditions&&!confirmation?'Есть игры, которые ты отметил до входа. Добавь их, чтобы учесть в общей сумме.':'');
       account('login').hidden=!!tag;
       account('login').disabled=busy;
+      account('tools').hidden=!tag||!!confirmation;
+      account('confirmation').hidden=!confirmation;
+      account('confirm').textContent=erase?'Удалить навсегда':'Выйти везде';
+      account('confirm').toggleAttribute('data-erase',erase);
+      for(const id of ['all','export','erase','confirm','cancel'])account(id).disabled=busy||dirty();
       account('logout').hidden=!tag;
       account('logout').disabled=busy||dirty();
-      account('merge').hidden=!hasAdditions;
+      account('merge').hidden=!hasAdditions||!!confirmation;
       account('merge').disabled=busy;
-      account('retry').hidden=!failed;
+      account('retry').hidden=!failed||!!confirmation;
     }
     if(!box)return;
     el('title').textContent=tag?'Telegram подключён':'Игры на всех устройствах';
@@ -141,6 +153,44 @@ window.ZDLibrary=function(model){
       if(again)setTimeout(()=>run(),80);
     }
   }
+  async function manage(scope){
+    if(!tag||busy||dirty())return;
+    failed=false;
+    const exporting=scope==='export';
+    const target=confirmation;
+    if(!exporting&&(!target||target.scope!==scope||target.tag!==tag||target.revision!==revision))return;
+    busy=true;
+    let message;
+    show(exporting?'Готовим файл…':'Сохраняем изменения…');
+    try{
+      if(exporting){
+        const data=await api('session',{});
+        if(!data.signedIn||data.tag!==tag||!data.games)throw Object.assign(Error(),{status:409});
+        const date=new Date().toISOString();
+        const json=JSON.stringify({v:2,date,taken:data.games});
+        const link=document.createElement('a');
+        link.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+        link.download='zero-drop-'+date.slice(0,10)+'.json';
+        document.body.append(link);link.click();link.remove();
+        setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+        message='Файл подготовлен. Игр в списке — '+Object.keys(data.games).length+'.';
+        apply(data);
+      }else{
+        const data=await api('logout',{...target,confirm:scope==='erase'?'delete-collection':undefined});
+        if(data.scope!==scope||data.signedIn!==false)throw Error();
+        local();channel?.postMessage('changed');
+        message=scope==='erase'?'Данные аккаунта удалены. Сейчас виден гостевой список.':'Ты вышел на всех устройствах. Игры сохранены.';
+      }
+    }catch(error){
+      message=error.status===409||error.status===401?'Список или сеанс изменился. Проверь аккаунт и повтори действие.':
+        'Не удалось подтвердить результат. Проверь подключение и повтори проверку.';
+      failed=true;
+    }finally{
+      confirmation=null;busy=false;show(message);
+      if(!exporting&&dialog.open)account(tag?'retry':'login').focus();
+      if(dirty())run();
+    }
+  }
   function save(){
     if(!tag)return false;
     const current=get();
@@ -174,7 +224,7 @@ window.ZDLibrary=function(model){
     replace({...get(),...additions()});save();
   }
   if(trigger){
-    trigger.onclick=()=>dialog.showModal();
+    trigger.onclick=()=>{dialog.showModal();if(tag&&Date.now()-lastCheck>5000)run()};
     account('close').onclick=()=>dialog.close();
     dialog.addEventListener('click',event=>{
       if(event.target!==dialog)return;
@@ -182,6 +232,19 @@ window.ZDLibrary=function(model){
       if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)dialog.close();
     });
     account('login').onclick=()=>start(true);
+    account('export').onclick=()=>manage('export');
+    for(const scope of ['all','erase'])account(scope).onclick=()=>{
+      if(!tag||busy||dirty())return;
+      confirmation={scope,tag,revision};
+      show();account('cancel').focus();
+    };
+    account('cancel').onclick=()=>{
+      if(!confirmation)return;
+      const scope=confirmation.scope;
+      confirmation=null;show();account(scope).focus();
+    };
+    account('confirm').onclick=()=>{if(confirmation)manage(confirmation.scope)};
+    dialog.addEventListener('close',()=>{if(confirmation){confirmation=null;show()}});
     account('logout').onclick=()=>run('logout');
     account('retry').onclick=()=>run();
     account('merge').onclick=mergeGuest;

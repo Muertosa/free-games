@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script data-zd-move>if(self===top&&location.hostname==="muertosa.github.io")location.replace("https://zerodrop.download/"+location.search+location.hash)</script>
-<script src="/free-games/library.js?v=oidc4"></script>
+<script src="/free-games/library.js?v=account5"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Раздачи игр на ПК сегодня в Steam и Epic Games | Zero Drop</title>
 <meta name="application-name" content="Zero Drop">
@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#060c17">
 <link rel="preload" as="image" href="art/dragon-small.webp" media="(max-width: 760px)" fetchpriority="high">
 <link rel="preload" as="image" href="art/dragon.webp" media="(min-width: 761px)" fetchpriority="high">
-<link rel="preload" as="style" href="freegamer.css?v=4">
+<link rel="preload" as="style" href="freegamer.css?v=account5">
 <link rel="preload" as="style" href="discovery.css?v=4">
 <!-- Favicon -->
 <link rel="icon" type="image/x-icon" href="/free-games/favicon.ico?v=zd2" sizes="16x16 24x24 32x32 48x48 64x64">
@@ -288,7 +288,7 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
   .theme-toggle{top:8px;right:8px;width:36px;height:36px;font-size:16px}
 }
 </style>
-<link rel="stylesheet" href="freegamer.css?v=4">
+<link rel="stylesheet" href="freegamer.css?v=account5">
 <link rel="stylesheet" href="discovery.css?v=4">
 <script defer src="alerts.js?v=push2"></script>
 <style>
@@ -444,7 +444,7 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
 }
 </style>
 <script defer src="showcase.js?v=dragon5"></script>
-<meta name="zd-publication" content="7b145a216466fc7cfa83" data-page="/"><script defer src="/free-games/catalog-live.js?v=1"></script>
+<meta name="zd-publication" content="acb6a61a5907635540fb" data-page="/"><script defer src="/free-games/catalog-live.js?v=1"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -470,7 +470,16 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
       <button id="account-login" class="account-action" type="button" disabled><i class="tg-plane" aria-hidden="true"></i>Войти через Telegram</button>
       <button id="account-merge" class="account-action" type="button" hidden>Учесть игры из этого браузера</button>
       <button id="account-retry" class="account-quiet" type="button" hidden>Повторить проверку</button>
-      <button id="account-logout" class="account-quiet" type="button" hidden>Выйти из аккаунта</button>
+      <div id="account-tools" hidden>
+        <button id="account-export" class="account-action" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Скачать список игр</button>
+        <button id="account-logout" class="account-quiet" type="button">Выйти на этом устройстве</button>
+        <button id="account-all" class="account-quiet" type="button">Выйти на всех устройствах</button>
+        <button id="account-erase" class="account-quiet" type="button">Удалить данные аккаунта</button>
+      </div>
+      <div id="account-confirmation" hidden>
+        <button id="account-cancel" class="account-action" type="button">Отмена</button>
+        <button id="account-confirm" class="account-quiet" type="button"></button>
+      </div>
     </dialog>
   </div>
   <!--/zd:account-header-->

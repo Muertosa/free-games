@@ -2,9 +2,21 @@
 const account='account:';
 const maxBytes=20*1024*1024;
 export async function register(ctx,kv){
+  if(Array.from(ctx.storage.sql.exec('SELECT 1 FROM pending_erasure')).length)return;
   if(await ctx.storage.get('backupRegistered'))return;
   await kv.put(account+ctx.id.toString(),'1');
   await ctx.storage.put('backupRegistered',true);
+}
+
+// Wait for in-flight snapshots to finish before clearing the account's 30-day window.
+export async function purge(ctx,kv,at){
+  const id=ctx.id.toString();
+  await kv.delete(account+id);
+  for(let i=0;i<=30;i++){
+    const day=new Date(at-i*86400000).toISOString().slice(0,10);
+    await kv.delete('v1:'+day+':'+id);
+  }
+  await ctx.storage.delete('backupRegistered');
 }
 
 export async function scheduled(event,env){
@@ -22,6 +34,7 @@ export async function scheduled(event,env){
     try{
       const obj=env.LIBRARIES.get(env.LIBRARIES.idFromString(id));
       const response=await obj.fetch('https://library.internal/backup',{method:'POST'});
+      if(response.status===204)continue;
       if(!response.ok)throw Error();
       const raw=await response.arrayBuffer();
       const bytes=raw.byteLength;

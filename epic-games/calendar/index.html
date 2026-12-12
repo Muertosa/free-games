@@ -2,7 +2,7 @@
 <html lang="ru"><head>
 <meta charset="UTF-8">
 <script data-zd-move>if(self===top&&location.hostname==="muertosa.github.io")location.replace("https://zerodrop.download/epic-games/calendar/"+location.search+location.hash)</script>
-<script src="/free-games/library.js?v=oidc4"></script><meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/free-games/library.js?v=account5"></script><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Календарь раздач Epic Games Store | Zero Drop</title>
 <meta name="description" content="Какая игра будет бесплатной в Epic Games следующей? Расписание анонсированных раздач, точное время начала и ближайшие сроки окончания по Москве."><meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://zerodrop.download/epic-games/calendar/"><meta name="theme-color" content="#060c17">
@@ -11,13 +11,13 @@
 <link rel="icon" type="image/svg+xml" sizes="any" href="/free-games/favicon.svg?v=zd2">
 <link rel="apple-touch-icon" sizes="180x180" href="/free-games/apple-touch-icon.png?v=zd2">
 <link rel="manifest" href="/free-games/site.webmanifest?v=zd2">
-<link rel="stylesheet" href="/free-games/freegamer.css?v=4"><link rel="stylesheet" href="/free-games/discovery.css?v=4">
+<link rel="stylesheet" href="/free-games/freegamer.css?v=account5"><link rel="stylesheet" href="/free-games/discovery.css?v=4">
 <script defer src="/free-games/alerts.js?v=push2"></script>
 <meta property="og:title" content="Календарь раздач Epic Games Store | Zero Drop"><meta property="og:site_name" content="Zero Drop"><meta property="og:url" content="https://zerodrop.download/epic-games/calendar/"><meta property="og:type" content="website"><meta property="og:description" content="Какая игра будет бесплатной в Epic Games следующей? Расписание анонсированных раздач, точное время начала и ближайшие сроки окончания по Москве."><meta property="og:image" content="https://zerodrop.download/art/share.jpg"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Календарь раздач Epic Games Store","description":"Какая игра будет бесплатной в Epic Games следующей? Расписание анонсированных раздач, точное время начала и ближайшие сроки окончания по Москве.","url":"https://zerodrop.download/epic-games/calendar/","inLanguage":"ru","breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Zero Drop","item":"https://zerodrop.download/"},{"@type":"ListItem","position":2,"name":"Epic Games","item":"https://zerodrop.download/epic-games/"},{"@type":"ListItem","position":3,"name":"Календарь раздач Epic Games Store","item":"https://zerodrop.download/epic-games/calendar/"}]}}</script>
 <link rel="stylesheet" href="/free-games/privacy.css?v=2">
 <script defer src="/free-games/metrics.js?v=4" data-pixel="1144694324841738" data-analytics="G-62LT5H19BP"></script>
-<meta name="zd-publication" content="9fc90652bc7c12605274" data-page="/epic-games/calendar/"><script defer src="/free-games/catalog-live.js?v=1"></script>
+<meta name="zd-publication" content="14a72de28f297557d004" data-page="/epic-games/calendar/"><script defer src="/free-games/catalog-live.js?v=1"></script>
 </head><body class="zd-inside"><svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
   <symbol id="logo" viewBox="0 0 42 36"><path fill="currentColor" fill-rule="evenodd" d="M12 5c-4.4 0-7 3.4-8.4 8.9L.9 25.5C-.4 31.4 5 34.4 9.1 31l6.1-5.3h11.5l6.3 5.4c4 3.4 9.5.1 8.1-5.8l-2.8-11.5C37 8.3 34.2 5 30 5c-3.8 0-5.7 1.2-9 1.2S16 5 12 5Zm-1 6v3.5H7.5v3H11V21h3v-3.5h3.5v-3H14V11zm16 5a2.1 2.1 0 1 0 0 4.2A2.1 2.1 0 1 0 27 16Zm5-5a2.1 2.1 0 1 0 0 4.2A2.1 2.1 0 1 0 32 11Z"/></symbol>
   <symbol id="chevron" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></symbol>
@@ -37,7 +37,16 @@
       <button id="account-login" class="account-action" type="button" disabled><i class="tg-plane" aria-hidden="true"></i>Войти через Telegram</button>
       <button id="account-merge" class="account-action" type="button" hidden>Учесть игры из этого браузера</button>
       <button id="account-retry" class="account-quiet" type="button" hidden>Повторить проверку</button>
-      <button id="account-logout" class="account-quiet" type="button" hidden>Выйти из аккаунта</button>
+      <div id="account-tools" hidden>
+        <button id="account-export" class="account-action" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Скачать список игр</button>
+        <button id="account-logout" class="account-quiet" type="button">Выйти на этом устройстве</button>
+        <button id="account-all" class="account-quiet" type="button">Выйти на всех устройствах</button>
+        <button id="account-erase" class="account-quiet" type="button">Удалить данные аккаунта</button>
+      </div>
+      <div id="account-confirmation" hidden>
+        <button id="account-cancel" class="account-action" type="button">Отмена</button>
+        <button id="account-confirm" class="account-quiet" type="button"></button>
+      </div>
     </dialog>
   </div>
   <!--/zd:account-header--></header>
