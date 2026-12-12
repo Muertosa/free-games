@@ -1,5 +1,6 @@
 import {readFile, writeFile, rename} from 'node:fs/promises';
 import {setTimeout as delay} from 'node:timers/promises';
+import {curate} from './deal-quality.mjs';
 
 const file = 'deals.json';
 const previous = JSON.parse(await readFile(file, 'utf8').catch(error => {
@@ -10,7 +11,7 @@ const stores = previous.stores;
 const hour = 3600000;
 const now = Date.now();
 const selection = [['Deal Rating', 3], ['Savings', 2], ['Recent', 1]];
-const selectionKey = JSON.stringify(selection);
+const selectionKey = 'curated-v1:'+JSON.stringify(selection);
 let blocked = false;
 
 function normalize(item, storeID) {
@@ -57,7 +58,9 @@ async function collect(storeID) {
     }
   }
   if (!deals.size) throw Error('No valid deals');
-  return {updated: now, selectionKey, deals: [...deals.values()].sort((a,b) => a.title.localeCompare(b.title,'en'))};
+  const selected=await curate([...deals.values()],stores[storeID]?.deals);
+  if(!selected.length)throw Error('No eligible offers with covers');
+  return {updated: now, selectionKey, deals:selected};
 }
 
 if (previous.retryAfter > now) {

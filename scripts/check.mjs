@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {recommended,coverOptions,curate} from './deal-quality.mjs';
 import {publicText} from './public-site.mjs';
 import '../visibility.js';
 import assert from 'node:assert/strict';
@@ -144,6 +145,19 @@ for(const id of ['1','25']){
   const batch=discountStores[id];
   assert(Number.isFinite(batch.updated)&&batch.deals.length>0);
   assert(batch.deals.every(d=>d.storeID===id&&d.dealID&&d.title&&d.salePrice>0&&d.salePrice<d.normalPrice));
+  assert(batch.deals.every(d=>recommended(d)&&coverOptions(d).includes(d.cover)&&Number.isFinite(d.coverChecked)));
+}
+{
+  const game={title:'Test',dealID:'A',steamAppID:'123',salePrice:2,steamRatingCount:1000,steamRatingPercent:70};
+  assert(recommended(game));
+  assert(!recommended({...game,salePrice:0.09}));
+  assert(!recommended({...game,steamRatingCount:999}));
+  assert(!recommended({...game,steamRatingPercent:69,metacriticScore:89}));
+  assert(recommended({...game,steamRatingCount:10,metacriticScore:75}));
+  assert.deepEqual(await curate([game],[],async()=>false),[]);
+  const valid=await curate([game],[],async url=>url.endsWith('header_2x.jpg'));
+  assert.equal(valid[0].cover,coverOptions(game)[1]);
+  assert.deepEqual(await curate([game],valid,async()=>false),valid);
 }
 const publications=JSON.parse(read('catalog-revisions.json'));
 const lists=['/','/games/','/steam/','/steam/keys/','/epic-games/','/epic-games/calendar/'];

@@ -92,11 +92,6 @@ body.light .search-box{background:#fff;border-color:#d1d5db}
 .sort-row{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap}
 .sort-btn{padding:4px 12px;background:transparent;border:1px solid var(--border);border-radius:6px;color:var(--text3);cursor:pointer;font-weight:700;font-size:11px;font-family:inherit;transition:all .2s}
 .sort-btn.on{color:var(--accent2);border-color:rgba(167,139,250,0.4)}
-.deals-extra{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
-.range-group{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}
-.range-group label{font-size:12px;color:var(--text3);font-weight:700}
-.range-group input[type=range]{width:120px;accent-color:var(--accent)}
-.range-val{font-size:13px;font-weight:800;color:var(--accent2);min-width:40px}
 .sub-tabs{display:flex;gap:6px;margin-bottom:16px;justify-content:center;flex-wrap:wrap}
 .stab{padding:7px 18px;font-weight:700;font-size:13px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid var(--border);color:var(--text3);cursor:pointer;font-family:inherit;transition:all .2s}
 .stab.on{background:rgba(124,58,237,0.12);border-color:rgba(124,58,237,0.3);color:var(--accent2)}
@@ -257,12 +252,51 @@ body.light .seo-details{background:#fff;box-shadow:0 2px 10px rgba(0,0,0,0.04)}
 .seo-body p{font-size:12px;line-height:1.6;color:var(--text2);margin:0 0 8px}
 .seo-body p:last-child{margin-bottom:0}
 /* Store pills + Load more */
-.store-pills{display:flex;gap:8px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
-.store-pill{padding:7px 18px;font-weight:800;font-size:13px;border-radius:50px;border:2px solid var(--border);color:var(--text3);cursor:pointer;font-family:inherit;transition:all .2s;background:transparent}
-.store-pill:hover{background:rgba(255,255,255,0.07)}
-.store-pill.on-all{background:linear-gradient(135deg,#6d28d9,#7c3aed);border-color:transparent;color:#fff}
-.store-pill.on-steam{background:rgba(99,102,241,0.15);border-color:rgba(99,102,241,0.4);color:#a5b4fc}
-.store-pill.on-epic{background:rgba(59,130,246,0.15);border-color:rgba(59,130,246,0.4);color:#60a5fa}
+#deal-tools{margin-bottom:0}
+.deal-top,.deal-fields,.deal-stores,.deal-search,.deal-summary,#deal-tools fieldset div,#deal-tools fieldset label{display:flex;align-items:center;gap:.65rem}
+.deal-top,.deal-summary{justify-content:space-between}
+.deal-search,.deal-stores,#deal-tools fieldset label,#dealSort{background:var(--bg);border:1px solid var(--border);border-radius:.72rem;min-height:46px;color:var(--text)}
+.deal-search{flex:1;padding:0 .9rem;min-width:0}
+.deal-search svg{width:20px;flex:none;color:var(--text2)}
+#deal-tools input,#deal-tools button,#dealSort,#clearDeals{font:500 1rem Golos,Arial,sans-serif}
+#deal-tools input{width:100%;min-width:0;outline:none;border:none;background:none;color:var(--text);min-height:42px}
+#deal-tools input::placeholder{color:var(--text3)}
+.deal-stores{gap:.2rem;padding:3px}
+.deal-stores button,#clearDeals{border:0;cursor:pointer;background:none;color:var(--text2);border-radius:.55rem;min-height:40px;padding:0 1.2rem}
+.deal-stores button[aria-pressed=true]{background:var(--gold);color:#101627}
+.deal-fields{display:grid;grid-template-columns:1fr 1fr minmax(15rem,.9fr);gap:1.35rem;margin-top:1.1rem;align-items:end}
+#deal-tools fieldset{border:0;min-width:0;padding:0;margin:0}
+#deal-tools legend,.deal-sort{font-size:.92rem;font-weight:600;color:var(--text)}
+#deal-tools legend{margin-bottom:.5rem}
+#deal-tools fieldset label{flex:1;min-width:0;gap:.45rem;padding:0 .65rem;font-size:.88rem;color:var(--text2)}
+#deal-tools input[type=number]{appearance:textfield}
+#deal-tools input::-webkit-inner-spin-button{appearance:none}
+#dealSort{display:block;width:100%;padding:0 .6rem;margin-top:.5rem;cursor:pointer}
+body.light #dealSort{color-scheme:light}
+#deal-tools label:has(input:focus),#dealSort:focus-visible{outline:2px solid var(--accent2);outline-offset:1px}
+#deal-error{color:var(--accent2);margin-top:.7rem}
+.deal-summary{margin:.5rem 0 .85rem;color:var(--text2);font-size:.94rem}
+#clearDeals{color:var(--accent2);padding:0;text-align:right}
+#clearDeals:hover{text-decoration:underline}
+#dSt{scroll-margin-top:1rem}
+#dO .deal-card .gi{aspect-ratio:616/353;object-fit:contain;background:#070e19}
+#dO .gc .b-deal{background:#a3ebbc;color:#0a371e;padding:.32rem .48rem;font-size:1rem;border-radius:.4rem}
+#dO .price-block{flex-direction:row;align-items:center;gap:.6rem;flex-wrap:wrap}
+#dO .price-new{font-size:1.3rem}
+#dO .gc-foot{border-top:1px solid var(--border)}
+@media(max-width:980px){
+  .deal-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+  .deal-sort{grid-column:1/-1}
+}
+@media(max-width:760px){
+  .deal-top{flex-direction:column;align-items:stretch}
+  .deal-stores button{flex:1 1 auto;padding:0 .4rem;min-height:44px}
+  .deal-fields{grid-template-columns:minmax(0,1fr);gap:.8rem;margin-top:.8rem}
+  .deal-summary{font-size:.86rem}
+  #clearDeals{font-size:.88rem;min-height:44px}
+  #deal-tools fieldset label{padding:0 .5rem}
+}
+#dO .deal-card{animation:none}
 .load-more-wrap{display:flex;justify-content:center;margin:8px 0 32px}
 .load-more-btn{padding:14px 40px;background:linear-gradient(135deg,#6d28d9,#7c3aed);color:#fff;border:none;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit;transition:all .25s}
 .load-more-btn:hover{transform:translateY(-2px)}
@@ -545,7 +579,7 @@ html.theme-reveal::view-transition-new(root){animation:none;mix-blend-mode:norma
 
 </style>
 <script defer src="showcase.js?v=dragon5"></script>
-<meta name="zd-publication" content="8d26c8052ca332b024eb" data-page="/"><script defer src="/free-games/catalog-live.js?v=1"></script>
+<meta name="zd-publication" content="174e692c0c7701e27d6b" data-page="/"><script defer src="/free-games/catalog-live.js?v=1"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -740,36 +774,41 @@ html.theme-reveal::view-transition-new(root){animation:none;mix-blend-mode:norma
     <div id="catalog-error" role="status" hidden></div>
   </div>
   <div id="secD" style="display:none">
-    <div class="controls">
-      <input type="text" class="search-box" id="dS" aria-label="Поиск скидок" placeholder="Поиск игры со скидкой">
-      <div class="store-pills">
-        <button class="store-pill on-all" data-store="all">🎮 Все (Steam + Epic)</button>
-        <button class="store-pill" data-store="steam">🔵 Steam</button>
-        <button class="store-pill" data-store="epic">🟣 Epic Games</button>
-      </div>
-      <div class="deals-extra">
-        <div class="range-group">
-          <label for="rMn">Скидка от:</label>
-          <input type="range" id="rMn" min="5" max="95" value="50" step="5">
-          <span class="range-val" id="rvMn">50%</span>
-          <label for="rMx">До:</label>
-          <input type="range" id="rMx" aria-label="Скидка до" min="10" max="100" value="100" step="5">
-          <span class="range-val" id="rvMx">100%</span>
-        </div>
-        <div class="range-group">
-          <label for="rPr">Макс. цена:</label>
-          <input type="range" id="rPr" min="0" max="60" value="60" step="5">
-          <span class="range-val" id="rvPr">Любая</span>
-        </div>
-        <div class="sort-row">
-          <button class="sort-btn on" data-ds="savings">% Скидки</button>
-          <button class="sort-btn" data-ds="price">По цене</button>
-          <button class="sort-btn" data-ds="title">А-Я</button>
-          <button class="sort-btn" data-ds="rating">Рейтинг</button>
+    <div class="controls" id="deal-tools">
+      <div class="deal-top">
+        <label class="deal-search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="dS" aria-label="Поиск скидок" placeholder="Название игры"></label>
+        <div class="deal-stores" role="group" aria-label="Магазин">
+          <button type="button" data-shop="all">Все</button>
+          <button type="button" data-shop="steam">Steam</button>
+          <button type="button" data-shop="epic">Epic Games</button>
         </div>
       </div>
+      <div class="deal-fields">
+        <fieldset><legend>Цена со скидкой, $</legend>
+          <div><label>от<input id="priceMin" type="text" inputmode="decimal" pattern="[0-9]+([.,][0-9]{0,2})?" placeholder="0" aria-label="Цена от, долларов"></label>
+          <label>до<input id="priceMax" type="text" inputmode="decimal" pattern="[0-9]+([.,][0-9]{0,2})?" placeholder="∞" aria-label="Цена до, долларов"></label></div>
+        </fieldset>
+        <fieldset><legend>Скидка, %</legend>
+          <div><label>от<input id="discountMin" type="number" inputmode="numeric" min="0" max="100" placeholder="0" aria-label="Скидка от, процентов"></label>
+          <label>до<input id="discountMax" type="number" inputmode="numeric" min="0" max="100" placeholder="100" aria-label="Скидка до, процентов"></label></div>
+        </fieldset>
+        <label class="deal-sort">Сортировка
+          <select id="dealSort">
+            <option value="popular">По числу отзывов</option>
+            <option value="price">Сначала дешевле</option>
+            <option value="expensive">Сначала дороже</option>
+            <option value="savings">Сначала больше скидка</option>
+            <option value="small">Сначала меньше скидка</option>
+            <option value="rating">Выше рейтинг Steam</option>
+            <option value="low">Ниже рейтинг Steam</option>
+            <option value="title">Название от А до Я</option>
+            <option value="reverse">Название от Я до А</option>
+          </select>
+        </label>
+      </div>
+      <p role="alert" id="deal-error" hidden></p>
     </div>
-    <div class="stats" id="dSt"></div>
+    <div class="deal-summary"><span id="dSt" role="status"></span><button type="button" id="clearDeals">Сбросить фильтры</button></div>
     <div id="dO"></div>
     <div class="pagination" id="dPg"></div>
     <div class="load-more-wrap" id="dLMW" style="display:none">
@@ -925,7 +964,7 @@ var sec='free',FG=[],DG=[];
 var gameVisible=window.ZDModeration?.visible||function(){return true};
 var nextEpic=null;
 var fTab='active',fFl='all',fSo='stores';
-var dSo='savings',dMn=50,dMx=100,dPr=60,dPg=0,DPP=30;
+var dPg=0,DPP=30;
 var taken={},theme='dark';
 var dStore='all',dealLimit=300;
 var seen={};
@@ -973,8 +1012,8 @@ function saveTk(addedId){
   if(addedId)window.dispatchEvent(new CustomEvent('zd-game-added',{detail:addedId}));
   return true;
 }
-function loadPr(){try{var p=JSON.parse(localStorage.getItem('gv_p')||'{}');if(p.fs&&p.fs!=='date')fSo=p.fs;if(p.th)theme=p.th;if(p.dm)dMn=p.dm;if(p.dx)dMx=p.dx;if(p.dp!==undefined)dPr=p.dp;if(p.ds)dSo=p.ds;if(p.dstore)dStore=p.dstore}catch(e){}}
-function savePr(){try{localStorage.setItem('gv_p',JSON.stringify({fs:fSo,th:theme,dm:dMn,dx:dMx,dp:dPr,ds:dSo,dstore:dStore}))}catch(e){}}
+function loadPr(){try{var p=JSON.parse(localStorage.getItem('gv_p')||'{}');if(p.fs&&p.fs!=='date')fSo=p.fs;if(p.th)theme=p.th;restoreDeals(p)}catch(e){}}
+function savePr(){try{localStorage.setItem('gv_p',JSON.stringify({fs:fSo,th:theme,deals:dealPrefs,dstore:dStore}))}catch(e){}}
 function apTh(){
   document.body.classList.add('theme-sync');
   document.body.classList.toggle('light',theme==='light');
@@ -1715,19 +1754,12 @@ function renF(){
 /* ============================================================
    19. СКИДКИ (Steam + Epic через CheapShark)
    ============================================================ */
-function upgradeThumb(u){
-  var s=String(u||'');
-  if(!s)return '';
-  s=s.replace('capsule_sm_120.jpg','header.jpg');
-  s=s.replace('capsule_184x69.jpg','header.jpg');
-  return s;
-}
 function mapDeal(d){
   return{
     id:'cs-'+d.dealID,
     appid:Number(d.steamAppID)||0,
     title:d.title||'',
-    thumb:upgradeThumb(d.thumb),
+    thumb:d.cover,
     sale:parseFloat(d.salePrice)||0,
     normal:parseFloat(d.normalPrice)||0,
     pct:Math.round(parseFloat(d.savings)||0),
@@ -1751,53 +1783,56 @@ function fetchDealsMore(){
   renD();
   $('dSt').scrollIntoView({block:'start'});
 }
-// Request a proportional thumbnail from Epic. Never rewrite signed or third-party URLs.
-function dealCover(src){
-  if(!/^https:\/\/cdn1\.epicgames\.com\/[^?#]+\.(png|jpe?g|webp)$/i.test(src))return src;
-  return src+'?h=430&quality=medium&resize=1';
+const failedCovers=new Set();
+let retryGrid;
+function missingDealCover(img){
+  if(!img.isConnected)return;
+  if(img.dataset.original){imgE(img);return}
+  failedCovers.add(img.dataset.cover);
+  img.closest('.deal-card').hidden=true;
+  clearTimeout(retryGrid);
+  retryGrid=setTimeout(renD,100);
 }
-function dCard(d,i){
-  var thumb=dealCover(d.thumb);
-  var gr=d.storeName.indexOf('Steam')>=0?'#1b2838,#2a475e':d.storeName.indexOf('Epic')>=0?'#1a1a2e,#16213e':d.storeName.indexOf('GOG')>=0?'#1a0a2e,#2d1b69':'#1a1540,#2d1b69';
-  var altTxt=d.title?(d.title+' — скидка '+d.pct+'%'):'Игра — скидка';
-  var imgH=d.thumb
-    ?'<img src="'+esc(thumb)+'"'+(thumb!==d.thumb?' data-original="'+esc(d.thumb)+'"':'')+' decoding="async" class="gi" alt="'+esc(altTxt)+'" loading="lazy" referrerpolicy="no-referrer" data-image-fallback><div class="gi-ph" style="display:none;background:linear-gradient(135deg,'+gr+')">'+esc(d.title)+'</div>'
-    :'<div class="gi-ph" style="background:linear-gradient(135deg,'+gr+')">'+esc(d.title)+'</div>';
-  var b='<span class="badge b-deal">-'+d.pct+'%</span>';
-  // Унифицированный блок оценок — для деалов тоже
+function dCard(d){
+  const fallback=d.appid?'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/'+d.appid+'/header.jpg':d.thumb.split('?')[0];
+  const imgH='<img src="'+esc(d.thumb)+'" data-cover="'+esc(d.thumb)+'"'+(fallback!==d.thumb?' data-original="'+esc(fallback)+'"':'')+' decoding="async" class="gi" alt="'+esc(d.title)+'" loading="lazy" referrerpolicy="no-referrer">';
+  const b='<span class="badge b-deal">−'+d.pct+'%</span>';
   var sameApp=d.appid>0&&window.ZD?.catalog.find(game=>game.appid===d.appid);
   var ratingObj={appid:d.appid,metacritic:d.meta||sameApp?.metacritic,posPct:d.reviews?d.rating:sameApp?.posPct,reviews:d.reviews||sameApp?.reviews,backloggd:sameApp?.backloggd};
   var ratings=ratingHtml(ratingObj);
 
-  return '<div class="gc deal-card" style="animation-delay:'+(i*.03)+'s">'
+  return '<div class="gc deal-card">'
     +imgH
-    +'<div class="gc-body"><div class="gc-head"><h2 class="gc-title">'+esc(d.title)+'</h2>'+storeBadge(d.storeName)+'<div class="gc-badges">'+b+'</div></div>'
+    +'<div class="gc-body"><div class="gc-head"><h2 class="gc-title">'+esc(d.title)+'</h2>'+storeBadge(d.storeName)+'</div>'
     +ratings
 
-    +'<div class="gc-foot"><div class="price-block"><span class="price-old">$'+d.normal.toFixed(2)+'</span><span class="price-new">$'+d.sale.toFixed(2)+'</span></div><a href="'+esc(d.url)+'" target="_blank" rel="noopener noreferrer" class="gc-link">Купить</a></div>'
+    +'<div class="gc-foot"><div class="price-block">'+b+'<span class="price-old">$'+d.normal.toFixed(2)+'</span><span class="price-new">$'+d.sale.toFixed(2)+'</span></div><a href="'+esc(d.url)+'" target="_blank" rel="noopener noreferrer" class="gc-link">Купить</a></div>'
     +'</div></div>'
 }
 function renD(){
-  var q=($('dS').value||'').toLowerCase();
-  var list=DG.filter(function(d){
-    return gameVisible(d)&&(!STORE_IDS[dStore]||d.storeID===STORE_IDS[dStore])&&
-      d.pct>=dMn&&d.pct<=dMx&&(dPr>=60||d.sale<=dPr);
-  });
+  const q=$('dS').value.trim().toLowerCase();
+  const low=Number(dealPrefs.priceMin),high=Number(dealPrefs.priceMax||Infinity);
+  const min=Number(dealPrefs.discountMin),max=Number(dealPrefs.discountMax||100);
+  const list=DG.filter(d=>!failedCovers.has(d.thumb)&&gameVisible(d)&&
+    (!STORE_IDS[dStore]||d.storeID===STORE_IDS[dStore])&&
+    d.pct>=min&&d.pct<=max&&d.sale>=low&&d.sale<=high&&d.title.toLowerCase().includes(q));
   setCount($('navD'),list.length);
-  list=list.filter(d=>d.title.toLowerCase().includes(q));
-  list.sort(function(a,b){
-    if(dSo==='price')return a.sale-b.sale;
-    if(dSo==='title')return a.title.localeCompare(b.title,'ru');
-    if(dSo==='rating')return (b.rating??-1)-(a.rating??-1)||b.reviews-a.reviews;
-    return b.pct-a.pct||a.sale-b.sale;
+  const title=(a,b)=>a.title.localeCompare(b.title,'ru');
+  list.sort((a,b)=>{
+    switch(dealPrefs.dealSort){
+      case 'price':return a.sale-b.sale||title(a,b);
+      case 'expensive':return b.sale-a.sale||title(a,b);
+      case 'title':return title(a,b);
+      case 'reverse':return title(b,a);
+      case 'rating':case 'low':
+        if(!a.reviews||!b.reviews)return b.reviews-a.reviews;
+        return (dealPrefs.dealSort==='low'?a.rating-b.rating:b.rating-a.rating)||b.reviews-a.reviews;
+      case 'savings':return b.pct-a.pct||b.reviews-a.reviews;
+      case 'small':return a.pct-b.pct||b.reviews-a.reviews;
+      default:return b.reviews-a.reviews||b.pct-a.pct;
+    }
   });
-  document.querySelectorAll('[data-ds]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-ds')===dSo)});
-  var sh='<div class="stat-card"><div class="sn">'+list.length+'</div><div class="sl">Скидок</div></div>';
-  if(list.length){
-    var avg=Math.round(list.reduce(function(s,d){return s+d.pct},0)/list.length);
-    sh+='<div class="stat-card vc"><div class="sn green">'+avg+'%</div><div class="sl">Ср. скидка</div></div>'
-  }
-  $('dSt').innerHTML=sh;
+  $('dSt').textContent='Найдено: '+list.length;
   var tp=Math.max(1,Math.ceil(Math.min(list.length,dealLimit)/DPP));
   if(dPg>=tp)dPg=tp-1;
   var pg=list.slice(dPg*DPP,(dPg+1)*DPP);
@@ -1872,7 +1907,7 @@ function loadD(force){
         }
         oldest=Math.min(oldest,store.updated);
         if(Date.now()-store.updated>7200000)stale.push(STORE_NAMES[id]);
-        if(Date.now()-store.updated<86400000)rows.push(...store.deals.map(mapDeal));
+        if(Date.now()-store.updated<86400000)rows.push(...store.deals.filter(d=>d.cover).map(mapDeal));
       }
       if(!rows.length)throw Error('No current offers');
       dealUpdated=oldest;
@@ -1963,7 +1998,7 @@ function updTm(){
 document.addEventListener('error',function(e){
   const image=e.target;
   if(image instanceof HTMLImageElement){
-    if(image.hasAttribute('data-image-fallback'))imgE(image);
+    if(image.hasAttribute('data-cover'))missingDealCover(image);else if(image.hasAttribute('data-image-fallback'))imgE(image);
     else if(image.hasAttribute('data-hide-on-error'))image.style.display='none';
   }
 },true);
@@ -1985,24 +2020,9 @@ document.addEventListener('click',function(e){
     return;
   }
   var n=e.target.closest('[data-nav]');if(n){openTab(n.getAttribute('data-nav'));return}
-  var sp=e.target.closest('.store-pill[data-store]');
-  if(sp){
-    dStore=sp.getAttribute('data-store');
-    savePr();
-    document.querySelectorAll('.store-pill').forEach(function(b){
-      b.className='store-pill';
-      if(b.getAttribute('data-store')===dStore){
-        if(dStore==='all')b.classList.add('on-all');
-        else if(dStore==='steam')b.classList.add('on-steam');
-        else b.classList.add('on-epic');
-      }
-    });
-    resetDeals();
-    return;
-  }
+  var sp=e.target.closest('[data-shop]');if(sp){selectStore(sp.dataset.shop);savePr();resetDeals();return}
   var ff=e.target.closest('[data-ff]');if(ff){fFl=ff.getAttribute('data-ff');renF();return}
   var fs=e.target.closest('[data-fs]');if(fs){fSo=fs.getAttribute('data-fs');savePr();renF();return}
-  var ds=e.target.closest('[data-ds]');if(ds){dSo=ds.getAttribute('data-ds');savePr();resetDeals();return}
   var dp=e.target.closest('[data-dp]');if(dp){dPg=parseInt(dp.getAttribute('data-dp'));renD();$('dSt').scrollIntoView({behavior:'smooth',block:'start'});return}
 });
 $('fS').addEventListener('input',renF);
@@ -2011,12 +2031,39 @@ for(const event of ['pointerenter','focus']){
   $('themeBtn').addEventListener(event,()=>prepareTheme(theme==='dark'?'light':'dark'));
 }
 $('themeBtn').addEventListener('click',switchTheme);
-$('rMn').addEventListener('input',function(){dMn=+this.value;if(dMn>=dMx){dMx=Math.min(100,dMn+5);$('rMx').value=dMx;$('rvMx').textContent=dMx+'%'}$('rvMn').textContent=dMn+'%';savePr()});
-$('rMx').addEventListener('input',function(){dMx=+this.value;if(dMx<=dMn){dMn=Math.max(5,dMx-5);$('rMn').value=dMn;$('rvMn').textContent=dMn+'%'}$('rvMx').textContent=dMx+'%';savePr()});
-$('rPr').addEventListener('input',function(){dPr=+this.value;$('rvPr').textContent=dPr>=60?'Любая':'$'+dPr;savePr()});
-$('rMn').addEventListener('change',resetDeals);
-$('rMx').addEventListener('change',resetDeals);
-$('rPr').addEventListener('change',resetDeals);
+const dealDefaults={priceMin:'',priceMax:'',discountMin:'',discountMax:'',dealSort:'popular'};
+let dealPrefs={...dealDefaults};
+function selectStore(store){
+  dStore=Object.hasOwn(STORE_IDS,store)?store:'all';
+  document.querySelectorAll('#deal-tools [data-shop]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.shop===dStore)));
+}
+function restoreDeals(p){
+  const saved=p.deals||{discountMin:p.dm,discountMax:p.dx,priceMax:p.dp<60?p.dp:'',dealSort:p.ds};
+  for(const id of Object.keys(dealDefaults)){
+    const field=$(id);
+    field.value=saved[id]??dealDefaults[id];
+    if(!field.validity.valid||id==='dealSort'&&!field.value)field.value=dealDefaults[id];
+    dealPrefs[id]=field.value;
+  }
+  selectStore(p.dstore);
+}
+function editDeals(){
+  const next=Object.fromEntries(Object.keys(dealDefaults).map(id=>[id,$(id).value.replace(',','.')]));
+  let error='';
+  if(document.querySelector('#deal-tools input:invalid'))error='Укажи цену от нуля и целую скидку от 0 до 100%.';
+  else if(next.priceMax&&+next.priceMin>+next.priceMax)error='Минимальная цена выше максимальной.';
+  else if(next.discountMax&&+next.discountMin>+next.discountMax)error='Минимальная скидка выше максимальной.';
+  $('deal-error').hidden=!error;
+  $('deal-error').textContent=error;
+  if(error)return;
+  dealPrefs=next;savePr();resetDeals();
+}
+for(const id of Object.keys(dealDefaults))$(id).addEventListener(id==='dealSort'?'change':'input',editDeals);
+$('clearDeals').onclick=()=>{
+  $('dS').value='';
+  restoreDeals({deals:dealDefaults});
+  editDeals();
+};
 // Transfer only on a user click, between the two exact origins. No URL payload or server storage.
 const transferButton=$('transfer-claimed');
 const homeTransfer=$('home-transfer');
@@ -2101,11 +2148,7 @@ window.addEventListener('storage',function(event){
   });
   if(changed)saveTk();
 })();
-// Восстанавливаем активную таблетку магазина
-(function(){document.querySelectorAll('.store-pill').forEach(function(b){b.className='store-pill';if(b.getAttribute('data-store')===dStore){if(dStore==='all')b.classList.add('on-all');else if(dStore==='steam')b.classList.add('on-steam');else b.classList.add('on-epic')}})})();
-$('rMn').value=dMn;$('rvMn').textContent=dMn+'%';
-$('rMx').value=dMx;$('rvMx').textContent=dMx+'%';
-$('rPr').value=dPr;$('rvPr').textContent=dPr>=60?'Любая':'$'+dPr;
+selectStore(dStore);
 setCountLoading($('navF'));
 // Прочитать ?game= из URL до первой загрузки (deep-link от друга)
 readShareParam();
