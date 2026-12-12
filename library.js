@@ -60,7 +60,7 @@ window.ZDLibrary=function(model){
       if(confirmation)accountCopy.textContent=erase?
         'Список игр и сумма экономии исчезнут из аккаунта Zero Drop. Ты выйдешь на всех устройствах. Отменить удаление нельзя. Гостевой список, Telegram и игры в магазинах останутся.':
         'Ты выйдешь из Zero Drop на всех устройствах, включая это. Игры и сумма экономии сохранятся.';
-      else if(tag)accountCopy.textContent='Скачай список забранных игр с ценами в формате JSON. Файл можно загрузить обратно через «Фильтры» → «Импорт».';
+      else if(tag)accountCopy.textContent='Твои игры и сумма экономии доступны на всех устройствах, где ты вошёл через этот Telegram-аккаунт.';
       account('note').textContent=message||(hasAdditions&&!confirmation?'Есть игры, которые ты отметил до входа. Добавь их, чтобы учесть в общей сумме.':'');
       account('login').hidden=!!tag;
       account('login').disabled=busy;
@@ -68,7 +68,7 @@ window.ZDLibrary=function(model){
       account('confirmation').hidden=!confirmation;
       account('confirm').textContent=erase?'Удалить навсегда':'Выйти везде';
       account('confirm').toggleAttribute('data-erase',erase);
-      for(const id of ['all','export','erase','confirm','cancel'])account(id).disabled=busy||dirty();
+      for(const id of ['all','erase','confirm','cancel'])account(id).disabled=busy||dirty();
       account('logout').hidden=!tag;
       account('logout').disabled=busy||dirty();
       account('merge').hidden=!hasAdditions||!!confirmation;
@@ -270,7 +270,7 @@ window.ZDLibrary=function(model){
         local();message='Сеанс изменился. Проверяем вход…';again=true;
       }else{
         failed=true;
-        message=error.status===413?'Список слишком большой. Сохрани его через экспорт и сократи список.':
+        message=error.status===413?'Список слишком большой. Сократи список и попробуй снова.':
           dirty()?'Изменения не отправлены. Оставь вкладку открытой и повтори попытку.':
           'Нет связи с сервером. '+(tag?'Показываем последнюю загруженную версию.':'Доступен список из этого браузера.');
         if(dirty())notify('Не удалось синхронизировать игры','err');
@@ -283,38 +283,23 @@ window.ZDLibrary=function(model){
   async function manage(scope){
     if(!tag||busy||dirty())return;
     failed=false;
-    const exporting=scope==='export';
     const target=confirmation;
-    if(!exporting&&(!target||target.scope!==scope||target.tag!==tag||target.revision!==revision))return;
+    if(!target||target.scope!==scope||target.tag!==tag||target.revision!==revision)return;
     busy=true;
     let message;
-    show(exporting?'Готовим файл…':'Сохраняем изменения…');
+    show('Сохраняем изменения…');
     try{
-      if(exporting){
-        const data=await api('session',{});
-        if(!data.signedIn||data.tag!==tag||!data.games)throw Object.assign(Error(),{status:409});
-        const date=new Date().toISOString();
-        const json=JSON.stringify({v:2,date,taken:data.games});
-        const link=document.createElement('a');
-        link.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));
-        link.download='zero-drop-'+date.slice(0,10)+'.json';
-        document.body.append(link);link.click();link.remove();
-        setTimeout(()=>URL.revokeObjectURL(link.href),30000);
-        message='Файл подготовлен. Игр в списке — '+Object.keys(data.games).length+'.';
-        apply(data);
-      }else{
-        const data=await api('logout',{...target,confirm:scope==='erase'?'delete-collection':undefined});
-        if(data.scope!==scope||data.signedIn!==false)throw Error();
-        local();channel?.postMessage('changed');
-        message=scope==='erase'?'Данные аккаунта удалены. Сейчас виден гостевой список.':'Ты вышел на всех устройствах. Игры сохранены.';
-      }
+      const data=await api('logout',{...target,confirm:scope==='erase'?'delete-collection':undefined});
+      if(data.scope!==scope||data.signedIn!==false)throw Error();
+      local();channel?.postMessage('changed');
+      message=scope==='erase'?'Данные аккаунта удалены. Сейчас виден гостевой список.':'Ты вышел на всех устройствах. Игры сохранены.';
     }catch(error){
       message=error.status===409||error.status===401?'Список или сеанс изменился. Проверь аккаунт и повтори действие.':
         'Не удалось подтвердить результат. Проверь подключение и повтори проверку.';
       failed=true;
     }finally{
       confirmation=null;busy=false;show(message);
-      if(!exporting&&dialog.open)account(tag?'retry':'login').focus();
+      if(dialog.open)account(tag?'retry':'login').focus();
       if(dirty())run();
     }
   }
@@ -361,7 +346,6 @@ window.ZDLibrary=function(model){
       if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)dialog.close();
     });
     account('login').onclick=()=>start(true);
-    account('export').onclick=()=>manage('export');
     for(const scope of ['all','erase'])account(scope).onclick=()=>{
       if(!tag||busy||dirty())return;
       confirmation={scope,tag,revision};
