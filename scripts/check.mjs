@@ -79,7 +79,8 @@ for(const p of paths){
   assert(html.includes(`rel="canonical" href="${origin+p}"`),p);
   assert(html.includes('name="description" content="'),p);
   const header=html.match(/<header[^>]*>[\s\S]*?<\/header>/)?.[0]||'';
-  assert.match(header,/<button id="account-trigger"[^>]+aria-controls="account-dialog"/,p);
+  assert.match(header,/<button id="account-trigger"[^>]+aria-controls="account-dialog"[^>]+aria-label="Аккаунт Telegram"/,p);
+  assert.match(header,/<span id="account-state" aria-hidden="true">…<\/span>/,p);
   assert.match(header,/<dialog id="account-dialog"[\s\S]*?сэкономил[\s\S]*?Войти через Telegram[\s\S]*?<\/dialog>/,p);
   assert.equal((html.match(/src="[^"]*library\.js\?v=/g)||[]).length,1,p);
   const channelButtons=checkChannelLinks(html,p);

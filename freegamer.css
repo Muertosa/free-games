@@ -267,9 +267,10 @@ body.light{color-scheme:light;--bg:#fbf7ef;--card:white;--text:#101727;--text2:#
 /* Account access beside the channel link, independent of the giveaway banner. */
 .top-tools,.account-trigger{display:flex;align-items:center}
 .top-tools{gap:.65rem}
-.account-trigger{min-height:44px;gap:.45rem;background:#101b2c;color:var(--paper);border:1px solid #465267;border-radius:2rem;padding:.45rem .85rem;font:600 .93rem/1.12 Golos,Arial,sans-serif}
+.account-trigger{width:44px;height:44px;flex:none;flex-direction:column;justify-content:center;gap:1px;padding:0;border:1px solid #465267;border-radius:50%;background:#101b2c;color:var(--paper)}
 .account-trigger svg{width:1.13rem;height:1.13rem}
-.account-trigger[data-signed] svg{color:var(--gold)}
+#account-state{font:700 .6875rem/1 Golos,Arial,sans-serif;letter-spacing:.035em;color:#bec8d7}
+.account-trigger[data-signed] #account-state{color:#86e6a8}
 .account-trigger:disabled{cursor:wait}
 #account-dialog{position:fixed;inset:0;width:min(26rem,calc(100% - 2rem));max-height:calc(100dvh - 2rem);margin:auto;padding:2rem;color:#fff1d9;background:#101a29;border:1px solid #344256;border-radius:1.25rem;box-shadow:0 20px 70px #0007;font:400 1rem/1.5 Golos,Arial,sans-serif;text-align:left}
 #account-dialog::backdrop{background:#02060cc9}
@@ -297,8 +298,6 @@ html:has(#account-dialog[open]){overflow:hidden}
 }
 @media(min-width:761px) and (max-width:980px){.top.frame nav{gap:1rem}}
 @media(max-width:440px){
-  .account-trigger{padding-inline:.6rem;font-size:.84rem;gap:.3rem}
-  #account-state{max-width:4.7rem}
   #account-dialog{padding:1.5rem}
 }
 

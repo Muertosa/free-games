@@ -66,7 +66,10 @@ window.ZDLibrary=function(model){
     if(trigger){
       trigger.disabled=false;
       trigger.toggleAttribute('data-signed',!!tag);
-      account('state').textContent=tag?'Вход выполнен':lastCheck&&!failed?'Гость':'Аккаунт';
+      const state=tag?'ON':lastCheck&&!failed?'OFF':'…';
+      account('state').textContent=state;
+      trigger.title=tag?'Аккаунт Telegram':state==='OFF'?'Войти через Telegram':'Аккаунт Telegram';
+      trigger.setAttribute('aria-label',tag?'ON — вход через Telegram выполнен':state==='OFF'?'OFF — войти через Telegram':'Аккаунт Telegram');
       accountTitle.textContent=tag?'Telegram подключён':guestTitle;
       accountCopy.textContent=tag?'Твоя экономия привязана к этому аккаунту. Войди через тот же Telegram на другом устройстве, чтобы увидеть свою сумму.':guestCopy;
       account('note').textContent=message||(hasAdditions?'Есть игры, которые ты отметил до входа. Добавь их, чтобы учесть в общей сумме.':'');
