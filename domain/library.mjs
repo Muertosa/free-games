@@ -74,7 +74,7 @@ export async function openLibrarySession(space,telegramId){
 
 export async function library(request,env){
   const url=new URL(request.url), action=url.pathname.slice('/api/library/'.length);
-  if(!['session','sync','logout','invite'].includes(action))return error(404);
+  if(!['session','sync','logout'].includes(action))return error(404);
   if(request.method!=='POST')return error(405);
   if(url.origin!==site||url.search||request.headers.get('Origin')!==site||
     request.headers.get('X-ZD-Action')!=='library'||request.headers.get('Content-Type')!=='application/json'||
@@ -99,10 +99,11 @@ export async function library(request,env){
   const payload={};
   if(Number.isSafeInteger(body.revision))payload.revision=body.revision;
   const session=await digest(token);
-  if(action==='invite'){
+  const invite=action==='session'&&body.invite!==undefined;
+  if(invite){
     if(body.tag!==session.slice(0,32))return error(409);
-    if(!['offer','visit','never'].includes(body.choice))return error(400);
-    payload.choice=body.choice;
+    if(!['offer','visit','never'].includes(body.invite))return error(400);
+    payload.choice=body.invite;
   }
   if(action==='logout'&&body.tag!==session.slice(0,32))return error(409);
   if(action==='logout'&&body.scope!==undefined){
@@ -111,7 +112,7 @@ export async function library(request,env){
     payload.scope=body.scope;
   }
   if(action==='session'&&body.tag!==session.slice(0,32))delete payload.revision;
-  const result=await space.get(id).fetch('https://library.internal/'+action,{
+  const result=await space.get(id).fetch('https://library.internal/'+(invite?'invite':action),{
     method:'POST',body:JSON.stringify({...payload,session})});
   const response=new Response(result.body,{status:result.status,headers:new Headers(result.headers)});
   if(action==='logout'&&response.ok)return setSession(response,'');

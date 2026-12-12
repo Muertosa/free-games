@@ -87,11 +87,13 @@ window.ZDLibrary=function(model){
     retry.hidden=!failed;
   }
   async function api(action,body){
-    const response=await fetch('/api/library/'+action,{method:'POST',credentials:'same-origin',
-      headers:{'Content-Type':'application/json','X-ZD-Action':'library'},body:JSON.stringify(body),
+    const route=action==='invite'?'session':action;
+    const response=await fetch('/api/library/'+route,{method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-ZD-Action':'library'},body:JSON.stringify(action==='invite'?{tag:body.tag,invite:body.choice}:body),
       keepalive:action==='invite',signal:AbortSignal.timeout(14000),cache:'no-store',redirect:'error'});
     const data=await response.json();
     if(!response.ok&&!(response.status===409&&data.games))throw Object.assign(Error('Library'),{status:response.status});
+    if(action==='invite'&&!Number.isSafeInteger(data.until))throw Error('Preference not saved');
     return {...data,conflict:response.status===409};
   }
   // A store click must leave the page visible in its original tab on return.
