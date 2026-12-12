@@ -440,11 +440,41 @@ body.light .seo-details{background:#fff;box-shadow:0 2px 10px rgba(0,0,0,0.04)}
   #money-price{font-size:.76rem}
 }
 
-/* Daylight hero. Keep the illustration, price stamp and drifting embers aligned. */
-body.light .dragon-drift picture img{filter:url(#day-ink)}
+/* The paper dragon has its own 2:1 frame. Keep the stamp and image in the same coordinates. */
+body.light .showcase .dragon-frame{container-type:size;mask-image:none}
+body.light .dragon-drift{
+  inset:auto 0 0 auto;width:min(87%,202cqh);height:auto;aspect-ratio:2;
+  background:url(art/day-dragon.webp) center/100% 100% no-repeat;
+  mask-image:linear-gradient(90deg,transparent,#000 38%),linear-gradient(transparent,#000 18%);
+  mask-composite:intersect;
+}
+body.light .dragon-drift picture{display:none}
+.tag-comma{display:none}
+body.light .tag-comma{display:inline}
+body.light .dragon-drift .tag-ink{transform:translate(966px,635px) rotate(-21deg) scale(1.24)}
 body.light .showcase,body.light .showcase .scene{background:var(--bg);color:var(--text)}
-body.light .showcase .scene:after{background:linear-gradient(90deg,var(--bg) 2%,#fbf7effa 26%,#fbf7efed 39%,transparent 51%)}
-body.light .showcase:after{background:linear-gradient(180deg,var(--bg),#fbf7eff5 10%,transparent 23%,transparent 83%,var(--bg))}
+body.light .showcase .scene:after{background:none}
+body.light .showcase:after{background:linear-gradient(var(--bg),#fbf7efed 8%,transparent 23%,transparent 87%,var(--bg))}
+body.light :is(.tease-icon,.zd-mystery){background-image:url(art/day-dragon.webp)}
+@media(min-width:2001px){
+  body.light .showcase .dragon-frame{mask-image:linear-gradient(90deg,#000 88%,transparent)}
+}
+@media(max-width:760px){
+  body.light .dragon-drift{width:min(153%,166cqh);background-image:url(art/day-dragon-small.webp)}
+  body.light :is(.tease-icon,.zd-mystery){background-image:url(art/day-dragon-small.webp)}
+  body.light .showcase .dragon-frame{mask-image:linear-gradient(#000 78%,transparent 96%)}
+  body.light .showcase:after{background:linear-gradient(var(--bg) 40px,transparent 112px)}
+}
+@media(max-width:600px) and (orientation:portrait){
+  body.light .dragon-drift{bottom:10%}
+  body.light .showcase .dragon-frame{mask-image:linear-gradient(#000 69%,transparent 89%)}
+}
+@media(orientation:landscape) and (max-width:1050px) and (max-height:500px){
+  body.light .showcase .dragon-frame{width:100%;height:100%;mask-image:none}
+  body.light .dragon-drift{width:min(80%,190cqh)}
+  body.light .showcase:after{background:linear-gradient(var(--bg),transparent 28%,transparent 86%,var(--bg))}
+}
+
 body.light .top.frame,body.light .home-money{color:var(--text)}
 body.light .top .brand svg,body.light .showcase .poster em,body.light .showcase :is(.money-title svg,.money-bookmark svg,.money-recover){color:#ae4509}
 body.light .showcase .intro,body.light #money-price{color:#344057}
@@ -458,15 +488,6 @@ body.light .top .telegram{color:#fff9ed;background:#172339}
   body.light .top nav a:hover,body.light .money-link:hover .money-title{color:#983806}
   body.light .top-tools :is(#themeBtn,.account-trigger):hover,body.light .showcase .secondary:hover{background:#ffedcd;color:#8e3605;border-color:#c98038}
   body.light .top .telegram:hover{background:#31415b}
-}
-@media(max-width:760px){
-  body.light .showcase .dragon-frame{mask-image:linear-gradient(#000 70%,transparent 98%)}
-  body.light .showcase .scene:after{background:linear-gradient(transparent clamp(13.45rem,59vw,17rem),var(--bg) clamp(15.6rem,68vw,19.5rem))}
-  body.light .showcase:after{background:linear-gradient(var(--bg),#fbf7efed 44px,transparent 85px)}
-}
-@media(orientation:landscape) and (max-width:1050px) and (max-height:500px){
-  body.light .showcase .dragon-frame{mask-image:linear-gradient(90deg,transparent,#000 55%)}
-  body.light .showcase .scene:after{background:linear-gradient(90deg,var(--bg) 27%,#fbf7efee 48%,transparent 80%)}
 }
 /* Home header and giveaway preferences */
 .top-tools #themeBtn {
@@ -539,7 +560,7 @@ body.light #settings .sort-btn.on{border-color:currentColor}
 
 </style>
 <script defer src="showcase.js?v=dragon5"></script>
-<meta name="zd-publication" content="8993f26f912d02b1bd2f" data-page="/"><script defer src="/free-games/catalog-live.js?v=1"></script>
+<meta name="zd-publication" content="0e15fd8a6639af8a0520" data-page="/"><script defer src="/free-games/catalog-live.js?v=1"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -594,14 +615,13 @@ body.light #settings .sort-btn.on{border-color:currentColor}
           <!-- Decorative $99.99 stamp on the paper, independent of the visitor's savings. -->
           <svg class="tag-print" viewBox="0 0 1774 887" focusable="false" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <!-- Light theme only: fade the navy backdrop into the page without another image request. -->
-              <filter id="day-ink" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  5.8 1.8 .2 0 -.29"/></filter>
               <path id="tag-nine" fill-rule="evenodd" d="M2 46Q18 44 20 26C10 33 0 27 0 16 0 6 7 0 16 0 27 0 33 7 33 20 33 38 21 49 3 50ZM20.8 21C22 10 20 4 16 4 10 4 11 24 16 24Q19 24 20.8 21Z"/>
               <g id="tag-type">
                 <path d="M-52-16h2v4q4 0 7 2v6h-3q-1-5-5-5c-5 0-5 5 2 8 12 5 7 14-1 14v4h-2v-4q-5 0-8-2V4h3q1 6 6 6c6 0 4-5-2-8-11-5-9-13 1-14Z"/>
                 <use href="#tag-nine" x="-40" y="-25"/>
                 <use href="#tag-nine" x="-5" y="-25"/>
                 <circle cx="32" cy="15" r="3.2"/>
+                <path class="tag-comma" d="M32 15h3q0 6-6 8l-1-2q4-2 4-6Z"/>
                 <g transform="translate(32 -24) scale(.42 .5)"><use href="#tag-nine"/><use href="#tag-nine" x="36"/></g>
                 <path d="M33 6h27v2H33zM38 13h21v1H38z"/>
                 <path d="M-57-31H-6L0-34 6-31H58V-30H6L0-27-6-30H-57ZM-56 30H-32L-28 30.6-27 30H22L25 30.6 27 30H52L55 31 50 31.6H35L34 31 31 31.7H-55Z" opacity=".72"/>
