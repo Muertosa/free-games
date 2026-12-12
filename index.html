@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script data-zd-move>if(self===top&&location.hostname==="muertosa.github.io")location.replace("https://zerodrop.download/"+location.search+location.hash)</script>
-<script src="/free-games/library.js?v=2"></script>
+<script src="/free-games/library.js?v=3"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Раздачи игр на ПК сегодня в Steam и Epic Games | Zero Drop</title>
 <meta name="application-name" content="Zero Drop">
@@ -438,9 +438,43 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
   .money-title{font-size:.92rem}
   #money-price{font-size:.76rem}
 }
+.top .channel-short{display:none}
+@media(min-width:761px) and (max-width:880px), (max-width:365px){
+  .top .channel-full{display:none}
+  .top .channel-short{display:inline}
+}
+.home-account{position:relative;z-index:3}
+.home-account-info{max-width:min(47vw,31rem);border-top:1px solid #e7af693e;padding-top:1rem}
+.home-account h2{color:var(--paper);font:700 clamp(1.38rem,1.9vw,1.76rem)/1.12 Source,Georgia,serif;letter-spacing:-.025em}
+#home-account-copy,#home-account-note{font:400 .98rem/1.48 Golos,Arial,sans-serif;color:#c5ccda}
+#home-account-copy{margin:.45rem 0 .85rem;text-wrap:pretty}
+.home-account-actions{display:flex;align-items:center;gap:.45rem 1.15rem;flex-wrap:wrap}
+.home-account a,.home-account-cta{display:inline-flex;align-items:center;justify-content:center;min-height:44px;gap:.5em;font:650 .96rem/1.2 Golos,Arial,sans-serif}
+.home-account-cta{border:0;border-radius:2rem;padding:.8rem 1.18rem;background:var(--gold);color:#16121b;cursor:pointer}
+.home-account-cta .tg-plane{width:1.12rem;height:1.12rem}
+.home-account-cta:disabled{cursor:wait}
+.home-account-cta[hidden]{display:none}
+.home-browse{color:var(--paper)}
+.home-account .home-channel{min-height:44px;font-size:.86rem;font-weight:500;color:#b8c2d4}
+.home-account a:focus-visible,.home-account button:focus-visible{outline:2px solid #ffe3a8;outline-offset:4px}
+#home-account-note:not(:empty){margin-top:.65rem;color:#ffe1a3}
+@media(hover:hover){
+  .home-account-cta:hover{background:#ffcf80}
+  .home-browse:hover,.home-channel:hover{color:var(--gold);text-decoration:underline;text-underline-offset:.2em}
+}
+@media(max-width:760px){
+  .home-account-info{max-width:29rem}
+  .home-account-actions{gap:.15rem .9rem}
+  .home-account-cta{padding-inline:1rem}
+}
+@media(max-width:760px) and (max-height:700px) and (orientation:portrait){
+  .showcase{padding-top:clamp(10.5rem,48vw,14rem);gap:1rem}
+  .showcase .dragon-frame{height:clamp(13rem,64vw,18rem)}
+  .home-account-info{padding-top:.75rem}
+}
 </style>
 <script defer src="showcase.js?v=dragon5"></script>
-<meta name="zd-publication" content="f9a5e777ab843b845650" data-page="/"><script defer src="/free-games/catalog-live.js?v=1"></script>
+<meta name="zd-publication" content="89b396fceade674e2878" data-page="/"><script defer src="/free-games/catalog-live.js?v=1"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -451,7 +485,7 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
 <header class="top frame">
   <a class="brand" href="#home"><svg aria-hidden="true"><use href="#logo"/></svg>Zero Drop</a>
   <nav aria-label="Разделы сайта"><a href="#games" data-jump="free">Раздачи</a><a href="#calendar">Календарь</a><a href="#games" data-jump="deals">Скидки</a><a href="#games" data-jump="taken">Забрано</a></nav>
-  <a class="telegram" href="https://t.me/+eai5H1pXvK44YmJi" data-channel-link target="_blank" rel="noopener"><i class="tg-plane" aria-hidden="true"></i>Telegram</a>
+  <a class="telegram" href="https://t.me/+eai5H1pXvK44YmJi" data-channel-link target="_blank" rel="noopener" aria-label="Канал раздач в Telegram"><i class="tg-plane" aria-hidden="true"></i><span class="channel-full">Telegram-канал</span><span class="channel-short">Канал</span></a>
 </header>
 <main>
   <section id="home" class="showcase" aria-label="Zero Drop">
@@ -517,13 +551,22 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
           </a>
         </div>
         <p class="poster">Ценник<br><em>сгорел</em></p>
-        <p class="intro">Забирай игры бесплатно в Steam и Epic Games Store. О новых раздачах сообщим в Telegram.</p>
+        <p class="intro">Забирай игры бесплатно в Steam и Epic Games Store.</p>
         <button id="home-transfer" class="money-recover" type="button" hidden>Перенести игры со старого сайта</button>
       </div>
     </div>
-    <div class="frame actions">
-      <a class="primary" target="_blank" rel="noopener" href="https://t.me/+eai5H1pXvK44YmJi" data-channel-link><i class="tg-plane" aria-hidden="true"></i><span><span class="channel-prefix">Раздачи в </span>Telegram</span></a>
-      <a class="secondary" href="#today" data-jump="free">Смотреть игры<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 3v14m-6-6 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></a>
+    <div class="frame home-account">
+      <div class="home-account-info">
+        <h2 id="home-account-title">Сохрани свою коллекцию</h2>
+        <p id="home-account-copy">После входа твои забранные игры и сумма экономии будут доступны на телефоне и компьютере.</p>
+        <div class="home-account-actions">
+          <button type="button" class="home-account-cta" id="home-login" disabled><i class="tg-plane" aria-hidden="true"></i>Войти через Telegram</button>
+          <a class="home-account-cta" id="home-collection" href="#games" data-jump="taken" hidden>Открыть коллекцию <span aria-hidden="true">→</span></a>
+          <a class="home-browse" href="#today" data-jump="free">Смотреть игры <span aria-hidden="true">↓</span></a>
+        </div>
+        <p id="home-account-note" role="status"></p>
+        <a class="home-channel" target="_blank" rel="noopener" href="https://t.me/+eai5H1pXvK44YmJi" data-channel-link>Канал с раздачами <span aria-hidden="true">↗</span></a>
+      </div>
     </div>
   </section>
 

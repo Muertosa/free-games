@@ -149,7 +149,12 @@ assert.match(home, /<div class="frame words">\s*<div id="home-money"[\s\S]*?clas
 assert(!/class="frame switches"|class="scene (rally|pad)"|aria-roledescription="карусель"/.test(home));
 assert(home.includes("scene.classList.toggle('has-savings',!!count)"));
 assert(home.includes('class="money-art"'));
-assert(home.includes('<p class="intro">Забирай игры бесплатно в Steam и Epic Games Store. О новых раздачах сообщим в Telegram.</p>'));
+assert(home.includes('<p class="intro">Забирай игры бесплатно в Steam и Epic Games Store.</p>'));
+const homeHero=home.slice(home.indexOf('id="home"'),home.indexOf('<!--zd:feature-->'));
+assert.match(homeHero,/<button[^>]+id="home-login"[^>]*>.*Войти через Telegram<\/button>/);
+assert.match(homeHero,/<p id="home-account-copy">[^<]*забранные игры и сумма экономии[^<]*на телефоне и компьютере/);
+assert.match(homeHero,/<a[^>]+id="home-collection"[^>]+data-jump="taken"[^>]*>Открыть коллекцию/);
+assert.match(homeHero,/<a[^>]+data-channel-link[^>]*>Канал с раздачами/);
 for(const id of ['home-money','home-amount','home-money-label','home-transfer','savings-amount']){
   assert.equal(home.split('id="'+id+'"').length,2,'Missing or duplicate savings element '+id);
 }

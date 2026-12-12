@@ -26,6 +26,12 @@ if(state!==null||location.hash.startsWith('#tgAuthResult=')){
 window.ZDLibrary=function({get,replace,guest,valid,isTaken,notify}){
   const el=id=>document.getElementById('library-'+id);
   const box=el('box'),login=el('login'),logout=el('logout'),merge=el('merge'),retry=el('retry');
+  const homeLogin=document.getElementById('home-login');
+  const homeCollection=document.getElementById('home-collection');
+  const homeTitle=document.getElementById('home-account-title');
+  const homeCopy=document.getElementById('home-account-copy');
+  const homeNote=document.getElementById('home-account-note');
+  const guestTitle=homeTitle?.textContent,guestCopy=homeCopy?.textContent;
   const signedOut='Войди, чтобы видеть свои игры и сумму экономии на других устройствах.';
   let tag='',revision=-1,baseline={},pending={},busy=false,failed=false,lastCheck=0;
   const dirty=()=>Object.keys(pending).length>0;
@@ -43,6 +49,14 @@ window.ZDLibrary=function({get,replace,guest,valid,isTaken,notify}){
   function show(message){
     el('title').textContent=tag?'Telegram подключён':'Игры на всех устройствах';
     el('note').textContent=message||(tag?(dirty()?'Сохраняем изменения…':'Список и сумма экономии синхронизированы.'):signedOut);
+    if(homeLogin){
+      homeLogin.hidden=!!tag;
+      homeLogin.disabled=busy;
+      homeCollection.hidden=!tag;
+      homeTitle.textContent=tag?'Telegram подключён':guestTitle;
+      homeCopy.textContent=tag?'Чтобы открыть свои игры и посмотреть сумму экономии на другом устройстве, войди там через тот же Telegram.':guestCopy;
+      homeNote.textContent=message||'';
+    }
     login.hidden=!!tag;
     logout.hidden=!tag;
     login.disabled=busy;
@@ -152,6 +166,7 @@ window.ZDLibrary=function({get,replace,guest,valid,isTaken,notify}){
     location.assign('https://oauth.telegram.org/auth?'+params);
   }
   login.onclick=start;
+  if(homeLogin)homeLogin.onclick=start;
   logout.onclick=()=>run('logout');
   retry.onclick=()=>run();
   merge.onclick=()=>{
