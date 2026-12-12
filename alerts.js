@@ -51,7 +51,7 @@ function update(message){
 }
 async function worker(){
   if(!registration){
-    await navigator.serviceWorker.register(new URL('giveaways-sw.js',base),{scope:base.pathname});
+    await navigator.serviceWorker.register(new URL('giveaways-sw.js?v=push2',base),{scope:base.pathname,updateViaCache:'none'});
     registration=await navigator.serviceWorker.ready;
   }
   return registration;

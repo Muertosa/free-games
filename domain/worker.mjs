@@ -19,7 +19,7 @@ const assets=new Set([
   'art/flags-more.svg','art/flags.svg','art/share.jpg','art/telegram.png','art/telegram.svg',
   'art/golostext-cyrillic.woff2','art/golostext-latin.woff2','art/sourceserif4-cyrillic.woff2','art/sourceserif4-latin.woff2'
 ].map(file=>'/'+file));
-const versions=new Set(['1','2','3','4','zd2','controls3','regions1','dragon5','push1']);
+const versions=new Set(['1','2','3','4','zd2','controls3','regions1','dragon5','push1','push2']);
 const security={
   'Strict-Transport-Security':'max-age=31536000',
   'Cross-Origin-Opener-Policy':'same-origin-allow-popups',
@@ -66,7 +66,7 @@ export default {
       return Response.redirect(site+path+url.search,301);
     }
     const upstream=new URL(moderation?rules:source+path.slice(1));
-    const version=url.searchParams.get('v');
+    const version=path==='/giveaways-sw.js'?'push2':url.searchParams.get('v');
     if(!sharedFeed&&!moderation&&!page&&versions.has(version))upstream.searchParams.set('v',version);
     // Collapse publication probes to one upstream URL per 10 s, even when a bot rotates parameters.
     const verify=url.searchParams.get('zd-check'), now=Date.now();

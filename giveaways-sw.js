@@ -1,3 +1,4 @@
+self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
 // The server supplies only campaign data, never a navigation URL.
 self.addEventListener('push',event=>{
   const data=event.data.json();
