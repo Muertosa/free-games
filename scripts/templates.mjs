@@ -55,7 +55,7 @@ export function ratingHtml(game,linkSource=true,showEmpty=false){
   return showEmpty?'<div class="zd-no-rating">Пока нет подтверждённых оценок</div>':'';
 }
 
-const mediaOf=({slug,title,video,videoAudio,poster,cover,appid,shots,regions,store,end,day,url})=>({slug,title,video,videoAudio,poster,cover,appid,shots,regions,store,end,day,url});
+const mediaOf=({slug,title,video,videoAudio,poster,cover,appid,shots,regions,store,end,day,url,keys})=>({slug,title,video,videoAudio,poster,cover,appid,shots,regions,store,end,day,url,keys});
 const regionSlot=g=>g.expired?'':'<div data-zd-regions="'+esc(g.slug)+'"></div>';
 const channel='<a class="zd-btn zd-channel" href="https://t.me/+eai5H1pXvK44YmJi" data-channel-link target="_blank" rel="noopener noreferrer" aria-label="Раздачи в Telegram — канал Zero Drop"><i class="tg-plane" aria-hidden="true"></i>Раздачи в Telegram</a>';
 const link=(g,label='Забрать игру')=>`<a class="zd-btn grab" href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">${label} <span aria-hidden="true">↗</span></a>`;

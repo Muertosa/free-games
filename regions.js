@@ -9,8 +9,8 @@ const label=cc=>({BY:'Беларусь',KG:'Кыргызстан',MD:'Молдо
 const snapshots=JSON.parse(document.getElementById('zd-data').textContent);
 const games=new Map([...snapshots.games,...(snapshots.media||[])].map(g=>[g.slug,g]));
 const choiceKey='zd_region_v1';
-const status={yes:'Есть раздача',no:'Недоступно',unknown:'Нет данных'};
-const symbol={yes:'✓',no:'−',unknown:'?'};
+const status={yes:'Есть раздача',no:'Недоступно',unknown:'Уточнить'};
+const symbol={yes:'✓',no:'−',unknown:''};
 let preferred='',dialog,source;
 try{preferred=localStorage.getItem(choiceKey)||''}catch{}
 if(!countries.includes(preferred))preferred='';
@@ -34,21 +34,27 @@ function info(slot){
 }
 function render(slot){
   const game=info(slot),data=fresh(game);
-  const order=preferred?[preferred,...first.filter(cc=>cc!==preferred)].slice(0,5):first;
-  const note=preferred?status[state(data,preferred)]:data?'Где забрать':'Нет данных';
+  const known=countries.filter(cc=>state(data,cc)!=='unknown'&&cc!==preferred);
+  const order=preferred?[preferred,...known.slice(0,4)]:known.slice(0,5);
+  const note=preferred?status[state(data,preferred)]:data?.yes.length?'Где забрать':
+    data?.no.length?'Ограничения':game.keys?'Условия ключа':data?.kind?'Страны не указаны':'Уточнить в магазине';
+  if(preferred&&state(data,preferred)==='unknown')order.length=1;
   const full=order.map(cc=>label(cc)+' — '+status[state(data,cc)]);
   const button=slot.firstElementChild||document.createElement('button');
   button.type='button';
   button.className='region-bar'+(data?'':' is-neutral')+(preferred?' has-choice':'');
   button.setAttribute('aria-haspopup','dialog');
-  button.setAttribute('aria-label','Страны раздачи '+game.title+'. '+full.join('. ')+'. Открыть все страны');
+  button.setAttribute('aria-label','Страны раздачи '+game.title+'. '+(full.join('. ')||note)+'. Открыть все страны');
   const flags=order.map((cc,i)=>{
     const s=state(data,cc);
-    return '<span class="region-item '+s+'" title="'+escape(full[i])+'">'+flag(cc)+'<i>'+symbol[s]+'</i></span>';
+    return '<span class="region-item '+s+'" title="'+escape(full[i])+'">'+flag(cc)+(symbol[s]?'<i>'+symbol[s]+'</i>':'')+'</span>';
   });
   const text='<span class="region-label">'+note+'</span>';
-  button.innerHTML=(preferred?flags.shift()+text:text)+'<span class="region-flags">'+flags.join('')+'</span>'+
+  const lead=preferred?flags.shift()+text:text;
+  const others=flags.length?'<span class="region-flags">'+flags.join('')+'</span>':'';
+  button.innerHTML=lead+others+
     '<svg class="region-open" aria-hidden="true" viewBox="0 0 20 20"><path d="m7 4 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  if(!others)button.lastElementChild.style.marginLeft='auto';
   if(!button.parentElement)slot.append(button);
   slot.dataset.fresh=data?'1':'0';
 }
@@ -58,7 +64,7 @@ function createPicker(){
   el.className='region-dialog';
   el.setAttribute('aria-labelledby','region-heading');
   el.setAttribute('aria-describedby','region-note');
-  el.innerHTML='<header><div><p id="region-game"></p><h2 id="region-heading">Где забрать игру</h2></div>'+
+  el.innerHTML='<header><div><p id="region-game"></p><h2 id="region-heading">Доступность по странам</h2></div>'+
     '<button type="button" class="region-close" aria-label="Закрыть" autofocus><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 4 12 12M16 4 4 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></header>'+
     '<p id="region-note"></p><input type="search" aria-label="Поиск страны" placeholder="Найти страну" autocomplete="off">'+
     '<p class="region-hint">Выбери страну аккаунта, чтобы видеть её первой на всех карточках.</p>'+
@@ -96,23 +102,43 @@ function fill(filter=''){
     const rows=list.filter(matches).map(cc=>{
       const code=state(data,cc);
       return '<button type="button" data-country="'+cc+'" aria-pressed="'+(cc===preferred)+'">'+flag(cc)+
-        '<span>'+escape(label(cc))+'</span><span class="region-state '+code+'"><i aria-hidden="true">'+symbol[code]+'</i>'+status[code]+'</span></button>';
+        '<span>'+escape(label(cc))+'</span><span class="region-state '+code+'">'+
+        (symbol[code]?'<i aria-hidden="true">'+symbol[code]+'</i>':'')+status[code]+'</span></button>';
     }).join('');
     return rows?'<h3>'+heading+'</h3>'+rows:'';
   };
   const list=dialog.querySelector('.region-list');
-  list.innerHTML=(section('СНГ и соседние страны',countries.slice(0,12))+section('Другие страны',countries.slice(12).sort((a,b)=>label(a).localeCompare(label(b),'ru'))))||
-    '<p>Страны нет в списке. Проверь условия в магазине.</p>';
+  const confirmed=countries.filter(cc=>state(data,cc)!=='unknown');
+  const unknown=countries.filter(cc=>state(data,cc)==='unknown');
+  list.innerHTML=(section('Есть раздача',confirmed.filter(cc=>state(data,cc)==='yes'))+
+    section('Недоступно',confirmed.filter(cc=>state(data,cc)==='no'))+
+    section('Уточни в магазине',unknown))||'<p>Страны нет в списке. Проверь условия в магазине.</p>';
   list.scrollTop=0;
 }
 function syncDialog(){
   const game=info(source),data=fresh(game);
   dialog.dataset.fresh=data?'1':'0';
   dialog.querySelector('#region-game').textContent=game.title;
-  dialog.querySelector('#region-note').textContent=data?
-    ('По данным '+(game.store==='Epic Games'?'Epic Games и EGData':game.store)+' на '+
-      new Date(data.checked).toLocaleString('ru-RU',{timeZone:'Europe/Minsk',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+' МСК. Условия для конкретного аккаунта уточняй в магазине.'):
-    'Магазин не подтвердил доступность этой раздачи по странам. Открой предложение в своём аккаунте для проверки.';
+  const details={
+    library:'На IndieGala есть кнопка «Добавить в библиотеку». Для получения игры войди в аккаунт IndieGala.',
+    sale:'STOVE показывает скидку 100%. Проверь итоговую цену в корзине своего аккаунта.',
+    claim:'На itch.io доступна кнопка «Download or claim». Войди в аккаунт, чтобы добавить игру в библиотеку.',
+    download:'На itch.io игру можно скачать бесплатно через «Download Now». Добавление в библиотеку не подтверждено.',
+    key:'Условия получения ключа задаёт Alienware Arena. Регион активации проверяется отдельно в Steam.'
+  };
+  const time=data?new Date(data.checked).toLocaleString('ru-RU',{timeZone:'Europe/Minsk',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+' МСК':'';
+  let note=details[data?.kind]||'';
+  if(game.keys&&!note)note='Условия получения ключа и страны активации могут различаться. Проверь оба условия у организатора.';
+  if(data?.yes.length||data?.no.length){
+    const provider=game.store==='Epic Games'?'Epic Games и EGData':game.store;
+    note+=(note?' ':'')+'По данным '+provider+' на '+time+'.';
+    if(data.yes.length+data.no.length<countries.length)note+=' Для остальных стран акцию подтвердить не удалось.';
+  }else if(data?.kind){
+    note+=' На странице не найден список стран. Проверено '+time+'.';
+  }else if(!note){
+    note='Не удалось подтвердить условия по странам. Открой предложение в магазине под своим аккаунтом.';
+  }
+  dialog.querySelector('#region-note').textContent=note;
   const go=dialog.querySelector('footer a');
   const url=game.url||source.closest('.gc')?.querySelector('.gc-actions a')?.href;
   go.hidden=!/^https:\/\//i.test(url||'');

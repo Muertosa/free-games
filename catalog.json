@@ -66,7 +66,14 @@
         "score": null,
         "votes": 2
       },
-      "backloggdChecked": "2026-12-12"
+      "backloggdChecked": "2026-12-12",
+      "regions": {
+        "campaign": "v2|gp-3328|1166580|2026-09-25|||IndieGala|https://www.gamerpower.com/open/best-plumber-pc-giveaway",
+        "checked": 1797072626923,
+        "kind": "library",
+        "yes": [],
+        "no": []
+      }
     },
     {
       "title": "Last Room",
@@ -134,7 +141,14 @@
         "score": null,
         "votes": 4
       },
-      "backloggdChecked": "2026-12-12"
+      "backloggdChecked": "2026-12-12",
+      "regions": {
+        "campaign": "v2|gp-3331|1334010|2026-10-19|||IndieGala|https://www.gamerpower.com/open/last-room-pc-giveaway",
+        "checked": 1797072626923,
+        "kind": "library",
+        "yes": [],
+        "no": []
+      }
     },
     {
       "title": "Battle Ram",
@@ -203,7 +217,14 @@
         "votes": 69
       },
       "ratingsChecked": "2026-12-12",
-      "backloggdChecked": "2026-12-12"
+      "backloggdChecked": "2026-12-12",
+      "regions": {
+        "campaign": "v2|gp-3324|1262060|2026-09-02|||IndieGala|https://www.gamerpower.com/open/battle-ram-pc-giveaway",
+        "checked": 1797072626923,
+        "kind": "library",
+        "yes": [],
+        "no": []
+      }
     },
     {
       "title": "GigaBash",
@@ -274,7 +295,14 @@
         "votes": 411
       },
       "ratingsChecked": "2026-12-12",
-      "backloggdChecked": "2026-12-12"
+      "backloggdChecked": "2026-12-12",
+      "regions": {
+        "campaign": "v2|gp-3446|1546400|2026-01-01|||STOVE|https://www.gamerpower.com/open/gigabash-pc-giveaway",
+        "checked": 1797072626923,
+        "kind": "sale",
+        "yes": [],
+        "no": []
+      }
     },
     {
       "title": "Strange Antiquities",
@@ -530,8 +558,8 @@
       "archiveChecked": "2026-12-12",
       "backloggdChecked": "2026-12-12",
       "regions": {
-        "campaign": "gp-3873||2026-12-07|2026-12-14T19:00:00.000Z|julai-03ca17",
-        "checked": 1797070666154,
+        "campaign": "v2|gp-3873||2026-12-07|2026-12-14T19:00:00.000Z|julai-03ca17|Epic Games|https://store.epicgames.com/p/julai-03ca17",
+        "checked": 1797072626923,
         "yes": [],
         "no": [
           "KR"
@@ -588,8 +616,8 @@
       "archiveChecked": "2026-12-12",
       "backloggdChecked": "2026-12-12",
       "regions": {
-        "campaign": "gp-3874||2026-12-07|2026-12-14T19:00:00.000Z|next-game-c139be",
-        "checked": 1797070666154,
+        "campaign": "v2|gp-3874||2026-12-07|2026-12-14T19:00:00.000Z|next-game-c139be|Epic Games|https://store.epicgames.com/p/next-game-c139be",
+        "checked": 1797072626923,
         "yes": [],
         "no": [
           "KR"
@@ -654,7 +682,14 @@
       "criticChecked": "2026-12-10",
       "releaseYear": 2026,
       "ratingsChecked": "2026-12-12",
-      "backloggdChecked": "2026-12-12"
+      "backloggdChecked": "2026-12-12",
+      "regions": {
+        "campaign": "v2|gp-3861|5057050|2026-11-27|2026-12-31||itch.io|https://www.gamerpower.com/open/rulebound-itch-io-giveaway",
+        "checked": 1797072873581,
+        "kind": "claim",
+        "yes": [],
+        "no": []
+      }
     },
     {
       "title": "ANCIENT EVIL",
@@ -715,7 +750,14 @@
       "criticChecked": "2026-12-10",
       "releaseYear": 2021,
       "ratingsChecked": "2026-12-12",
-      "backloggdChecked": "2026-12-12"
+      "backloggdChecked": "2026-12-12",
+      "regions": {
+        "campaign": "v2|gp-3340|1341620|2026-10-26|||IndieGala|https://www.gamerpower.com/open/ancient-evil-pc-giveaway",
+        "checked": 1797072626923,
+        "kind": "library",
+        "yes": [],
+        "no": []
+      }
     },
     {
       "title": "My Darkest Witch",
@@ -779,7 +821,14 @@
         "score": null,
         "votes": 1
       },
-      "backloggdChecked": "2026-12-12"
+      "backloggdChecked": "2026-12-12",
+      "regions": {
+        "campaign": "v2|gp-3346|2207120|2026-10-30|||IndieGala|https://www.gamerpower.com/open/my-darkest-witch-pc-giveaway",
+        "checked": 1797072626923,
+        "kind": "library",
+        "yes": [],
+        "no": []
+      }
     },
     {
       "title": "Wondering Heart",
@@ -953,7 +1002,14 @@
       "criticChecked": "2026-12-10",
       "releaseYear": 2020,
       "ratingsChecked": "2026-12-12",
-      "backloggdChecked": "2026-12-12"
+      "backloggdChecked": "2026-12-12",
+      "regions": {
+        "campaign": "v2|gp-3316|1495670|2026-08-26|||IndieGala|https://www.gamerpower.com/open/leaper-pc-giveaway",
+        "checked": 1797072626923,
+        "kind": "library",
+        "yes": [],
+        "no": []
+      }
     },
     {
       "title": "TTPK",
@@ -993,7 +1049,14 @@
           "image": "https://d2x8kymwjom7h7.cloudfront.net/live/application_no/SGS0104044/studio/Screenshot4_ts_1796028701236.png",
           "thumb": "https://image.onstove.com/200x112/d2x8kymwjom7h7.cloudfront.net/live/application_no/SGS0104044/studio/Screenshot4_ts_1796028701236.png/webp"
         }
-      ]
+      ],
+      "regions": {
+        "campaign": "v2|gp-3878||2026-12-09|2026-12-22||STOVE|https://store.onstove.com/en/games/107166",
+        "checked": 1797072626923,
+        "kind": "sale",
+        "yes": [],
+        "no": []
+      }
     },
     {
       "title": "Dual Chroma: Academy Carols",
@@ -1061,7 +1124,14 @@
         "score": 2.9,
         "votes": 7
       },
-      "backloggdChecked": "2026-12-12"
+      "backloggdChecked": "2026-12-12",
+      "regions": {
+        "campaign": "v2|gp-2204|2299730|2023-01-17|||itch.io|https://www.gamerpower.com/open/dual-chroma-academy-carols-itch-io-giveaway",
+        "checked": 1797072626923,
+        "kind": "download",
+        "yes": [],
+        "no": []
+      }
     },
     {
       "title": "Mysterious House",
@@ -1123,7 +1193,14 @@
       "criticChecked": "2026-12-10",
       "releaseYear": 2021,
       "ratingsChecked": "2026-12-12",
-      "backloggdChecked": "2026-12-12"
+      "backloggdChecked": "2026-12-12",
+      "regions": {
+        "campaign": "v2|gp-3334|1848150|2026-11-27|||IndieGala|https://www.gamerpower.com/open/mysterious-house-pc-giveaway",
+        "checked": 1797072626923,
+        "kind": "library",
+        "yes": [],
+        "no": []
+      }
     },
     {
       "title": "Skull and Bones Deluxe Edition",
@@ -1197,8 +1274,8 @@
       "ratingsChecked": "2026-12-12",
       "backloggdChecked": "2026-12-12",
       "regions": {
-        "campaign": "gp-3879|2853730|2026-12-10|2026-12-17T16:00:00.000Z|skull-and-bones--deluxe-edition",
-        "checked": 1797070666154,
+        "campaign": "v2|gp-3879|2853730|2026-12-10|2026-12-17T16:00:00.000Z|skull-and-bones--deluxe-edition|Epic Games|https://store.epicgames.com/p/skull-and-bones--deluxe-edition",
+        "checked": 1797072626923,
         "yes": [
           "KZ",
           "UZ",
@@ -1311,7 +1388,14 @@
       "genre": [
         "Экшены",
         "Инди"
-      ]
+      ],
+      "regions": {
+        "campaign": "v2|gp-1482|640890|2026-12-11|2027-01-05||itch.io|https://www.gamerpower.com/open/will-glow-the-wisp-itchio",
+        "checked": 1797072626923,
+        "kind": "claim",
+        "yes": [],
+        "no": []
+      }
     }
   ],
   "upcoming": [

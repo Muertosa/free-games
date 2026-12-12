@@ -7,7 +7,8 @@ import {steamTrailer,updateStoreData,updateSteamArchive} from './store-data.mjs'
 import {collect} from './collect.mjs';
 import {readBackloggd,updateBackloggd} from './backloggd.mjs';
 import {steamFacts} from './game-facts.mjs';
-import {countries,updateRegions,steamStatus,territoryStatus} from './regions.mjs';
+import {inspectOffer} from './offer-page.mjs';
+import {countries,updateRegions,steamStatus,territoryStatus,freePrice} from './regions.mjs';
 
 const read=path=>fs.readFileSync(path,'utf8');
 const {validate,testFor}=globalThis.ZDVisibility;
@@ -460,6 +461,23 @@ try{
   assert.equal(steamStatus({...item,purchase_options:[{final_price_in_cents:0}]},now),undefined);
   assert.equal(territoryStatus({countriesWhitelist:['KZ']},'BY'),'no');
   assert.equal(territoryStatus({countriesBlacklist:[]},'BY'),undefined);
+  const freshPrice={offerId:offer,country:'KZ',price:{originalPrice:100,discountPrice:0},
+    updatedAt:new Date(now-60000).toISOString(),appliedRules:[{endDate:new Date(end).toISOString()}]};
+  assert(freePrice(freshPrice,offer,'KZ',now));
+  assert(!freePrice(freshPrice,offer,'BY',now));
+  assert(!freePrice(freshPrice,offer,'KZ',end));
+  assert(!freePrice({...freshPrice,updatedAt:new Date(now-86400000).toISOString()},offer,'KZ',now));
+  const indie={id:'gp-9',store:'IndieGala',title:'Sea Quest',url:'https://freebies.indiegala.com/sea-quest'};
+  const page='<title>Sea Quest - galaFreebies</title><a onclick="loginBeforeAddToLibrary()">ADD TO LIBRARY</a>';
+  const parse=html=>inspectOffer(indie,html,new URL(indie.url));
+  assert.equal(parse(page).kind,'library');
+  assert.equal(parse(page).yes.size,0);
+  assert(!parse(page.replace('Sea Quest','Other Game')));
+  const markup={name:indie.title,offers:{'@type':'Offer',price:0,availability:'https://schema.org/InStock',eligibleRegion:['KZ','BY'],ineligibleRegion:'BY'}};
+  const pageInfo=parse(page+'<script type="application/ld+json">'+JSON.stringify(markup)+'</script>');
+  await updateRegions([indie],now,async()=>null,async()=>pageInfo);
+  assert.deepEqual(indie.regions.yes,['KZ']);
+  assert.deepEqual(indie.regions.no,['BY']);
   const g={store:'Steam',appid:42,id:'st-42'},key={...g,keys:true},epic={title:'Sea Quest',store:'Epic Games',id:'gp-4',url:'https://store.epicgames.com/p/sea-quest'};
   const promo={id:offer,title:'Sea Quest',productSlug:'sea-quest',price:{totalPrice:{discountPrice:0}},
     promotions:{promotionalOffers:[{promotionalOffers:[{startDate:new Date(now).toISOString(),endDate:new Date(end).toISOString(),discountSetting:{discountPercentage:0}}]}]}};
