@@ -76,6 +76,46 @@
     if (!live || policy || !startedGA || !choice?.analytics || window[gaOff]) return;
     try { window.gtag('event',name,params); } catch { /* Analytics must not interrupt site actions. */ }
   }
+  // GA4 deduplicates users across pages. Only signal activity on this domain after consent.
+  let dwellTimer, lastActivity = -Infinity, scrollInput = -Infinity;
+  function eligible() {
+    return live && !policy && startedGA && choice?.analytics && !window[gaOff] &&
+      !document.hidden && document.hasFocus() && !navigator.webdriver;
+  }
+  function activity() {
+    if (!eligible() || performance.now() - lastActivity < 60000) return;
+    lastActivity = performance.now();
+    track('zd_activity', {});
+  }
+  function watchFocus() {
+    clearTimeout(dwellTimer);
+    scrollInput = -Infinity;
+    if (eligible()) dwellTimer = setTimeout(activity, 10000);
+  }
+  window.addEventListener('focus', watchFocus);
+  window.addEventListener('blur', watchFocus);
+  document.addEventListener('visibilitychange', watchFocus);
+  window.addEventListener('pagehide', () => clearTimeout(dwellTimer));
+  function scrollIntent(e) {
+    if (e.isTrusted && eligible()) scrollInput = performance.now();
+  }
+  for (const type of ['wheel','touchmove']) {
+    window.addEventListener(type, scrollIntent, {passive:true});
+  }
+  window.addEventListener('keydown', e => {
+    if (['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key)) scrollIntent(e);
+  });
+  window.addEventListener('scroll', () => {
+    if (performance.now() - scrollInput < 1000) activity();
+  }, {passive:true});
+  document.addEventListener('playing', e => {
+    if (e.isTrusted && e.target.matches?.('.zd-gallery video')) activity();
+  }, true);
+  document.addEventListener('click', e => {
+    if (!e.isTrusted) return;
+    const link = e.target.closest('a[href]');
+    if (link?.origin === location.origin && /^\/games\/[^/]+\/$/.test(link.pathname)) activity();
+  }, true);
   function gameFields(game) {
     if (!game?.slug) return {};
     return {game_slug:game.slug.slice(0,100),game_title:game.title.slice(0,100),game_store:game.store};
@@ -92,6 +132,7 @@
     const telegram = link.hostname === 't.me' && link.hasAttribute('data-channel-link');
     const claim = link.matches('.zd-btn.grab, .hero-cta, #fO .gc-link:not(.dis)') && link.origin !== location.origin;
     if (!telegram && !claim) return;
+    activity();
     const placement = link.closest('header') ? 'header' : link.closest('.showcase') ? 'cover' :
       link.closest('.zd-card-tools') ? 'card' : link.closest('.zd-calendar-tools,.zd-archive') ? 'calendar' :
       link.closest('.zd-follow,.zd-detail') ? 'article' : link.closest('.zd-footer') ? 'footer' : 'info';
@@ -152,6 +193,7 @@
     }
     if (policy) return;
     if (next?.analytics) startAnalytics();
+    watchFocus();
     if (next?.marketing) startMeta();
   }
 
