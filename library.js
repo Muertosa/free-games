@@ -89,11 +89,126 @@ window.ZDLibrary=function(model){
   async function api(action,body){
     const response=await fetch('/api/library/'+action,{method:'POST',credentials:'same-origin',
       headers:{'Content-Type':'application/json','X-ZD-Action':'library'},body:JSON.stringify(body),
-      signal:AbortSignal.timeout(14000),cache:'no-store',redirect:'error'});
+      keepalive:action==='invite',signal:AbortSignal.timeout(14000),cache:'no-store',redirect:'error'});
     const data=await response.json();
     if(!response.ok&&!(response.status===409&&data.games))throw Object.assign(Error('Library'),{status:response.status});
     return {...data,conflict:response.status===409};
   }
+  // A store click must leave the page visible in its original tab on return.
+  const inviteKey='zd.channel.pause',retryKey='zd.channel.retry';
+  const day=86400000;
+  let offer,asking=false,invitation;
+  function muted(){
+    try{return Number(localStorage.getItem(inviteKey))>Date.now()}catch{return true}
+  }
+  function pause(until){
+    try{
+      const prior=Number(localStorage.getItem(inviteKey))||0;
+      if(until>prior)localStorage.setItem(inviteKey,String(until));
+    }catch{}
+  }
+  async function sendChoice(choice,owner){
+    if(!owner)return;
+    const pending=JSON.stringify({choice,owner});
+    try{sessionStorage.setItem(retryKey,pending)}catch{}
+    try{
+      const result=await api('invite',{tag:owner,choice});
+      pause(result.until);
+      if(sessionStorage.getItem(retryKey)===pending)sessionStorage.removeItem(retryKey);
+    }catch{} // Local dismissal survives network failure. Retry in this session.
+  }
+  function retryChoice(){
+    try{
+      const task=JSON.parse(sessionStorage.getItem(retryKey));
+      if(task?.owner===tag&&tag)sendChoice(task.choice,tag);
+    }catch{}
+  }
+  window.addEventListener('online',retryChoice);
+  function promptChannel(price,owner){
+    const dialog=document.createElement('dialog');
+    invitation=dialog;
+    dialog.className='zd-invite';
+    dialog.setAttribute('aria-labelledby','zd-invite-title');
+    dialog.setAttribute('aria-describedby','zd-invite-copy');
+    dialog.innerHTML=`<div class="zd-invite-art"><button type="button" aria-label="Закрыть на 30 дней" data-answer="later">×</button></div>
+      <div class="zd-invite-content">
+        <h2 id="zd-invite-title">Не пропусти следующую раздачу</h2>
+        <p id="zd-invite-copy">В Telegram рассказываем, какие игры можно забрать бесплатно и когда закончится раздача.</p>
+        <a data-channel-link href="https://t.me/+eai5H1pXvK44YmJi" target="_blank" rel="noopener noreferrer" data-answer="visit">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21"><path fill="currentColor" d="M21.9 3.4 18.6 20c-.25 1.17-.92 1.46-1.86.91l-5.01-3.69-2.42 2.33c-.27.26-.49.48-1 .48l.36-5.1L18 6.5c.4-.36-.08-.56-.62-.2L5.85 13.56.9 12c-1.08-.34-1.1-1.08.23-1.6L20.45 3c.9-.33 1.68.23 1.45.4Z"/></svg>Подписаться в Telegram</a>
+        <button type="button" data-answer="never" aria-describedby="zd-invite-hint">Я уже подписан</button>
+        <small id="zd-invite-hint">Больше не показывать это предложение</small>
+        <button type="button" data-answer="later">Может быть позже</button>
+      </div>`;
+    if(Number.isFinite(price)&&price>0){
+      const amount=document.createElement('span');
+      amount.textContent='$'+price.toFixed(2).replace('.',',');
+      dialog.querySelector('h2').replaceChildren('Сегодня можно сэкономить ',amount);
+    }
+    function finish(answer){
+      if(!dialog.open)return;
+      if(answer!=='later'){
+        pause(answer==='never'?Number.MAX_SAFE_INTEGER:Date.now()+90*day);
+        sendChoice(answer,owner);
+      }
+      window.dispatchEvent(new CustomEvent('zd-invite',{detail:answer==='visit'?'visit':'dismiss'}));
+      dialog.close();
+    }
+    dialog.addEventListener('cancel',e=>{e.preventDefault();finish('later')});
+    dialog.addEventListener('click',e=>{
+      const answer=e.target.closest('[data-answer]')?.dataset.answer;
+      if(answer)finish(answer);
+      else if(e.target===dialog)finish('later');
+    });
+    dialog.addEventListener('close',()=>{dialog.remove();invitation=null},{once:true});
+    document.body.append(dialog);
+    dialog.showModal();
+    window.dispatchEvent(new CustomEvent('zd-invite',{detail:'view'}));
+  }
+  function readyForOffer(){
+    return !document.hidden&&document.hasFocus()&&!document.querySelector('dialog[open]')&&!document.fullscreenElement;
+  }
+  async function returned(){
+    if(!offer?.left||!readyForOffer()||asking)return;
+    const current=offer;
+    offer=null;
+    if(muted()||failed||(busy&&!tag)||Date.now()-current.time>2*60*60*1000)return;
+    asking=true;
+    try{
+      const owner=tag;
+      if(owner){
+        const result=await api('invite',{tag:owner,choice:'offer'});
+        if(!result.show){pause(result.until);return}
+      }
+      if(owner!==tag||!readyForOffer()||muted())return;
+      pause(Date.now()+30*day);
+      promptChannel(current.price,owner);
+    }catch{}finally{asking=false}
+  }
+  document.addEventListener('click',e=>{
+    if(!e.isTrusted||e.defaultPrevented||muted()||asking)return;
+    const link=e.target.closest('.zd-btn.grab, .hero-cta, #fO .gc-link:not(.dis)');
+    if(!link||link.protocol!=='https:'||link.origin===location.origin||link.target!=='_blank')return;
+    const area=link.closest('.gc,.feature,.zd-detail');
+    const slug=area?.dataset.gallery||area?.querySelector('[data-gallery]')?.dataset.gallery;
+    const game=window.ZD?.catalog?.find(g=>slug?g.slug===slug:g.url===link.href);
+    if(game?.expired)return;
+    offer={price:game?.worth,time:Date.now(),left:false};
+  });
+  function left(){
+    if(!offer||offer.left)return;
+    if(Date.now()-offer.time<5000)offer.left=true;
+    else offer=null;
+  }
+  window.addEventListener('blur',left);
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)left();
+    else setTimeout(returned,350);
+  });
+  window.addEventListener('focus',()=>setTimeout(returned,350));
+  window.addEventListener('storage',e=>{
+    if(e.key===inviteKey&&muted()){offer=null;invitation?.close()}
+  });
   function local(){
     marked.clear();tag='';revision=-1;pending={};baseline={};
     remember(tag,revision);
@@ -104,6 +219,7 @@ window.ZDLibrary=function(model){
     if(data.tag!==tag){marked.clear();pending={};tag=data.tag}
     revision=data.revision;
     remember(tag,revision);
+    retryChoice();
     if(!data.games||!model)return;
     baseline={};
     for(const [id,g] of Object.entries(data.games)){

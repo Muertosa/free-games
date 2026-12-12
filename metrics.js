@@ -116,6 +116,9 @@
     const link = e.target.closest('a[href]');
     if (link?.origin === location.origin && /^\/games\/[^/]+\/$/.test(link.pathname)) activity();
   }, true);
+  window.addEventListener('zd-invite',({detail})=>{
+    if(detail==='view'||detail==='dismiss')track('channel_offer_'+detail,{placement:'offer'});
+  });
   function gameFields(game) {
     if (!game?.slug) return {};
     return {game_slug:game.slug.slice(0,100),game_title:game.title.slice(0,100),game_store:game.store};
@@ -133,7 +136,7 @@
     const claim = link.matches('.zd-btn.grab, .hero-cta, #fO .gc-link:not(.dis)') && link.origin !== location.origin;
     if (!telegram && !claim) return;
     activity();
-    const placement = link.closest('header') ? 'header' : link.closest('.showcase') ? 'cover' :
+    const placement = link.closest('.zd-invite') ? 'offer' : link.closest('header') ? 'header' : link.closest('.showcase') ? 'cover' :
       link.closest('.zd-card-tools') ? 'card' : link.closest('.zd-calendar-tools,.zd-archive') ? 'calendar' :
       link.closest('.zd-follow,.zd-detail') ? 'article' : link.closest('.zd-footer') ? 'footer' : 'info';
     // A click is not proof of joining the channel or completing a store order.

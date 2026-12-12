@@ -74,7 +74,7 @@ export async function openLibrarySession(space,telegramId){
 
 export async function library(request,env){
   const url=new URL(request.url), action=url.pathname.slice('/api/library/'.length);
-  if(!['session','sync','logout'].includes(action))return error(404);
+  if(!['session','sync','logout','invite'].includes(action))return error(404);
   if(request.method!=='POST')return error(405);
   if(url.origin!==site||url.search||request.headers.get('Origin')!==site||
     request.headers.get('X-ZD-Action')!=='library'||request.headers.get('Content-Type')!=='application/json'||
@@ -99,6 +99,11 @@ export async function library(request,env){
   const payload={};
   if(Number.isSafeInteger(body.revision))payload.revision=body.revision;
   const session=await digest(token);
+  if(action==='invite'){
+    if(body.tag!==session.slice(0,32))return error(409);
+    if(!['offer','visit','never'].includes(body.choice))return error(400);
+    payload.choice=body.choice;
+  }
   if(action==='logout'&&body.tag!==session.slice(0,32))return error(409);
   if(action==='logout'&&body.scope!==undefined){
     if(!['all','erase'].includes(body.scope))return error(400);
@@ -121,6 +126,7 @@ export class GameLibrary {
     this.storage=ctx.storage;
     const sql=this.storage.sql;
     sql.exec('CREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, expires INTEGER NOT NULL)');
+    sql.exec('CREATE TABLE IF NOT EXISTS invite (id INTEGER PRIMARY KEY, until_ms INTEGER NOT NULL)');
     sql.exec('CREATE TABLE IF NOT EXISTS sync_budget (id INTEGER PRIMARY KEY, used INTEGER, expires INTEGER)');
     sql.exec('CREATE TABLE IF NOT EXISTS games (id TEXT PRIMARY KEY, body TEXT NOT NULL)');
     sql.exec('CREATE TABLE IF NOT EXISTS meta (id INTEGER PRIMARY KEY, last_login INTEGER, revision INTEGER)');
@@ -179,6 +185,16 @@ export class GameLibrary {
       return reply({signedIn:true,tag,revision:meta.revision});
     }else{
       if(!active(data.session))return action==='/session'?reply({signedIn:false}):error(401);
+      if(action==='/invite'){
+        // Reserve once per account, including simultaneous returns on two devices.
+        const [row]=sql.exec('SELECT until_ms FROM invite WHERE id=1');
+        const prior=row?.until_ms||0;
+        const show=data.choice==='offer'&&prior<=now;
+        const until=Math.max(prior,data.choice==='never'?Number.MAX_SAFE_INTEGER:
+          data.choice==='visit'?now+90*86400000:show?now+30*86400000:prior);
+        if(until>prior)sql.exec('INSERT OR REPLACE INTO invite VALUES (1,?)',until);
+        return reply({show,until});
+      }
       if(action==='/logout'){
         if(data.scope==='erase'){
           if(data.revision!==meta.revision)return error(409);
@@ -190,6 +206,7 @@ export class GameLibrary {
           }
           this.storage.transactionSync(()=>{
             if(this.backups&&meta.revision>0)sql.exec('INSERT OR REPLACE INTO pending_erasure VALUES (1,?)',now);
+            sql.exec('DELETE FROM invite');
             sql.exec('DELETE FROM games');
             sql.exec('DELETE FROM sync_budget');
             sql.exec('UPDATE meta SET revision=0,last_login=0 WHERE id=1');

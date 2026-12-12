@@ -100,3 +100,46 @@ label.zd-choice{cursor:pointer}
 
 .zd-cookies p a{white-space:nowrap}
 @media(max-width:360px){.zd-cookies p a{white-space:normal}}
+
+/* Subscription offer after returning from a free giveaway. */
+dialog.zd-invite {
+  width:min(394px,calc(100vw - 32px)); max-width:none; max-height:90dvh;
+  margin:auto; padding:0; border:1px solid #344057; border-radius:22px;
+  color:#fff1dc; background:#101a2b; box-shadow:0 24px 80px #0009;
+  font:400 16px/1.45 Golos,Arial,sans-serif; text-align:center; overscroll-behavior:contain;
+}
+dialog.zd-invite::backdrop {background:#020814ba;backdrop-filter:blur(4px)}
+body:has(.zd-invite[open]) {overflow:hidden}
+.zd-invite-art {
+  height:132px;background:linear-gradient(transparent 54%,#101a2b),url("art/dragon-small.webp") center 35%/cover
+}
+.zd-invite button,.zd-invite a {cursor:pointer;font:inherit;color:inherit;min-height:44px;background:none;border:0;padding:0}
+.zd-invite-art button {
+  position:absolute;right:10px;top:10px;background:#081222e8;color:#fff4e2;
+  width:44px;border-radius:50%;font:400 27px/1 Arial,sans-serif
+}
+.zd-invite-content {padding:0 26px 13px}
+.zd-invite-content h2 {margin:0 auto 12px;font:750 27px/1.12 Golos,Arial,sans-serif;letter-spacing:-.03em;text-wrap:balance;color:inherit}
+.zd-invite-content h2 span {color:#ffb955;white-space:nowrap}
+.zd-invite-content p {color:#c3cee0;font-size:15px;line-height:1.45;margin:0 auto 22px;text-wrap:pretty}
+.zd-invite-content a,.zd-invite-content button {display:flex;align-items:center;justify-content:center;gap:8px;width:100%;font-weight:600}
+.zd-invite-content a {color:#0a1322;background:#ffb955;border-radius:14px;min-height:50px;text-decoration:none;padding:6px;box-sizing:border-box}
+.zd-invite-content [data-answer="never"] {margin:9px auto 0}
+.zd-invite-content small {display:block;margin:-6px 0 7px;color:#b5c3d8;font-size:12px}
+.zd-invite-content [data-answer="later"] {font-size:14px;color:#bdcbe0;font-weight:500}
+.zd-invite :is(a,button):focus-visible {outline:3px solid #ffe6ae;outline-offset:2px}
+@media (hover:hover) {
+  .zd-invite a:hover {background:#ffd085}
+  .zd-invite button:hover {color:#ffc775}
+}
+@media(max-width:540px) {
+  dialog.zd-invite {box-sizing:border-box;width:100%;margin:auto 0 0;max-height:95dvh;border-radius:23px 23px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+  .zd-invite-art {height:clamp(74px,15dvh,132px)}
+  .zd-invite-content {padding-inline:clamp(16px,5vw,26px)}
+  .zd-invite-content h2 {font-size:clamp(23px,6.6vw,27px)}
+}
+@media(max-height:520px){.zd-invite-art{height:62px}}
+@media(prefers-reduced-motion:no-preference){
+  .zd-invite[open]{animation:zd-offer-in .19s ease-out}
+  @keyframes zd-offer-in {from{opacity:0;transform:translateY(12px)}}
+}
