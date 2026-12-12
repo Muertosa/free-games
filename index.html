@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script data-zd-move>if(self===top&&location.hostname==="muertosa.github.io")location.replace("https://zerodrop.download/"+location.search+location.hash)</script>
-<script src="/free-games/library.js?v=account5"></script>
+<link rel="preload" as="script" href="/free-games/library.js?v=account5">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Раздачи игр на ПК сегодня в Steam и Epic Games | Zero Drop</title>
 <meta name="application-name" content="Zero Drop">
@@ -15,7 +15,7 @@
 <link rel="preload" as="image" href="art/dragon-small.webp" media="(max-width: 760px)" fetchpriority="high">
 <link rel="preload" as="image" href="art/dragon.webp" media="(min-width: 761px)" fetchpriority="high">
 <link rel="preload" as="style" href="freegamer.css?v=account5">
-<link rel="preload" as="style" href="discovery.css?v=4">
+<link rel="preload" as="style" href="discovery.css?v=mobile1">
 <!-- Favicon -->
 <link rel="icon" type="image/x-icon" href="/free-games/favicon.ico?v=zd2" sizes="16x16 24x24 32x32 48x48 64x64">
 <link rel="icon" type="image/png" sizes="96x96" href="/free-games/favicon-96x96.png?v=zd2">
@@ -289,7 +289,7 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
 }
 </style>
 <link rel="stylesheet" href="freegamer.css?v=account5">
-<link rel="stylesheet" href="discovery.css?v=4">
+<link rel="stylesheet" href="discovery.css?v=mobile1">
 <script defer src="alerts.js?v=push2"></script>
 <style>
   /* Reuse the loaded cover for mystery game thumbnails at either size. */
@@ -648,24 +648,23 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
   </div>
   <div id="secD" style="display:none">
     <div class="controls">
-      <input type="text" class="search-box" id="dS" aria-label="Поиск скидок" placeholder="Поиск скидок Steam и Epic…">
+      <input type="text" class="search-box" id="dS" aria-label="Поиск скидок" placeholder="Поиск игры со скидкой">
       <div class="store-pills">
         <button class="store-pill on-all" data-store="all">🎮 Все (Steam + Epic)</button>
         <button class="store-pill" data-store="steam">🔵 Steam</button>
         <button class="store-pill" data-store="epic">🟣 Epic Games</button>
       </div>
-      <div class="filter-row" id="dFl"></div>
       <div class="deals-extra">
         <div class="range-group">
-          <label>Скидка от:</label>
+          <label for="rMn">Скидка от:</label>
           <input type="range" id="rMn" min="5" max="95" value="50" step="5">
           <span class="range-val" id="rvMn">50%</span>
-          <label>до:</label>
-          <input type="range" id="rMx" min="10" max="100" value="100" step="5">
+          <label for="rMx">До:</label>
+          <input type="range" id="rMx" aria-label="Скидка до" min="10" max="100" value="100" step="5">
           <span class="range-val" id="rvMx">100%</span>
         </div>
         <div class="range-group">
-          <label>Макс. цена:</label>
+          <label for="rPr">Макс. цена:</label>
           <input type="range" id="rPr" min="0" max="60" value="60" step="5">
           <span class="range-val" id="rvPr">Любая</span>
         </div>
@@ -813,6 +812,7 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
   return showEmpty?'<div class="zd-no-rating">Пока нет подтверждённых оценок</div>':'';
 }</script>
 <!--/zd:payload-->
+<script src="/free-games/library.js?v=account5"></script>
 <script data-zd-code>
 (function(){
 'use strict';
@@ -830,7 +830,7 @@ var sec='free',FG=[],DG=[];
 var gameVisible=window.ZDModeration?.visible||function(){return true};
 var nextEpic=null;
 var fTab='active',fFl='all',fSo='stores';
-var dFl='all',dSo='savings',dMn=50,dMx=100,dPr=60,dPg=0,DPP=30;
+var dSo='savings',dMn=50,dMx=100,dPr=60,dPg=0,DPP=30;
 var taken={},theme='dark';
 var dStore='all',dealLimit=300;
 var seen={};
@@ -1658,19 +1658,13 @@ function renD(){
       d.pct>=dMn&&d.pct<=dMx&&(dPr>=60||d.sale<=dPr);
   });
   setCount($('navD'),list.length);
-  var sids={};
-  list.forEach(function(d){sids[d.storeID]=d.storeName});
-  if(!sids[dFl])dFl='all';
-  list=list.filter(d=>(dFl==='all'||d.storeID===dFl)&&d.title.toLowerCase().includes(q));
+  list=list.filter(d=>d.title.toLowerCase().includes(q));
   list.sort(function(a,b){
     if(dSo==='price')return a.sale-b.sale;
     if(dSo==='title')return a.title.localeCompare(b.title,'ru');
     if(dSo==='rating')return (b.rating??-1)-(a.rating??-1)||b.reviews-a.reviews;
     return b.pct-a.pct||a.sale-b.sale;
   });
-  var sfh='<button class="fbtn'+(dFl==='all'?' on':'')+'" data-df="all">Все</button>';
-  Object.keys(sids).forEach(function(id){sfh+='<button class="fbtn'+(dFl===id?' on':'')+'" data-df="'+esc(id)+'">'+esc(sids[id])+'</button>'});
-  $('dFl').innerHTML=sfh;
   document.querySelectorAll('[data-ds]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-ds')===dSo)});
   var sh='<div class="stat-card"><div class="sn">'+list.length+'</div><div class="sl">Скидок</div></div>';
   if(list.length){
@@ -1869,13 +1863,12 @@ document.addEventListener('click',function(e){
         else b.classList.add('on-epic');
       }
     });
-    dFl='all';resetDeals();
+    resetDeals();
     return;
   }
   var ff=e.target.closest('[data-ff]');if(ff){fFl=ff.getAttribute('data-ff');renF();return}
   var fs=e.target.closest('[data-fs]');if(fs){fSo=fs.getAttribute('data-fs');savePr();renF();return}
   var ft=e.target.closest('[data-ft]');if(ft){fTab=ft.getAttribute('data-ft');fFl='all';document.querySelectorAll('.stab').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-ft')===fTab)});renF();renderNextEpic();return}
-  var df=e.target.closest('[data-df]');if(df){dFl=df.getAttribute('data-df');resetDeals();return}
   var ds=e.target.closest('[data-ds]');if(ds){dSo=ds.getAttribute('data-ds');savePr();resetDeals();return}
   var dp=e.target.closest('[data-dp]');if(dp){dPg=parseInt(dp.getAttribute('data-dp'));renD();$('dSt').scrollIntoView({behavior:'smooth',block:'start'});return}
 });
@@ -1975,8 +1968,25 @@ $('bClr').addEventListener('click',function(){
   }
 });
 $('dLM').addEventListener('click',fetchDealsMore);
-window.addEventListener('scroll',function(){$('scrollBtn').classList.toggle('visible',window.scrollY>window.innerHeight*1.6)},{passive:true});
-$('scrollBtn').addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+const backTop=$('scrollBtn'),touchScreen=matchMedia('(max-width:760px),(pointer:coarse)');
+let backTimer;
+function updateBackTop(){
+  const show=window.scrollY>window.innerHeight*1.6;
+  backTop.classList.toggle('visible',show);
+  clearTimeout(backTimer);
+  if(!show||!touchScreen.matches){backTop.classList.remove('blocked');return}
+  backTop.classList.add('blocked');
+  backTimer=setTimeout(function(){
+    const r=backTop.getBoundingClientRect();
+    const occupied=[.15,.5,.85].some(x=>[.15,.5,.85].some(y=>
+      document.elementFromPoint(r.left+x*r.width,r.top+y*r.height)?.closest('button,a,input,label,summary,video,dialog,.zd-gallery')));
+    backTop.classList.toggle('blocked',occupied);
+  },140);
+}
+window.addEventListener('scroll',updateBackTop,{passive:true});
+window.addEventListener('resize',updateBackTop);
+updateBackTop();
+$('scrollBtn').addEventListener('click',function(){window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})});
 
 /* ============================================================
    24. ИНИЦИАЛИЗАЦИЯ

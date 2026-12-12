@@ -374,3 +374,30 @@ html:has(.region-dialog[open]){overflow:hidden}
   .region-dialog:not([open]){display:none}
   .region-list{overflow:visible}
 }
+
+/* Mobile catalog and touch controls */
+@media(max-width:760px),(pointer:coarse){
+  .browse button,.catalog :is(.sort-btn,.fbtn,.stab,.store-pill,.page-btn,.chk,.tool-btn),
+  .zd-tabs button,.jump-date,.zd-thumbs button,.region-bar,.zd-btn{min-height:44px}
+  .catalog .page-btn{min-width:44px}
+  .zd-steps .zd-pick{width:clamp(28px,8.5vw,36px);height:36px}
+  .zd-steps .zd-pick[data-kind=video]{width:40px}
+  .zd-steps .zd-pick[data-kind=video]:after{border-block-width:6px;border-left-width:10px}
+  .feature[data-kind=cover] .zd-steps button{width:28px}
+  .feature[data-kind=cover] .zd-steps{bottom:auto;top:4.45rem;left:1.05rem;right:auto}
+  .scroll-top.visible{width:44px;height:44px;bottom:calc(.5rem + env(safe-area-inset-bottom));right:.5rem}
+  .zd-card-media[data-kind=video] .zd-steps{display:none}
+  .scroll-top.blocked{visibility:hidden;pointer-events:none;transition:none}
+}
+@media(max-width:760px){
+  #secD .store-pills{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+  #secD .store-pill{padding:.35rem .2rem;font-size:.88rem}
+  #secD .store-pill:first-child{grid-column:1/-1}
+  #secD .range-group{display:grid;grid-template-columns:5.3rem minmax(0,1fr) 3rem;gap:.2rem .45rem;margin:0}
+  #secD .range-group input[type=range]{margin:0;width:100%;min-width:0;height:44px;accent-color:var(--gold)}
+  #secD .range-group label,#secD .range-val{font-size:.875rem}
+  #secD .range-val{text-align:right;font-variant-numeric:tabular-nums}
+  #secD .sort-row,#settings .sort-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .catalog .sort-btn{padding:.3rem;font-size:.875rem}
+  .catalog .search-box{font-size:16px}
+}

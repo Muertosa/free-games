@@ -87,7 +87,7 @@ const legal=shared(`<!doctype html>
 <meta name="theme-color" content="#060c17">
 <link rel="icon" href="/free-games/favicon.svg?v=zd2" type="image/svg+xml">
 <link rel="stylesheet" href="/free-games/freegamer.css?v=controls3">
-<link rel="stylesheet" href="/free-games/discovery.css?v=4">
+<link rel="stylesheet" href="/free-games/discovery.css?v=mobile1">
 </head>
 <body class="zd-inside" data-privacy-page>
 ${symbols}
