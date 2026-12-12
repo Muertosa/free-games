@@ -45,7 +45,7 @@ if(refresh||process.argv.includes('--regions'))await updateRegions(games,now);
 const controls='<script defer src="/free-games/regions.js?v=controls4" data-countries="'+countries.join(' ')+'"></script><script id="zd-visibility" type="application/json">'+json(moderation)+'</script><script src="/free-games/visibility.js?v=1"></script><script src="/free-games/moderate.js?v=4"></script>';
 const stamp=spotlight(games,upcoming,now);
 let root=source;
-for(const [k,content] of Object.entries({collection:`<script type="application/ld+json">${json({'@context':'https://schema.org',...collection(stamp.data.games,origin,'Раздачи игр на ПК сегодня')})}</script>`,list:listing(stamp.data.games),feature:`<div class="frame zd-discover" id="today">${stamp.featured}</div>`,calendar:`<div class="frame zd-discover">${stamp.calendar}${hubLinks}</div>`,payload:`<script id="zd-data" type="application/json">${json(stamp.data)}</script><script src="discovery.js?v=account5"></script><script data-zd-code>${ratingHtml.toString()}</script>`})){
+for(const [k,content] of Object.entries({collection:`<script type="application/ld+json">${json({'@context':'https://schema.org',...collection(stamp.data.games,origin,'Раздачи игр на ПК сегодня')})}</script>`,list:listing(stamp.data.games),feature:`<div class="frame zd-discover" id="today">${stamp.featured}</div>`,calendar:`<div class="frame zd-discover">${stamp.calendar}${hubLinks}</div>`,payload:`<script id="zd-data" type="application/json">${json(stamp.data)}</script><script src="discovery.js?v=regions1"></script><script data-zd-code>${ratingHtml.toString()}</script>`})){
   const block=new RegExp('<!--zd:'+k+'-->[\\s\\S]*?<!--/zd:'+k+'-->');
   if(!block.test(root))throw Error('Missing slot '+k);
   root=root.replace(block,()=>`<!--zd:${k}-->\n${content}\n<!--/zd:${k}-->`);
@@ -87,7 +87,7 @@ const legal=shared(`<!doctype html>
 <meta name="theme-color" content="#060c17">
 <link rel="icon" href="/free-games/favicon.svg?v=zd2" type="image/svg+xml">
 <link rel="stylesheet" href="/free-games/freegamer.css?v=controls3">
-<link rel="stylesheet" href="/free-games/discovery.css?v=controls3">
+<link rel="stylesheet" href="/free-games/discovery.css?v=regions1">
 </head>
 <body class="zd-inside" data-privacy-page>
 ${symbols}

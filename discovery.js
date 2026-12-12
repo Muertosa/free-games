@@ -230,13 +230,28 @@ function gallery(root){
   },{passive:false});
   select(0,true);
 }
-document.querySelectorAll('.feature[data-gallery],.zd-inside [data-gallery]').forEach(gallery);
-window.ZD.releaseGrid=container=>{if(playing&&container.contains(playing.stage))unloadVideo()};
+const nearby='IntersectionObserver' in window?new IntersectionObserver(entries=>{
+  for(const entry of entries)if(entry.isIntersecting)mount(entry.target);
+},{rootMargin:'600px 0px'}):null;
+function mount(el){
+  nearby?.unobserve(el);
+  if(el.isConnected)gallery(el);
+}
+function prepare(el){
+  if(nearby&&!el.matches('.feature,.zd-shot'))nearby.observe(el);
+  else mount(el);
+}
+document.addEventListener('focusin',event=>{
+  const el=event.target.closest('.gc,.zd-tile')?.querySelector('[data-gallery]:not(.zd-gallery)');
+  if(el)mount(el);
+});
+document.querySelectorAll('.feature[data-gallery],.zd-inside [data-gallery]').forEach(prepare);
+window.ZD.releaseGrid=container=>{if(nearby)container.querySelectorAll("[data-gallery]").forEach(el=>nearby.unobserve(el));if(playing&&container.contains(playing.stage))unloadVideo()};
 // Keep an active trailer in place when the published list changes.
 window.ZD.renderGrid=(container,html)=>{
   const old=container.querySelector('.games-grid');
   const used=old?.querySelectorAll('.zd-gallery:not([data-frame="0"]),.zd-gallery:focus-within');
-  if(!used?.length)container.innerHTML=html;
+  if(!used?.length){window.ZD.releaseGrid(container);container.innerHTML=html;}
   else{
     const template=make('template');template.innerHTML=html;
     const current=new Map(Array.from(used,el=>[el.dataset.gallery,el.closest('.gc')]));
@@ -260,7 +275,7 @@ window.ZD.renderGrid=(container,html)=>{
       if(!keep.has(item)){window.ZD.releaseGrid(item);item.remove()}
     }
   }
-  container.querySelectorAll('[data-gallery]:not(.zd-gallery)').forEach(gallery);
+  container.querySelectorAll('[data-gallery]:not(.zd-gallery)').forEach(prepare);
   window.ZDRegions?.(container);
 };
 const format=t=>new Date(t).toLocaleString('ru-RU',{timeZone:'Europe/Minsk',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+' МСК';
@@ -304,7 +319,7 @@ window.ZD.applyPublication=(snapshot,roots,moderation)=>{
   window.ZDRegions?.update?.(snapshot);
   window.ZDModeration?.update?.(snapshot,moderation);
   for(const root of roots){
-    root.querySelectorAll('.feature[data-gallery],.zd-tile-media[data-gallery]').forEach(gallery);
+    root.querySelectorAll('.feature[data-gallery],.zd-tile-media[data-gallery]').forEach(prepare);
     window.ZDRegions?.(root);
     if(observer)root.querySelectorAll(observed).forEach(el=>observer.observe(el));
     root.querySelectorAll('[data-events]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.events===filter)));

@@ -401,3 +401,41 @@ html:has(.region-dialog[open]){overflow:hidden}
   .catalog .sort-btn{padding:.3rem;font-size:.875rem}
   .catalog .search-box{font-size:16px}
 }
+
+/* Two-tone keyboard focus remains visible over cover artwork. */
+body :is(a,button,input,select,summary,[tabindex]):focus-visible {
+  outline: 3px solid #ffcc70;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #08101b;
+}
+@media (max-width: 640px) {
+  body input:is([type="search"],[type="text"]) {font-size: max(16px,1rem)}
+}
+
+.catalog-head,.browse {flex-wrap:wrap}
+.zd-catalog-links a,.catalog-head h2 {min-width:0;overflow-wrap:anywhere}
+@media (max-width:640px) {
+  .feature-copy {padding-inline:min(1.05rem,5vw)}
+  .feature-text h2 {font-size:clamp(28px,1.8rem,10vw)}
+  .region-flags {flex-shrink:1;flex-wrap:wrap}
+  .region-bar {flex-wrap:wrap}
+  .catalog-tools {flex-wrap:wrap}
+  .catalog .catalog-tools button {width:clamp(44px,2.75rem,16vw);height:clamp(44px,2.75rem,16vw)}
+}
+
+.zd-agenda,.top {container-type:inline-size}
+.zd-event-name {min-width:0;overflow-wrap:anywhere}
+@container (max-width:16rem) {
+  .zd-event {grid-template-columns:1fr 1fr}
+  .zd-event-name {grid-column:1/-1}
+}
+@container (max-width:46rem) {
+  .top-tools .telegram {width:44px;min-height:44px;padding:0}
+  .top-tools .telegram span {display:none}
+  .top nav {gap:1vw;flex-wrap:wrap}
+}
+.zd-footer .zd-footer-inner {grid-template-columns:minmax(0,1fr)}
+.zd-footer-inner > *,.zd-footer-inner a,.zd-footer-inner button {min-width:0;overflow-wrap:anywhere}
+@media(max-width:640px) {
+  .zd-footer .brand {font-size:min(1.3rem,9vw)}
+}
