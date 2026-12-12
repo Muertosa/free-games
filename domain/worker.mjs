@@ -19,7 +19,7 @@ const assets=new Set([
   'art/flags-more.svg','art/flags.svg','art/share.jpg','art/telegram.png','art/telegram.svg',
   'art/golostext-cyrillic.woff2','art/golostext-latin.woff2','art/sourceserif4-cyrillic.woff2','art/sourceserif4-latin.woff2'
 ].map(file=>'/'+file));
-const versions=new Set(['1','2','3','4','zd2','controls3','regions1','dragon5']);
+const versions=new Set(['1','2','3','4','zd2','controls3','regions1','dragon5','push1']);
 const security={
   'Strict-Transport-Security':'max-age=31536000',
   'Cross-Origin-Opener-Policy':'same-origin-allow-popups',
@@ -45,7 +45,7 @@ const missing=()=>new Response('Страница не найдена',{status:40
 export default {
   async fetch(request,env){
     const url=new URL(request.url);
-    if(url.pathname.startsWith('/api/push/'))return pushApi(request,env);
+    if(url.pathname==='/api/library/sync'&&request.headers.get('X-ZD-Action')==='push')return pushApi(request,env);
     if(url.pathname.startsWith('/api/library/oidc/'))return telegramOidc(request,env);
     if(url.pathname.startsWith('/api/library/'))return library(request,env);
     if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405,headers:{...security,Allow:'GET, HEAD'}});

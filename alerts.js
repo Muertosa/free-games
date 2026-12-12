@@ -98,9 +98,9 @@ async function check(){
   finally{polling=false;if(!busy)update()}
 }
 async function send(action,sub){
-  const r=await fetch('/api/push/'+action,{method:'POST',credentials:'omit',
+  const r=await fetch('/api/library/sync',{method:'POST',credentials:'omit',
     headers:{'Content-Type':'application/json','X-ZD-Action':'push'},
-    body:JSON.stringify(sub),redirect:'error',signal:AbortSignal.timeout(20000)});
+    body:JSON.stringify({action,subscription:sub}),redirect:'error',signal:AbortSignal.timeout(20000)});
   if(!r.ok)throw Error('Push unavailable');
 }
 async function toggle(background){

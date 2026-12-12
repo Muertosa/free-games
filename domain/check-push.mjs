@@ -1,7 +1,8 @@
 import {DatabaseSync} from 'node:sqlite';
 import {createECDH,randomBytes} from 'node:crypto';
 import assert from 'node:assert/strict';
-import {GiveawayPush,pushApi} from './push.mjs';
+import worker from './worker.mjs';
+import {GiveawayPush} from './push.mjs';
 function keys(){
   const k=createECDH('prime256v1');k.generateKeys();
   return {publicKey:k.getPublicKey('base64url'),privateKey:k.getPrivateKey('base64url')};
@@ -15,8 +16,8 @@ env.PUSHES={idFromName:a=>a,get:()=>({fetch:(u,init)=>obj.fetch(new Request(u,in
 const sub={endpoint:'https://fcm.googleapis.com/fcm/send/fixture',keys:{auth:randomBytes(16).toString('base64url'),p256dh:keys().publicKey}};
 const origin='https://zerodrop.download';
 const call=(action,s=sub,from=origin)=>{
-  const body=JSON.stringify(s);
-  return pushApi(new Request(origin+'/api/push/'+action,{method:'POST',body,headers:{
+  const body=JSON.stringify({action,subscription:s});
+  return worker.fetch(new Request(origin+'/api/library/sync',{method:'POST',body,headers:{
     Origin:from,'Content-Type':'application/json','Content-Length':String(body.length),'X-ZD-Action':'push'}}),env);
 };
 let games=[{slug:'test',title:'Test',store:'Steam',published:'2026-01-01'}],status=201;

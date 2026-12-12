@@ -18,7 +18,7 @@ function provider(endpoint){
 }
 export async function pushApi(request,env){
   const u=new URL(request.url);
-  if(u.origin!==site||u.search||!['/api/push/subscribe','/api/push/remove'].includes(u.pathname))return answer(404);
+  if(u.origin!==site||u.search||u.pathname!=='/api/library/sync')return answer(404);
   if(request.method!=='POST')return answer(405);
   if(request.headers.get('Origin')!==site||request.headers.get('X-ZD-Action')!=='push'||
      request.headers.get('Content-Type')!=='application/json')return answer(403);
@@ -26,23 +26,26 @@ export async function pushApi(request,env){
   if(!(await env.PUSH_LIMIT.limit({key:sourceOf(request)})).success)return answer(429);
   const bytes=Number(request.headers.get('Content-Length'));
   if(!bytes||bytes>4096)return answer(413);
-  let sub;
+  let sub,action;
   try{
-    const {endpoint,keys}=await request.json();
+    const body=await request.json();
+    action=body.action;
+    if(action!=='subscribe'&&action!=='remove')return answer(400);
+    const {endpoint,keys}=body.subscription;
     if(!provider(endpoint)||!/^B[\w-]{86}$/.test(keys.p256dh)||!/^[\w-]{22}$/.test(keys.auth))return answer(400);
     const raw=Uint8Array.from(atob(keys.p256dh.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
     await crypto.subtle.importKey('raw',raw,{name:'ECDH',namedCurve:'P-256'},false,[]);
     sub={endpoint,keys:{auth:keys.auth,p256dh:keys.p256dh}};
   }catch{return answer(400)}
   const space=env.PUSHES;
-  return space.get(space.idFromName('giveaways')).fetch('https://push.internal'+u.pathname,{method:'POST',body:JSON.stringify(sub)});
+  return space.get(space.idFromName('giveaways')).fetch('https://push.internal/'+action,{method:'POST',body:JSON.stringify(sub)});
 }
 
 export async function activeGames(now){
   const {origin,testFor,validate}=globalThis.ZDVisibility;
   const get=async url=>{
-    const r=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(10000)});
-    if(!r.ok)throw Error('Feed unavailable');
+    const r=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(10000)});
+    if(!r.ok)throw Error((url.endsWith('/rules')?'rules':'catalog')+'-'+r.status);
     return r.json();
   };
   const [catalog,rules]=await Promise.all([get(source+'catalog.json'),get(origin+'/rules')]);
@@ -83,7 +86,10 @@ export class GiveawayPush {
     }
     const [state]=this.sql.exec('SELECT checked FROM state');
     if(!state||Date.now()-state.checked>=period){
-      try{await this.refresh()}catch{return answer(503)}
+      try{await this.refresh()}catch(e){
+        const code=/^(rules|catalog)-\d{3}$/.test(e.message)?e.message:e.name==='TypeError'?'network':'snapshot';
+        return new Response(null,{status:503,headers:{'X-ZD-Feed':code}});
+      }
     }
     const now=Date.now(),first=now+20000;
     const next=await this.storage.getAlarm();
