@@ -1,14 +1,14 @@
-// Synthetic Telegram signatures. No credentials, real users or network.
+// Synthetic sessions and signed OIDC responses. No credentials, real users or network.
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
-import {createHash,randomBytes,createHmac} from 'node:crypto';
+import {openLibrarySession} from './library.mjs';
+import {createHash} from 'node:crypto';
 import worker,{GameLibrary} from './worker.mjs';
 import {checkOidc} from './check-oidc.mjs';
 const site='https://zerodrop.download';
 const hash=s=>createHash('sha256').update(s).digest('hex');
 const dbs=new Map();
-const key=randomBytes(32);
-const env={LIBRARY_LIMIT:{limit:async()=>({success:true})},TELEGRAM_LOGIN_KEY:key.toString('hex'),TG_LIMIT:{limit:async()=>({success:true})},LIBRARIES:{
+const env={LIBRARY_LIMIT:{limit:async()=>({success:true})},TG_LIMIT:{limit:async()=>({success:true})},LIBRARIES:{
   idFromName:hash,idFromString(id){if(!dbs.has(id))throw Error('unknown namespace');return id},
   get(id){
     if(!dbs.has(id)){
@@ -22,11 +22,6 @@ const env={LIBRARY_LIMIT:{limit:async()=>({success:true})},TELEGRAM_LOGIN_KEY:ke
     return dbs.get(id);
   }
 }};
-const sign=(id,seconds=0)=>{
-  const auth={id,first_name:'Example',auth_date:Math.floor(Date.now()/1000)+seconds};
-  auth.hash=createHmac('sha256',key).update(Object.keys(auth).sort().map(k=>k+'='+auth[k]).join('\n')).digest('hex');
-  return auth;
-};
 const api=async(action,data={},cookie='',headers={})=>{
   const r=await worker.fetch(new Request(site+'/api/library/'+action,{method:'POST',
     headers:{Origin:site,'X-ZD-Action':'library','Content-Type':'application/json',Cookie:cookie,...headers},
@@ -34,20 +29,18 @@ const api=async(action,data={},cookie='',headers={})=>{
   assert.match(r.headers.get('cache-control'),/no-store/);
   return {status:r.status,data:await r.json(),cookie:r.headers.get('set-cookie')||''};
 };
-const login=auth=>api('login',{auth});
-const auth=sign(123,-8);
-assert.equal((await api('login',{auth},'',{Origin:'https://invalid.example'})).status,403);
+const login=async id=>{
+  const r=await openLibrarySession(env.LIBRARIES,id);
+  return {status:r.status,data:await r.json(),cookie:r.headers.get('set-cookie')};
+};
+assert.equal((await api('login',{auth:{}})).status,404);
+assert.equal((await api('session',{},'',{Origin:'https://invalid.example'})).status,403);
 assert.equal((await api('session',{},'',{'Sec-Fetch-Site':'cross-site'})).status,403);
 assert.equal((await api('session')).data.signedIn,false);
-assert.equal((await login({...auth,id:321})).status,401);
-assert.equal((await login(sign(123,-400))).status,401);
-assert.equal((await login(sign(123,80))).status,401);
-assert.equal((await login({...auth,first_name:'X'.repeat(9000)})).status,413);
 assert.equal(dbs.size,0);
-const first=await login(auth),second=await login(sign(123,-4)),other=await login(sign(456));
+const first=await login(123),second=await login(123),other=await login(456);
 assert.equal(first.status,200);assert.equal(second.status,200);assert.equal(other.status,200);
 assert.match(first.cookie,/^__Host-zd-library=.+; Path=\/; Secure; HttpOnly; SameSite=Strict; Max-Age=2592000$/);
-assert.equal((await login(auth)).status,409);
 assert(!JSON.stringify(first.data).includes('Example'));
 const session=s=>api('session',{},s.cookie.split(';')[0]);
 const patch=(s,changes,revision=0)=>api('sync',{tag:s.data.tag,revision,changes},s.cookie.split(';')[0]);
@@ -92,7 +85,7 @@ try{
   const now=realNow();Date.now=()=>now+61000;
   assert.equal((await patch(other,overLimit,2)).status,200);
 }finally{Date.now=realNow}
-await checkOidc({env,login,sign,patch,session});
+await checkOidc({env,login,patch,session});
 let deniedKey;
 env.LIBRARY_LIMIT.limit=async({key})=>{deniedKey=key;return {success:false}};
 const burst=await raw(second.cookie,'{',{'cf-connecting-ip':'2001:db8::1','x-forwarded-for':'192.0.2.8'});
@@ -101,5 +94,6 @@ assert.equal(deniedKey,'sync:2001:db8:0:0');
 assert.equal((await session(second)).status,429);
 console.log('OK: anonymous and revoked sessions before parsing, chunk limits, duplicate writes, atomic limits and retry.');
 env.TG_LIMIT.limit=async()=>({success:false});
-assert.equal((await login(sign(555))).status,429);
-console.log('OK: signed Telegram login, replay, age, origin, limits, session isolation, two devices, conflicts, removal, logout.');
+env.TELEGRAM_OIDC_CLIENT_SECRET='fixture';
+assert.equal((await worker.fetch(new Request(site+'/api/library/oidc/begin',{headers:{'X-ZD-Action':'library','X-ZD-Section':'account'}}),env)).status,429);
+console.log('OK: Telegram OIDC, expiry, origin, limits, session isolation, two devices, conflicts, removal, logout.');

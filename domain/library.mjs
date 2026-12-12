@@ -1,12 +1,9 @@
-// Only the Telegram Login Widget verification digest belongs in this Worker.
-// Keep bot credentials, Telegram profiles and the raw session cookie out of storage.
-import {register} from './backup.mjs';
+// Store only opaque session digests and collection data.
 import {sourceOf} from './network.mjs';
 const site='https://zerodrop.download';
 const cookieName='__Host-zd-library', lifetime=30*86400;
 const encoder=new TextEncoder();
 const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
-const bytes=hex=>Uint8Array.from(hex.match(/../g),s=>parseInt(s,16));
 const digest=async text=>hex(await crypto.subtle.digest('SHA-256',encoder.encode(text)));
 const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const gameId=/^(?:gp|st|ep|gog)-[a-zA-Z0-9_-]{1,100}$/;
@@ -23,18 +20,6 @@ function setSession(response,value){
   return response;
 }
 
-async function verified(auth,key){
-  if(!object(auth)||typeof auth.hash!=='string'||!/^[0-9a-f]{64}$/.test(auth.hash)||!Number.isSafeInteger(auth.id)||auth.id<=0||
-     !Number.isSafeInteger(auth.auth_date)||!Number.isSafeInteger(auth.auth_date*1000))return false;
-  const age=Date.now()-auth.auth_date*1000;
-  if(age>300000||age< -30000)return false;
-  const fields=Object.keys(auth).filter(k=>k!=='hash').sort();
-  if(fields.some(k=>!['id','auth_date','first_name','last_name','username','photo_url'].includes(k)||
-     (!['id','auth_date'].includes(k)&&(typeof auth[k]!=='string'||/[\r\n]/.test(auth[k])))))return false;
-  const input=fields.map(k=>k+'='+auth[k]).join('\n');
-  const secret=await crypto.subtle.importKey('raw',bytes(key),{name:'HMAC',hash:'SHA-256'},false,['verify']);
-  return crypto.subtle.verify('HMAC',secret,bytes(auth.hash),encoder.encode(input));
-}
 function link(value,fallback){
   if(typeof value!=='string'||value.length>2048||!/^https:\/\//i.test(value))return fallback;
   try{const u=new URL(value);if(!u.username&&!u.password)return u.href}catch{}
@@ -75,13 +60,12 @@ async function readBody(request,max){
   return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data.subarray(0,used)));
 }
 
-export async function openLibrarySession(space,telegramId,widgetDate){
+export async function openLibrarySession(space,telegramId){
   const id=space.idFromName('tg:'+telegramId);
   const token=hex(crypto.getRandomValues(new Uint8Array(32)));
   const session=await digest(token);
-  const path=widgetDate===undefined?'oidc-login':'login';
-  const result=await space.get(id).fetch('https://library.internal/'+path,{
-    method:'POST',body:JSON.stringify({session,date:widgetDate})});
+  const result=await space.get(id).fetch('https://library.internal/oidc-login',{
+    method:'POST',body:JSON.stringify({session})});
   const response=new Response(result.body,{status:result.status,headers:new Headers(result.headers)});
   if(response.ok)setSession(response,id.toString()+'.'+token);
   return response;
@@ -89,38 +73,30 @@ export async function openLibrarySession(space,telegramId,widgetDate){
 
 export async function library(request,env){
   const url=new URL(request.url), action=url.pathname.slice('/api/library/'.length);
-  if(!['login','session','sync','logout'].includes(action))return error(404);
+  if(!['session','sync','logout'].includes(action))return error(404);
   if(request.method!=='POST')return error(405);
   if(url.origin!==site||url.search||request.headers.get('Origin')!==site||
     request.headers.get('X-ZD-Action')!=='library'||request.headers.get('Content-Type')!=='application/json'||
     (request.headers.has('Sec-Fetch-Site')&&request.headers.get('Sec-Fetch-Site')!=='same-origin'))return error(403);
-  const login=action==='login', space=env.LIBRARIES;
-  const ip=sourceOf(request), limit=login?env.TG_LIMIT:env.LIBRARY_LIMIT;
-  if(!(await limit.limit({key:action+':'+ip})).success)return error(429);
-  let id, token;
-  if(login){
-    if(!/^[a-f0-9]{64}$/.test(env.TELEGRAM_LOGIN_KEY||''))return error(503);
-  }else{
-    const cookie=request.headers.get('Cookie')?.split(/;\s*/).find(s=>s.startsWith(cookieName+'='));
-    const pair=cookie?.slice(cookieName.length+1).match(/^([a-f0-9]{64})\.([a-f0-9]{64})$/);
-    if(pair){try{id=space.idFromString(pair[1]);token=pair[2]}catch{}}
-    if(!id)return action==='session'?reply({signedIn:false}):error(401);
-    if(action==='sync'){
-      if(Number(request.headers.get('Content-Length'))>maxChanges)return error(413);
-      // The account object verifies the actual session before buffering or decoding a list.
-      return space.get(id).fetch('https://library.internal/sync',{method:'POST',
-        headers:{'X-ZD-Session':await digest(token)},body:request.body,duplex:'half'});
-    }
+  const space=env.LIBRARIES;
+  if(!(await env.LIBRARY_LIMIT.limit({key:action+':'+sourceOf(request)})).success)return error(429);
+  let id,token;
+  const cookie=request.headers.get('Cookie')?.split(/;\s*/).find(s=>s.startsWith(cookieName+'='));
+  const pair=cookie?.slice(cookieName.length+1).match(/^([a-f0-9]{64})\.([a-f0-9]{64})$/);
+  if(pair){try{id=space.idFromString(pair[1]);token=pair[2]}catch{}}
+  if(!id)return action==='session'?reply({signedIn:false}):error(401);
+  if(action==='sync'){
+    if(Number(request.headers.get('Content-Length'))>maxChanges)return error(413);
+    // The account object verifies the actual session before buffering or decoding a list.
+    return space.get(id).fetch('https://library.internal/sync',{method:'POST',
+      headers:{'X-ZD-Session':await digest(token)},body:request.body,duplex:'half'});
   }
   let body;
   try{body=await readBody(request,8192)}catch{return error(400)}
   if(body===null)return error(413);
   if(!object(body))return error(400);
   const payload={};
-  if(login){
-    if(!await verified(body.auth,env.TELEGRAM_LOGIN_KEY))return error(401);
-    return openLibrarySession(space,body.auth.id,body.auth.auth_date);
-  }else if(Number.isSafeInteger(body.revision))payload.revision=body.revision;
+  if(Number.isSafeInteger(body.revision))payload.revision=body.revision;
   const session=await digest(token);
   if(action==='logout'&&body.tag!==session.slice(0,32))return error(409);
   if(action==='session'&&body.tag!==session.slice(0,32))delete payload.revision;
@@ -174,16 +150,14 @@ export class GameLibrary {
     }else data=await request.json();
     // Check expiry and revocation again after reading a possibly slow request stream.
     const now=Date.now(), tag=data.session.slice(0,32);
-    const [meta]=sql.exec('SELECT last_login, revision FROM meta WHERE id=1');
-    if(action==='/login'||action==='/oidc-login'){
-      if(action==='/login'&&data.date<=meta.last_login)return error(409);
+    const [meta]=sql.exec('SELECT revision FROM meta WHERE id=1');
+    if(action==='/oidc-login'){
       this.storage.transactionSync(()=>{
-        if(action==='/login')sql.exec('UPDATE meta SET last_login=? WHERE id=1',data.date);
         sql.exec('DELETE FROM sessions WHERE expires<=?',now);
         sql.exec('INSERT INTO sessions VALUES (?,?)',data.session,now+lifetime*1000);
         sql.exec('DELETE FROM sessions WHERE digest IN (SELECT digest FROM sessions ORDER BY expires DESC LIMIT -1 OFFSET 20)');
       });
-      if(action==='/oidc-login')return reply({signedIn:true,tag,revision:meta.revision});
+      return reply({signedIn:true,tag,revision:meta.revision});
     }else{
       if(!active(data.session))return action==='/session'?reply({signedIn:false}):error(401);
       if(action==='/logout'){

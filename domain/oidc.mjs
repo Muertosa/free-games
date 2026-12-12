@@ -16,8 +16,8 @@ const headers={'Cache-Control':'private, no-store','Referrer-Policy':'no-referre
 const json=(value,status=200)=>Response.json(value,{status,headers});
 const error=status=>json({error:status},status);
 
-function back(section,success,clear=false){
-  const location=site+'/#zd-oidc-'+section+(success?'':'-retry');
+function back(section,success,clear=false,reason='retry'){
+  const location=site+'/#zd-oidc-'+section+(success?'':'-'+reason);
   const response=new Response(null,{status:303,headers:{...headers,Location:location}});
   if(clear)response.headers.append('Set-Cookie',cookieName+'='+cookieAttrs+'; Max-Age=0');
   return response;
@@ -30,7 +30,7 @@ async function begin(request,env){
      request.headers.get('X-ZD-Action')!=='library')return error(403);
   const section=request.headers.get('X-ZD-Section');
   if(section!=='account'&&section!=='games')return error(400);
-  if(!env.TELEGRAM_OIDC_CLIENT_SECRET)return json({method:'widget'});
+  if(!env.TELEGRAM_OIDC_CLIENT_SECRET)return error(503);
   if(!(await env.TG_LIMIT.limit({key:'oidc-start:'+sourceOf(request)})).success)return error(429);
   const state=oauth.generateRandomState(),verifier=oauth.generateRandomCodeVerifier(),nonce=oauth.generateRandomNonce();
   const url=new URL(server.authorization_endpoint);
@@ -46,11 +46,13 @@ async function complete(request,url,env){
   if(request.method!=='GET')return error(405);
   const cookie=request.headers.get('Cookie')?.split(/;\s*/).find(item=>item.startsWith(cookieName+'='));
   const values=cookie?.slice(cookieName.length+1).match(/^([\w-]{43})\.([\w-]{43})\.([\w-]{43})\.(account|games)\.(\d{13})$/);
-  if(!env.TELEGRAM_OIDC_CLIENT_SECRET||!values||url.search.length>8192)return back('account',false);
+  if(!values)return back('account',false,false,'missing');
+  if(!env.TELEGRAM_OIDC_CLIENT_SECRET||url.search.length>8192)return back('account',false);
   const [,state,verifier,nonce,section,time]=values;
   if(url.searchParams.get('state')!==state)return back('account',false);
   const age=Date.now()-Number(time);
-  if(age<0||age>ttl*1000||url.searchParams.has('error'))return back(section,false,true);
+  if(age>=ttl*1000)return back(section,false,true,'expired');
+  if(age<0||url.searchParams.has('error'))return back(section,false,true);
   if(!(await env.TG_LIMIT.limit({key:'oidc-return:'+sourceOf(request)})).success)return back(section,false,true);
   let id;
   try{
@@ -60,7 +62,9 @@ async function complete(request,url,env){
     const result=await oauth.processAuthorizationCodeResponse(server,client,tokenResponse,{expectedNonce:nonce,requireIdToken:true});
     await oauth.validateApplicationLevelSignature(server,tokenResponse,{signal:AbortSignal.timeout(10000)});
     // The pairwise OIDC subject can differ from the Telegram ID used by existing lists.
-    id=oauth.getValidatedIdTokenClaims(result)?.id;
+    const claims=oauth.getValidatedIdTokenClaims(result);
+    if(!claims||claims.exp*1000<=Date.now()||Date.now()-Number(time)>=ttl*1000)return back(section,false,true,'expired');
+    id=claims.id;
     if(typeof id==='string'&&/^[1-9]\d{0,15}$/.test(id))id=Number(id);
     if(!Number.isSafeInteger(id)||id<=0)return back(section,false,true);
   }catch{return back(section,false,true)}

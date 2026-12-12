@@ -1,34 +1,9 @@
-// Telegram returns a signed result in the fragment in full-page mode.
-// Remove it before optional scripts run. Accept only a login started in this tab.
+// Telegram returns only a status marker. The server verifies the session.
 (()=>{
 if(window!==top||location.origin!=='https://zerodrop.download')return;
-const stateKey='zd.telegram.start';
-const state=new URLSearchParams(location.search).get('zd-login');
-let returned=false,headerReturn=true,proof=null;
-const oidcReturn=/^#zd-oidc-(account|games)(-retry)?$/.exec(location.hash);
-if(oidcReturn){
-  returned=true;headerReturn=oidcReturn[1]==='account';
-  history.replaceState(null,'',headerReturn?'/':'/#games');
-}
-if(state!==null||location.hash.startsWith('#tgAuthResult=')){
-  returned=true;
-  const fragment=location.hash;
-  history.replaceState(null,'','/');
-  try{
-    const start=JSON.parse(sessionStorage.getItem(stateKey));
-    sessionStorage.removeItem(stateKey);
-    if(start&&start.state===state)headerReturn=start.header===true;
-    if(start&&start.state===state&&Date.now()-start.at<600000&&fragment.startsWith('#tgAuthResult=')&&fragment.length<12000){
-      const encoded=decodeURIComponent(fragment.slice('#tgAuthResult='.length)).replace(/-/g,'+').replace(/_/g,'/');
-      const data=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))));
-      if(data&&typeof data==='object'&&!Array.isArray(data)){
-        for(const name of ['id','auth_date'])if(typeof data[name]==='string'&&/^[1-9]\d{0,15}$/.test(data[name]))data[name]=Number(data[name]);
-        proof=data;
-      }
-    }
-  }catch{}
-  if(!headerReturn)history.replaceState(null,'','/#games');
-}
+const oidcReturn=/^#zd-oidc-(account|games)(?:-(retry|expired|missing))?$/.exec(location.hash);
+const headerReturn=oidcReturn?.[1]==='account';
+if(oidcReturn)history.replaceState(null,'',headerReturn?'/':'/#games');
 // Keep the guest list separate. The signed-in account lives on the server.
 window.ZDLibrary=function(model){
   const {get,replace,guest,valid,isTaken,notify}=model||{};
@@ -127,11 +102,11 @@ window.ZDLibrary=function(model){
     }
     replace(next);
   }
-  async function run(action='session',auth){
+  async function run(action='session'){
     if(busy)return;
     busy=true;failed=false;
     if(action==='session'&&dirty())action='sync';
-    show(action==='login'?'Проверяем вход…':action==='logout'?'Завершаем сеанс…':undefined);
+    show(action==='logout'?'Завершаем сеанс…':undefined);
     let message,again=false;
     try{
       if(action==='sync'){
@@ -142,11 +117,6 @@ window.ZDLibrary=function(model){
           channel?.postMessage('updated');
         }
         apply(data);
-      }else if(action==='login'){
-        const data=await api('login',{auth});
-        const check=await api('session',{});
-        if(!check.signedIn||check.tag!==data.tag)throw Error('Cookies blocked');
-        apply(check);channel?.postMessage('changed');
       }else if(action==='logout'){
         await api('logout',{tag});
         local();channel?.postMessage('changed');
@@ -157,12 +127,7 @@ window.ZDLibrary=function(model){
       again=dirty();
     }catch(error){
       lastCheck=Date.now();
-      if(action==='login'){
-        message=error.status===401?'Подпись Telegram не прошла проверку. Повтори вход.':
-          error.status===409?'Это подтверждение уже использовано. Повтори вход.':
-          error.status===429?'Слишком много попыток. Попробуй через минуту.':
-          'Не удалось подтвердить вход. Проверь, разрешены ли cookie сайта, и войди ещё раз.';
-      }else if(error.status===401||error.status===409){
+      if(error.status===401||error.status===409){
         local();message='Сеанс изменился. Проверяем вход…';again=true;
       }else{
         failed=true;
@@ -197,22 +162,12 @@ window.ZDLibrary=function(model){
       const response=await fetch('/api/library/oidc/begin',{method:'GET',credentials:'same-origin',cache:'no-store',
         redirect:'error',signal:AbortSignal.timeout(10000),
         headers:{'X-ZD-Action':'library','X-ZD-Section':header?'account':'games'}});
-      if(!response.ok&&response.status!==404)throw Error('Login unavailable');
-      const data=response.status===404?{method:'widget'}:await response.json();
-      if(data.method==='oidc'){
-        const url=new URL(data.url);
-        if(url.origin!=='https://oauth.telegram.org'||url.pathname!=='/auth')throw Error('Invalid login URL');
-        busy=false;show();location.assign(url.href);return;
-      }
-      if(data.method!=='widget')throw Error('Unknown login method');
-    }catch{busy=false;show('Не удалось начать вход. Попробуй ещё раз.');return}
-    busy=false;show();
-    const state=crypto.randomUUID();
-    try{sessionStorage.setItem(stateKey,JSON.stringify({state,at:Date.now(),header}))}
-    catch{show('Разреши сохранение данных сайта в браузере для входа.');return}
-    const params=new URLSearchParams({bot_id:'8642250279',origin:location.origin,lang:'ru',embed:'0',
-      return_to:location.origin+'/?zd-login='+state});
-    location.assign('https://oauth.telegram.org/auth?'+params);
+      if(!response.ok)throw Error('Login unavailable');
+      const data=await response.json();
+      const url=new URL(data.url);
+      if(data.method!=='oidc'||url.origin!=='https://oauth.telegram.org'||url.pathname!=='/auth')throw Error('Invalid login URL');
+      busy=false;show();location.assign(url.href);
+    }catch{busy=false;show('Не удалось начать вход. Попробуй ещё раз.')}
   }
   function mergeGuest(){
     if(!model||!tag||busy)return;
@@ -244,17 +199,21 @@ window.ZDLibrary=function(model){
   document.addEventListener('visibilitychange',()=>{if(tag||Date.now()-lastCheck>60000)refresh()});
   window.addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue=''}});
   if(box)setInterval(()=>{if(tag&&!box.hidden&&!failed&&Date.now()-lastCheck>25000)refresh()},30000);
-  if(returned){
+  if(oidcReturn){
     queueMicrotask(()=>{
       if(headerReturn&&dialog)dialog.showModal();
       else{
         document.querySelector('header [data-jump="taken"]')?.click();
         document.getElementById('games')?.scrollIntoView();
       }
-      if(oidcReturn){
-        run().then(()=>{if(!tag&&!failed)show('Вход через Telegram не завершён. Попробуй ещё раз.')});
-      }else if(proof){run('login',proof);proof=null}
-      else run().then(()=>{if(!tag&&!failed)show('Telegram не передал подтверждение. Повтори вход из этой вкладки.')});
+      run().then(()=>{
+        if(tag){channel?.postMessage('changed');return}
+        if(failed)return;
+        const reason=oidcReturn[2];
+        show(reason==='expired'?'Прошло 10 минут. Начни вход через Telegram заново.':
+          reason==='missing'?'Запрос истёк или открылся в другом браузере. Начни вход заново в этом браузере.':
+          'Вход через Telegram не завершён. Попробуй ещё раз.');
+      });
     });
   }else run();
   return {save,active:()=>!!tag,visible(on){
