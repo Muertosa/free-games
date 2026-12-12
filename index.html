@@ -440,28 +440,32 @@ body.light .seo-details{background:#fff;box-shadow:0 2px 10px rgba(0,0,0,0.04)}
   #money-price{font-size:.76rem}
 }
 
-/* The light artwork already includes the printed price. */
+/* The light artwork and price share a 1774 × 887 coordinate system. */
 body.light .showcase .dragon-frame{container-type:size;mask-image:none}
 body.light .dragon-drift{
   inset:auto 0 0 auto;width:min(87%,202cqh);height:auto;aspect-ratio:2;
-  background:url(art/day-mimic.webp) center/100% 100% no-repeat;
+  background:url(art/mimic-gold.webp) center/100% 100% no-repeat;
   mask-image:linear-gradient(90deg,transparent,#000 38%),linear-gradient(transparent,#000 18%);
   mask-composite:intersect;
 }
-body.light .dragon-drift :is(picture,.tag-print){display:none}
+body.light .dragon-drift picture{display:none}
+body.light .dragon-drift .tag-print{display:block;position:absolute;inset:0;width:100%;height:100%;transform:none}
+body.light .dragon-drift .tag-ink{transform:translate(951px,607px) rotate(-17deg) scale(2.42)}
+.mimic-ornament{display:none}
+body.light .mimic-ornament{display:inline}
 @media(min-width:761px){
   body.light .dragon-drift{right:-7%}
 }
 body.light .showcase,body.light .showcase .scene{background:var(--bg);color:var(--text)}
 body.light .showcase .scene:after{background:none}
 body.light .showcase:after{background:linear-gradient(var(--bg),#fbf7efed 8%,transparent 23%,transparent 87%,var(--bg))}
-body.light :is(.tease-icon,.zd-mystery){background-image:url(art/day-mimic.webp)}
+body.light :is(.tease-icon,.zd-mystery){background-image:url(art/mimic-gold.webp)}
 @media(min-width:2001px){
   body.light .showcase .dragon-frame{mask-image:linear-gradient(90deg,#000 88%,transparent)}
 }
 @media(max-width:760px){
-  body.light .dragon-drift{width:min(153%,166cqh);background-image:url(art/day-mimic-small.webp)}
-  body.light :is(.tease-icon,.zd-mystery){background-image:url(art/day-mimic-small.webp)}
+  body.light .dragon-drift{width:min(153%,166cqh);background-image:url(art/mimic-gold-small.webp)}
+  body.light :is(.tease-icon,.zd-mystery){background-image:url(art/mimic-gold-small.webp)}
   body.light .showcase .dragon-frame{mask-image:linear-gradient(#000 78%,transparent 96%)}
   body.light .showcase:after{background:linear-gradient(var(--bg) 40px,transparent 112px)}
 }
@@ -560,7 +564,7 @@ body.light #settings .sort-btn.on{border-color:currentColor}
 
 </style>
 <script defer src="showcase.js?v=dragon5"></script>
-<meta name="zd-publication" content="874464ebc84c343a9ec9" data-page="/"><script defer src="/free-games/catalog-live.js?v=1"></script>
+<meta name="zd-publication" content="b6825bb290c2ea3d4b98" data-page="/"><script defer src="/free-games/catalog-live.js?v=1"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -640,6 +644,7 @@ body.light #settings .sort-btn.on{border-color:currentColor}
             <g class="tag-ink" transform="translate(1011 637) rotate(-21)">
               <g mask="url(#tag-wear)">
                 <use href="#tag-type" fill="#431b0d" opacity=".94"/>
+                <path class="mimic-ornament" fill="#612608" d="M32 15h3q0 6-6 8l-1-2q4-2 4-6ZM43 19l3-5 3 5-3 5ZM39 17l2 2-2 2-2-2ZM53 17l2 2-2 2-2-2Z"/>
                 <g mask="url(#tag-cut)">
                   <path class="tag-scorch" fill="url(#tag-heat)" d="M-61 28l11-3 2 2 9-5 4 2 3-4 4 2 8-8-1 6 4-2 5 6 8-2 4-4 3 2 1-4 5-3 5 3 4-5-1 5 7-4 2 2 4-5 8-3 3 3 4-5 1 2 4-2 3-7 3 1 6-8v58H-61Z"/>
                 </g>

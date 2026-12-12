@@ -87,7 +87,7 @@ block='asset';assert.equal((await get('metrics.js')).status,429);
 assert.equal(calls.length,0);
 assert.deepEqual(hits.map(x=>x.key),['page:2001:db8:0:0','page:2001:db8:0:0','rules:2001:db8:0:0','asset:unknown']);
 block='';
-for(const path of ['library.js?v=2','metrics.js?v=3','giveaways-sw.js','art/flags.svg','art/day-mimic.webp','art/day-mimic-small.webp','art/day-dragon.webp','art/day-dragon-small.webp','art/dragon-small.webp','vendor/hls.min.js']){
+for(const path of ['library.js?v=2','metrics.js?v=3','giveaways-sw.js','art/flags.svg','art/mimic-gold.webp','art/mimic-gold-small.webp','art/day-mimic.webp','art/day-mimic-small.webp','art/day-dragon.webp','art/day-dragon-small.webp','art/dragon-small.webp','vendor/hls.min.js']){
   assert.equal((await get(path)).status,200,path);
 }
 assert(calls.includes(old+'library.js?v=2'));
