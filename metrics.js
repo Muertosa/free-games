@@ -71,6 +71,20 @@
     load('https://www.googletagmanager.com/gtag/js?id=' + analytics);
   }
 
+  // Only public catalog fields are eligible. Never forward a library record or Telegram identity.
+  function track(name,params) {
+    if (!live || policy || !startedGA || !choice?.analytics || window[gaOff]) return;
+    try { window.gtag('event',name,params); } catch { /* Analytics must not interrupt site actions. */ }
+  }
+  function gameFields(game) {
+    if (!game?.slug) return {};
+    return {game_slug:game.slug.slice(0,100),game_title:game.title.slice(0,100),game_store:game.store};
+  }
+  window.addEventListener('zd-login-confirmed',()=>track('login',{method:'Telegram'}));
+  window.addEventListener('zd-game-added',({detail})=>{
+    track('collection_add',gameFields(window.ZD?.match?.(detail)));
+  });
+
   document.addEventListener('click', event => {
     if (!live || policy || !event.isTrusted) return;
     const link = event.target.closest('a[href]');
@@ -84,7 +98,13 @@
     // A click is not proof of joining the channel or completing a store order.
     const info = {destination:telegram ? 'ZeroDropGames' : 'store', placement};
     if (startedGA && choice?.analytics && !window[gaOff]) {
-      window.gtag('event', telegram ? 'telegram_click' : 'game_claim_click', info);
+      const area=link.closest('.gc,.feature,.zd-detail');
+      const slug=area?.dataset.gallery || area?.querySelector('[data-gallery]')?.dataset.gallery;
+      const game=slug && window.ZD?.catalog?.find(item=>item.slug===slug);
+      const position=link.closest('.gc')?'card':link.closest('.feature')?'featured':placement;
+      track(telegram ? 'telegram_click' : 'game_claim_click', {
+        destination:info.destination, placement:position, ...gameFields(game)
+      });
     }
     if (startedFB && choice?.marketing && !gpc) {
       window.fbq('trackSingleCustom', pixel, telegram ? 'TelegramClick' : 'GameClaimClick', info);

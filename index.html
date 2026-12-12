@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script data-zd-move>if(self===top&&location.hostname==="muertosa.github.io")location.replace("https://zerodrop.download/"+location.search+location.hash)</script>
-<link rel="preload" as="script" href="/free-games/library.js?v=account5">
+<link rel="preload" as="script" href="/free-games/library.js?v=controls3">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Раздачи игр на ПК сегодня в Steam и Epic Games | Zero Drop</title>
 <meta name="application-name" content="Zero Drop">
@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/free-games/apple-touch-icon.png?v=zd2">
 <link rel="manifest" href="/free-games/site.webmanifest?v=zd2">
 <link rel="stylesheet" href="/free-games/privacy.css?v=2">
-<script defer src="/free-games/metrics.js?v=4" data-pixel="1144694324841738" data-analytics="G-62LT5H19BP"></script>
+<script defer src="/free-games/metrics.js?v=controls3" data-pixel="1144694324841738" data-analytics="G-62LT5H19BP"></script>
 <!-- Open Graph -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Бесплатные игры на ПК сегодня — раздачи Steam и Epic Games | Zero Drop">
@@ -446,7 +446,7 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
 }
 </style>
 <script defer src="showcase.js?v=dragon5"></script>
-<meta name="zd-publication" content="eeca2b4a81131dd00eeb" data-page="/"><script defer src="/free-games/catalog-live.js?v=1"></script>
+<meta name="zd-publication" content="37cdf239c33587258b32" data-page="/"><script defer src="/free-games/catalog-live.js?v=1"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -753,13 +753,13 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
         </svg>
         <h2 id="zd-cookie-title" tabindex="-1">Cookie на Zero Drop</h2>
       </div>
-      <p id="zd-cookie-info">С твоего согласия Google Analytics считает просмотры и клики, а Meta Pixel помогает оценивать рекламу. <a href="/free-games/privacy/" target="_blank" rel="noopener">О данных и cookie</a></p>
+      <p id="zd-cookie-info">С твоего согласия Google Analytics считает просмотры, клики, входы и добавления игр, а Meta Pixel помогает оценивать рекламу. <a href="/free-games/privacy/" target="_blank" rel="noopener">О данных и cookie</a></p>
       <p class="zd-gpc" hidden>Браузер запретил рекламное отслеживание. Meta Pixel выключен.</p>
     </div>
     <button type="button" class="zd-close" aria-label="Закрыть без согласия"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <div id="zd-options" class="zd-options" hidden>
       <div class="zd-choice"><span><b>Работа сайта</b><small>Без входа игры сохраняются в браузере. Для синхронизации через Telegram нужен сеансовый cookie.</small></span><span class="zd-required">Всегда</span></div>
-      <label class="zd-choice"><span><b>Аналитика</b><small>Google Analytics учитывает просмотры страниц и переходы в Telegram.</small></span><input type="checkbox" name="analytics" role="switch" aria-label="Аналитика Google"></label>
+      <label class="zd-choice"><span><b>Аналитика</b><small>Google Analytics учитывает просмотры, переходы в Telegram и магазины, успешные входы и добавления игр.</small></span><input type="checkbox" name="analytics" role="switch" aria-label="Аналитика Google"></label>
       <label class="zd-choice"><span><b>Реклама</b><small>Meta Pixel передаёт в Meta сведения о посещении для оценки рекламы.</small></span><input type="checkbox" name="marketing" role="switch" aria-label="Реклама Meta"></label>
       <p>Выбор действует 180 дней. Изменить его можно внизу любой страницы.</p>
     </div>
@@ -814,7 +814,7 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
   return showEmpty?'<div class="zd-no-rating">Пока нет подтверждённых оценок</div>':'';
 }</script>
 <!--/zd:payload-->
-<script src="/free-games/library.js?v=account5"></script>
+<script src="/free-games/library.js?v=controls3"></script>
 <script data-zd-code>
 (function(){
 'use strict';
@@ -874,9 +874,11 @@ function guestList(){
   return {};
 }
 function loadTk(){taken=guestList()}
-function saveTk(){
-  if(library?.save())return true;
-  try{localStorage.setItem('gv_t',JSON.stringify(taken));return true}catch{return false}
+function saveTk(addedId){
+  if(library?.save(addedId))return true;
+  try{localStorage.setItem('gv_t',JSON.stringify(taken))}catch{return false}
+  if(addedId)window.dispatchEvent(new CustomEvent('zd-game-added',{detail:addedId}));
+  return true;
 }
 function loadPr(){try{var p=JSON.parse(localStorage.getItem('gv_p')||'{}');if(p.fs&&p.fs!=='date')fSo=p.fs;if(p.ht)$('hT').checked=true;if(p.th)theme=p.th;if(p.dm)dMn=p.dm;if(p.dx)dMx=p.dx;if(p.dp!==undefined)dPr=p.dp;if(p.ds)dSo=p.ds;if(p.dstore)dStore=p.dstore}catch(e){}}
 function savePr(){try{localStorage.setItem('gv_p',JSON.stringify({fs:fSo,ht:$('hT').checked,th:theme,dm:dMn,dx:dMx,dp:dPr,ds:dSo,dstore:dStore}))}catch(e){}}
@@ -991,7 +993,7 @@ function togTk(id){
     };
     toast('✓ Забрано!','ok')
   }
-  saveTk();updC();renF()
+  saveTk(taken[id]?id:null);updC();renF()
 }
 window._T=togTk;
 // Складываем цены в центах. В старых экспортах цена могла быть строкой.

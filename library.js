@@ -30,6 +30,8 @@ window.ZDLibrary=function(model){
   const box=el('box'),login=el('login'),logout=el('logout'),merge=el('merge'),retry=el('retry');
   const signedOut='Войди, чтобы видеть свои игры и сумму экономии на других устройствах.';
   let tag='',revision=-1,baseline={},pending={},busy=false,failed=false,lastCheck=0;
+  // Track only explicit new marks, never a restored collection or a bulk import.
+  const marked=new Map();
   const dirty=()=>Object.keys(pending).length>0;
   const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('zd-library'):null;
   function additions(){
@@ -93,13 +95,13 @@ window.ZDLibrary=function(model){
     return {...data,conflict:response.status===409};
   }
   function local(){
-    tag='';revision=-1;pending={};baseline={};
+    marked.clear();tag='';revision=-1;pending={};baseline={};
     remember(tag,revision);
     if(model)replace(guest());
   }
   function apply(data){
     if(!data.signedIn){if(tag)local();else remember('',-1);return}
-    if(data.tag!==tag){pending={};tag=data.tag}
+    if(data.tag!==tag){marked.clear();pending={};tag=data.tag}
     revision=data.revision;
     remember(tag,revision);
     if(!data.games||!model)return;
@@ -125,7 +127,14 @@ window.ZDLibrary=function(model){
         const batch={...pending};
         const data=await api('sync',{tag,revision,changes:batch});
         if(!data.conflict){
-          for(const [id,g] of Object.entries(batch))if(g===pending[id])delete pending[id];
+          for(const [id,g] of Object.entries(batch)){
+            if(g!==pending[id])continue;
+            if(g && marked.get(id)===g && data.signedIn && data.tag===tag && data.games?.[id]){
+              window.dispatchEvent(new CustomEvent('zd-game-added',{detail:id}));
+            }
+            marked.delete(id);
+            delete pending[id];
+          }
           channel?.postMessage('updated');
         }
         apply(data);
@@ -191,11 +200,13 @@ window.ZDLibrary=function(model){
       if(dirty())run();
     }
   }
-  function save(){
+  function save(addedId){
     if(!tag)return false;
     const current=get();
     for(const id of new Set([...Object.keys(baseline),...Object.keys(current),...Object.keys(pending)])){
       const game=current[id];
+      if(!game)marked.delete(id);
+      else if(id===addedId)marked.set(id,game);
       // Keep a new edit even if it undoes a change still in flight.
       if(Object.hasOwn(pending,id)){
         if(pending[id]!== (game||null))pending[id]=game||null;
@@ -263,6 +274,9 @@ window.ZDLibrary=function(model){
   window.addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue=''}});
   if(box)setInterval(()=>{if(tag&&!box.hidden&&!failed&&Date.now()-lastCheck>25000)refresh()},30000);
   if(oidcReturn){
+    // Session fetch can finish before the deferred consent handler is installed.
+    const ready=document.readyState==='complete'?Promise.resolve():new Promise(resolve=>
+      document.addEventListener('DOMContentLoaded',resolve,{once:true}));
     queueMicrotask(()=>{
       if(headerReturn&&dialog)dialog.showModal();
       else{
@@ -270,7 +284,12 @@ window.ZDLibrary=function(model){
         document.getElementById('games')?.scrollIntoView();
       }
       run().then(()=>{
-        if(tag){channel?.postMessage('changed');return}
+        if(tag){
+          if(!failed&&!oidcReturn[2]){
+            ready.then(()=>window.dispatchEvent(new Event('zd-login-confirmed')));
+          }
+          channel?.postMessage('changed');return
+        }
         if(failed)return;
         const reason=oidcReturn[2];
         show(reason==='expired'?'Прошло 10 минут. Начни вход через Telegram заново.':
