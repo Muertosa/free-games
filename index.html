@@ -509,46 +509,16 @@ body.light #themeBtn .theme-sun,body:not(.light) #themeBtn .theme-moon {display:
   .top.frame{width:calc(100% - 24px)}
   .top-tools{gap:3px}
 }
-#settings {
-  display:grid;grid-template-columns:minmax(0,1fr);align-items:start;
-  gap:1rem;background:none;margin:0 0 1.5rem;padding:0;
-}
-#settings .filter-options,#settings #game-alerts {
-  background:var(--card);border-radius:1rem;min-width:0;padding:1.25rem;
-}
-#settings .meta-row{margin-bottom:0}
-body.light #settings :is(.sn.green,.sb-live){color:#086438}
-body.light #settings :is(.sn.blue,.sb-load){color:#194da5}
-body.light #settings .sb-cache{color:#874300}
+#settings .controls{margin:0}
 body.light #settings .sort-btn.on{border-color:currentColor}
 @media (prefers-reduced-motion:reduce){body{transition:none}}
-#settings #game-alerts{
-  display:flex;align-items:flex-start;gap:1rem;max-width:none;margin:0;border:1px solid var(--border);
-}
 #game-alerts .alert-copy{flex:1 1 11rem;min-width:0}
-#game-alerts strong{display:block;line-height:1.32}
-#game-alerts #alert-note{margin-top:.45rem;line-height:1.5}
-#game-alerts .alert-bell{
-  display:grid;place-items:center;width:42px;height:42px;border-radius:50%;
-  color:var(--accent2);background:color-mix(in srgb,var(--accent2) 12%,transparent)
-}
+#game-alerts .alert-bell{display:grid;place-items:center;color:var(--accent2)}
 .alert-bell svg{width:22px;height:22px}
-@media(min-width:1050px){
-  #settings:has(#game-alerts:not([hidden])){grid-template-columns:minmax(0,1fr) clamp(260px,22vw,320px)}
-  #settings #game-alerts{flex-direction:column}
-  #game-alerts .alert-copy{flex:none}
-}
-@media(max-width:760px){
-  #settings .filter-options,#settings #game-alerts{padding:.95rem}
-  #settings #game-alerts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.8rem}
+#game-alerts #alert-note{margin-top:.25rem;line-height:1.5}
+@media(max-width:600px){
+  #game-alerts:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr);gap:.7rem}
   #game-alerts button{grid-column:2;justify-self:start}
-}
-@media(prefers-reduced-motion:no-preference){
-  #settings:not([hidden]) .alert-bell{animation:zd-bell-hint .85s ease-out 2}
-  @keyframes zd-bell-hint{
-    0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent2) 45%,transparent)}
-    100%{box-shadow:0 0 0 12px transparent}
-  }
 }
 .zd-footer .zd-catalog-links{
   display:flex;flex-wrap:wrap;gap:0 1.6rem;align-items:center;
@@ -564,7 +534,7 @@ body.light #settings .sort-btn.on{border-color:currentColor}
 
 </style>
 <script defer src="showcase.js?v=dragon5"></script>
-<meta name="zd-publication" content="b6825bb290c2ea3d4b98" data-page="/"><script defer src="/free-games/catalog-live.js?v=1"></script>
+<meta name="zd-publication" content="115f8b90f3f706c9b272" data-page="/"><script defer src="/free-games/catalog-live.js?v=1"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -704,7 +674,7 @@ body.light #settings .sort-btn.on{border-color:currentColor}
     <h1 id="catalog-title">Раздачи игр на ПК сегодня</h1>
     <div class="catalog-tools">
       <button type="button" id="find-games" aria-label="Поиск игр" aria-controls="free-search" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg><span>Поиск игр</span></button>
-      <button type="button" id="filter-games" aria-label="Фильтры" aria-controls="settings" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M6 12h12m-8 6h4"/></svg><span>Фильтры</span></button>
+      <button type="button" id="filter-games" hidden aria-label="Фильтры" aria-controls="settings" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M6 12h12m-8 6h4"/></svg><span>Фильтры</span></button>
     </div>
   </div>
   <div class="browse">
@@ -745,26 +715,18 @@ body.light #settings .sort-btn.on{border-color:currentColor}
           <button class="sort-btn" data-fs="ending">Скоро кончатся</button>
         </div>
       </div>
-      <div class="sub-tabs">
-        <button class="stab on" data-ft="active">Активные (<span id="cA">0</span>)</button>
-        <button class="stab" data-ft="taken">Забрано (<span id="cT">0</span>)</button>
-      </div>
-      <div class="tiny-row">
-        <label class="chk"><input type="checkbox" id="hT"> Скрывать забранные</label>
-      </div>
-      <div class="stats" id="fSt"></div>
-      <div class="meta-row"><span>Проверка версии каталога <span id="upTime">при открытии</span></span><span id="sBadge"></span></div>
     </div>
-    <aside id="game-alerts" aria-label="Уведомления" hidden>
-      <span class="alert-bell" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 0 0-12 0c0 6-2.5 6-2.5 8h17C20.5 15 18 15 18 9ZM10 20q2 2 4 0M12 2v1"/></svg></span>
-      <div class="alert-copy"><strong>Уведомления о новых раздачах</strong><p id="alert-note" role="status">Получай уведомления, даже когда вкладка Zero Drop закрыта.</p></div>
-      <button type="button" id="toggle-alerts" aria-describedby="alert-note">Включить</button>
-    </aside>
     </div>
     <div id="sharedBanner"></div>
     <div id="fO"><!--zd:list-->
 <div class="zd-list"><div class="zd-tile" data-list-end="2026-12-17T16:00:00.000Z"><div class="zd-tile-media" data-gallery="skull-and-bones-deluxe-edition"><img src="https://www.gamerpower.com/offers/1b/6b1acda17369a.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"></div><a href="/free-games/games/skull-and-bones-deluxe-edition/"><div><small>Epic Games</small><strong>Skull and Bones Deluxe Edition</strong><div class="gc-ratings"><div><b>Metacritic</b> <span><em class="score-mixed">58</em> баллов из 100</span></div><div><b>Steam</b> <span><em class="score-mixed">65%</em> положительных<span class="review-count">Всего 4 779 отзывов</span></span></div><div><b>Backloggd</b> <span><em class="score-low">1,6</em> из 5<span class="review-count">Всего 549 оценок</span></span></div></div><span>До 17 декабря в 19:00 МСК</span></div></a><div data-zd-regions="skull-and-bones-deluxe-edition"></div></div><div class="zd-tile" data-list-end="2026-12-14T19:00:00.000Z"><div class="zd-tile-media" data-gallery="julai"><img src="https://www.gamerpower.com/offers/1b/6b16dd6860538.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"></div><a href="/free-games/games/julai/"><div><small>Epic Games</small><strong>Julai</strong><div class="gc-ratings"><div><b>Steam</b> <span><em class="score-mixed">69%</em> положительных<span class="review-count">Архив Steam Spy · 68 отзывов</span></span></div></div><span>До 14 декабря в 22:00 МСК</span></div></a><div data-zd-regions="julai"></div></div><div class="zd-tile" data-list-end="2026-12-14T19:00:00.000Z"><div class="zd-tile-media" data-gallery="zi"><img src="https://www.gamerpower.com/offers/1b/6b16def33d391.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"></div><a href="/free-games/games/zi/"><div><small>Epic Games</small><strong>Zi</strong><div class="gc-ratings"><div><b>Steam</b> <span><em class="score-good">100%</em> положительных<span class="review-count">Архив Steam Spy · 24 отзыва</span></span></div></div><span>До 14 декабря в 22:00 МСК</span></div></a><div data-zd-regions="zi"></div></div><div class="zd-tile" data-list-end=""><div class="zd-tile-media" data-gallery="best-plumber"><img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1166580/header.jpg?t=1707532308" alt="" loading="lazy" referrerpolicy="no-referrer"></div><a href="/free-games/games/best-plumber/"><div><small>IndieGala</small><strong>Best Plumber</strong><div class="gc-ratings"><div><b>Steam</b> <span><em class="score-mixed">74%</em> положительных<span class="review-count">Всего 118 отзывов</span></span></div><div><b>Backloggd</b> <span>2 оценки<span class="review-count">Среднего балла пока нет</span></span></div></div><span>Проверить условия</span></div></a><div data-zd-regions="best-plumber"></div></div><div class="zd-tile" data-list-end=""><div class="zd-tile-media" data-gallery="last-room"><img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1334010/0f2d3b885589bda8590a0d6588da35acdc6b7372/header.jpg?t=1772130033" alt="" loading="lazy" referrerpolicy="no-referrer"></div><a href="/free-games/games/last-room/"><div><small>IndieGala</small><strong>Last Room</strong><div class="gc-ratings"><div><b>Steam</b> <span><em class="score-mixed">74%</em> положительных<span class="review-count">Всего 982 отзыва</span></span></div><div><b>Backloggd</b> <span>4 оценки<span class="review-count">Среднего балла пока нет</span></span></div></div><span>Проверить условия</span></div></a><div data-zd-regions="last-room"></div></div><div class="zd-tile" data-list-end=""><div class="zd-tile-media" data-gallery="battle-ram"><img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1262060/header.jpg?t=1779411066" alt="" loading="lazy" referrerpolicy="no-referrer"></div><a href="/free-games/games/battle-ram/"><div><small>IndieGala</small><strong>Battle Ram</strong><div class="gc-ratings"><div><b>Steam</b> <span><em class="score-good">85%</em> положительных<span class="review-count">Всего 2 211 отзывов</span></span></div><div><b>Backloggd</b> <span><em class="score-low">2,2</em> из 5<span class="review-count">Всего 69 оценок</span></span></div></div><span>Проверить условия</span></div></a><div data-zd-regions="battle-ram"></div></div><div class="zd-tile" data-list-end=""><div class="zd-tile-media" data-gallery="gigabash"><img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1546400/ae0f1d006f8b75960ff860cb3e4a40dd629d78e7/header.jpg?t=1783651785" alt="" loading="lazy" referrerpolicy="no-referrer"></div><a href="/free-games/games/gigabash/"><div><small>STOVE</small><strong>GigaBash</strong><div class="gc-ratings"><div><b>Steam</b> <span><em class="score-good">95%</em> положительных<span class="review-count">Всего 2 004 отзыва</span></span></div><div><b>Backloggd</b> <span><em class="score-mixed">3,4</em> из 5<span class="review-count">Всего 411 оценок</span></span></div></div><span>Проверить условия</span></div></a><div data-zd-regions="gigabash"></div></div><div class="zd-tile" data-list-end=""><div class="zd-tile-media" data-gallery="rulebound"><img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5057050/9656d7d5d306e17791a80ebb26a85a68ecf9ede7/header.jpg?t=1796265912" alt="" loading="lazy" referrerpolicy="no-referrer"></div><a href="/free-games/games/rulebound/"><div><small>itch.io</small><strong>Rulebound</strong><div class="gc-ratings"><div><b>Steam</b> <span><em class="score-good">100%</em> положительных<span class="review-count">Всего 7 отзывов</span></span></div></div><span>До 31 декабря · время уточняй в магазине</span></div></a><div data-zd-regions="rulebound"></div></div><div class="zd-tile" data-list-end=""><div class="zd-tile-media" data-gallery="ancient-evil"><img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1341620/header.jpg?t=1732597483" alt="" loading="lazy" referrerpolicy="no-referrer"></div><a href="/free-games/games/ancient-evil/"><div><small>IndieGala</small><strong>ANCIENT EVIL</strong><div class="gc-ratings"><div><b>Steam</b> <span><em class="score-mixed">66%</em> положительных<span class="review-count">Всего 15 отзывов</span></span></div></div><span>Проверить условия</span></div></a><div data-zd-regions="ancient-evil"></div></div><div class="zd-tile" data-list-end=""><div class="zd-tile-media" data-gallery="my-darkest-witch"><img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2207120/1a9dd80f0cd22c8e7fb6ad2e9bd31d95762cc146/header.jpg?t=1762268294" alt="" loading="lazy" referrerpolicy="no-referrer"></div><a href="/free-games/games/my-darkest-witch/"><div><small>IndieGala</small><strong>My Darkest Witch</strong><div class="gc-ratings"><div><b>Steam</b> <span><em class="score-mixed">68%</em> положительных<span class="review-count">Всего 29 отзывов</span></span></div><div><b>Backloggd</b> <span>1 оценка<span class="review-count">Среднего балла пока нет</span></span></div></div><span>Проверить условия</span></div></a><div data-zd-regions="my-darkest-witch"></div></div><div class="zd-tile" data-list-end=""><div class="zd-tile-media" data-gallery="leaper"><img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1495670/header.jpg?t=1762255213" alt="" loading="lazy" referrerpolicy="no-referrer"></div><a href="/free-games/games/leaper/"><div><small>IndieGala</small><strong>Leaper</strong><div class="gc-ratings"><div><b>Steam</b> <span><em class="score-mixed">73%</em> положительных<span class="review-count">Всего 34 отзыва</span></span></div></div><span>Проверить условия</span></div></a><div data-zd-regions="leaper"></div></div><div class="zd-tile" data-list-end=""><div class="zd-tile-media" data-gallery="ttpk"><img src="https://www.gamerpower.com/offers/1b/6b1a0b99b867e.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"></div><a href="/free-games/games/ttpk/"><div><small>STOVE</small><strong>TTPK</strong><div class="zd-no-rating">Пока нет подтверждённых оценок</div><span>До 22 декабря · время уточняй в магазине</span></div></a><div data-zd-regions="ttpk"></div></div><div class="zd-tile" data-list-end=""><div class="zd-tile-media" data-gallery="will-glow-the-wisp-itchio"><img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/640890/header.jpg?t=1759283772" alt="" loading="lazy" referrerpolicy="no-referrer"></div><a href="/free-games/games/will-glow-the-wisp-itchio/"><div><small>itch.io</small><strong>Will Glow the Wisp (itchio)</strong><div class="gc-ratings"><div><b>Steam</b> <span><em class="score-good">86%</em> положительных<span class="review-count">Всего 37 отзывов</span></span></div><div><b>Backloggd</b> <span><em class="score-low">1,8</em> из 5<span class="review-count">Всего 89 оценок</span></span></div></div><span>До 5 января · время уточняй в магазине</span></div></a><div data-zd-regions="will-glow-the-wisp-itchio"></div></div><div class="zd-tile" data-list-end=""><div class="zd-tile-media" data-gallery="dual-chroma-academy-carols"><img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2299730/header.jpg?t=1685742603" alt="" loading="lazy" referrerpolicy="no-referrer"></div><a href="/free-games/games/dual-chroma-academy-carols/"><div><small>itch.io</small><strong>Dual Chroma: Academy Carols</strong><div class="gc-ratings"><div><b>Steam</b> <span><em class="score-good">80%</em> положительных<span class="review-count">Всего 47 отзывов</span></span></div><div><b>Backloggd</b> <span><em class="score-mixed">2,9</em> из 5<span class="review-count">Всего 7 оценок</span></span></div></div><span>Проверить условия</span></div></a><div data-zd-regions="dual-chroma-academy-carols"></div></div><div class="zd-tile" data-list-end=""><div class="zd-tile-media" data-gallery="mysterious-house"><img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1848150/header.jpg?t=1724594622" alt="" loading="lazy" referrerpolicy="no-referrer"></div><a href="/free-games/games/mysterious-house/"><div><small>IndieGala</small><strong>Mysterious House</strong><div class="gc-ratings"><div><b>Steam</b> <span><em class="score-good">91%</em> положительных<span class="review-count">Всего 23 отзыва</span></span></div></div><span>Проверить условия</span></div></a><div data-zd-regions="mysterious-house"></div></div></div>
 <!--/zd:list--></div>
+    <aside id="game-alerts" aria-label="Уведомления" hidden>
+      <span class="alert-bell" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 0 0-12 0c0 6-2.5 6-2.5 8h17C20.5 15 18 15 18 9ZM10 20q2 2 4 0M12 2v1"/></svg></span>
+      <div class="alert-copy"><strong>Уведомления о новых раздачах</strong><p id="alert-note" role="status">Получай уведомления, даже когда вкладка Zero Drop закрыта.</p></div>
+      <button type="button" id="toggle-alerts" aria-describedby="alert-note">Включить</button>
+    </aside>
+    <div id="catalog-error" role="status" hidden></div>
   </div>
   <div id="secD" style="display:none">
     <div class="controls">
@@ -1000,8 +962,8 @@ function saveTk(addedId){
   if(addedId)window.dispatchEvent(new CustomEvent('zd-game-added',{detail:addedId}));
   return true;
 }
-function loadPr(){try{var p=JSON.parse(localStorage.getItem('gv_p')||'{}');if(p.fs&&p.fs!=='date')fSo=p.fs;if(p.ht)$('hT').checked=true;if(p.th)theme=p.th;if(p.dm)dMn=p.dm;if(p.dx)dMx=p.dx;if(p.dp!==undefined)dPr=p.dp;if(p.ds)dSo=p.ds;if(p.dstore)dStore=p.dstore}catch(e){}}
-function savePr(){try{localStorage.setItem('gv_p',JSON.stringify({fs:fSo,ht:$('hT').checked,th:theme,dm:dMn,dx:dMx,dp:dPr,ds:dSo,dstore:dStore}))}catch(e){}}
+function loadPr(){try{var p=JSON.parse(localStorage.getItem('gv_p')||'{}');if(p.fs&&p.fs!=='date')fSo=p.fs;if(p.th)theme=p.th;if(p.dm)dMn=p.dm;if(p.dx)dMx=p.dx;if(p.dp!==undefined)dPr=p.dp;if(p.ds)dSo=p.ds;if(p.dstore)dStore=p.dstore}catch(e){}}
+function savePr(){try{localStorage.setItem('gv_p',JSON.stringify({fs:fSo,th:theme,dm:dMn,dx:dMx,dp:dPr,ds:dSo,dstore:dStore}))}catch(e){}}
 function apTh(){
   document.body.classList.toggle('light',theme==='light');
   const button=$('themeBtn');
@@ -1029,19 +991,7 @@ function updSeen(list){
   }
   if(changed)saveSeen();
 }
-function getAllTimeWorth(){
-  var t=0;
-  Object.keys(seen).forEach(function(id){
-    var w=seen[id]&&seen[id].w?+seen[id].w:0;
-    if(w>0)t+=w;
-  });
-  return t;
-}
 
-/* ============================================================
-   5. СЕТЬ И КЭШ
-   ============================================================ */
-function showSB(t,tx){var b=$('sBadge');if(t==='hide'){b.style.display='none';return}b.style.display='inline-block';b.className='sb sb-'+t;b.textContent=tx}
 
 /* ============================================================
    6. ФИЛЬТРАЦИЯ И КАНОНИЗАЦИЯ НАЗВАНИЙ
@@ -1246,15 +1196,13 @@ function renderSavings(games){
   homeCounter(games,cents,priced,noun,amount);
   $('saved-savings').hidden=fTab!=='taken';
   library?.visible(fTab==='taken'&&sec==='free');
-  $('fSt').hidden=fTab==='taken';
   if($('savings-amount').textContent!==amount)$('savings-amount').textContent=amount;
   if($('savings-note').textContent!==note)$('savings-note').textContent=note;
   return cents;
 }
 function updC(){
   var a=FG.filter(function(g){return !isX(g)&&gameVisible(g)});
-  $('cA').textContent=a.length;
-  $('cT').textContent=$('saved-total').textContent=visibleTaken().length;
+  $('saved-total').textContent=visibleTaken().length;
   setCount($('navF'),a.length)
 }
 
@@ -1344,8 +1292,8 @@ function byStore(a,b){
 function renderHero(activeList){
   var box=$('heroBox');
   if(!box)return;
-  // Не показываем в "забрано", с активным фильтром по магазину или при поиске
-  if(fTab==='taken'||fFl!=='all'){box.innerHTML='';return}
+  // Не показываем в коллекции или при поиске.
+  if(fTab==='taken'){box.innerHTML='';return}
   var q=($('fS')&&$('fS').value||'').trim();
   if(q){box.innerHTML='';return}
   // Кандидаты: активные, не забранные, с названием
@@ -1539,7 +1487,6 @@ function applyDeepLink(){
     // Сброс фильтров/поиска, чтобы карточка точно отрисовалась
     fFl='all';fTab='active';
     if($('fS'))$('fS').value='';
-    document.querySelectorAll('.stab').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-ft')==='active')});
     renF();
     shareHandled=true;
     showSharedBanner(cleanDisplayTitle(g.title),false);
@@ -1661,48 +1608,38 @@ function renF(){
   // Hero-блок — топ-раздача наверху
   renderHero(act);
   syncCatalog();
-  var saved=visibleTaken(),savedCents=renderSavings(saved);
-  var list;
-  if(fTab==='taken'){
-    list=saved;
-  }else{
-    list=act.slice();
-    if($('hT').checked)list=list.filter(function(g){return!isTk(g.id)})
-  }
+  var saved=visibleTaken();
+  renderSavings(saved);
+  var list=fTab==='taken'?saved:act;
   if(q)list=list.filter(function(g){return g.title.toLowerCase().indexOf(q)>=0||(g.desc||'').toLowerCase().indexOf(q)>=0});
-  if(fFl!=='all')list=list.filter(function(g){return g.store===fFl});
-  var c=list.slice();
-  if(fSo==='newest')c.sort(function(a,b){return b.published.localeCompare(a.published)});
-  else if(fSo==='value')c.sort(function(a,b){return(b.worth||0)-(a.worth||0)});
-  else if(fSo==='az')c.sort(function(a,b){return a.title.localeCompare(b.title)});
-  else if(fSo==='ending')c.sort(function(a,b){return(a.end?new Date(a.end).getTime():1/0)-(b.end?new Date(b.end).getTime():1/0)});
-  else if(fSo==='rating')c.sort(function(a,b){
-    // Учитываем только доступные оценки, каждую по шкале от 0 до 100.
-    function score(game){
-      var values=[];
-      if(game.metacritic)values.push(Number(game.metacritic));
-      if(game.reviews&&game.posPct!=null)values.push(Number(game.posPct));
-      if(Number.isFinite(game.backloggd?.score))values.push(game.backloggd.score*20);
-      return values.length?values.reduce((a,b)=>a+b,0)/values.length:-1;
-    }
-    return score(b)-score(a)||byStore(a,b);
-  });
-  else c.sort(byStore);
-  list=c;
-  var src=fTab==='taken'?saved:act,stores=[];
-  src.forEach(function(g){if(stores.indexOf(g.store)<0)stores.push(g.store)});
-  stores.sort(function(a,b){return storeRank(a)-storeRank(b)});
-  var fh='<button class="fbtn'+(fFl==='all'?' on':'')+'" data-ff="all">Все</button>';
-  stores.forEach(function(s){fh+='<button class="fbtn'+(fFl===s?' on':'')+'" data-ff="'+esc(s)+'">'+esc(s.toUpperCase())+'</button>'});
-  $('fFl').innerHTML=fh;
-  document.querySelectorAll('[data-fs]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-fs')===fSo)});
-  var tv=0;list.forEach(function(g){tv+=g.worth||0});
-  var sh='<div class="stat-card"><div class="sn">'+list.length+'</div><div class="sl">Игр</div></div>';
-  if(tv>0)sh+='<div class="stat-card vc"><div class="sn green">$'+tv.toFixed(0)+'</div><div class="sl">Ценность сейчас</div></div>';
-  var atv=getAllTimeWorth();
-  if(atv>0)sh+='<div class="stat-card at"><div class="sn purp">$'+atv.toFixed(0)+'</div><div class="sl">За всё время</div></div>';
-  if(savedCents>0)sh+='<div class="stat-card sc"><div class="sn blue">'+formatUsd(savedCents)+'</div><div class="sl">💰 Сэкономлено</div></div>';
-  $('fSt').innerHTML=sh;
+  if(fTab==='taken'){
+    if(fFl!=='all')list=list.filter(function(g){return g.store===fFl});
+    var c=list.slice();
+    if(fSo==='newest')c.sort(function(a,b){return b.published.localeCompare(a.published)});
+    else if(fSo==='value')c.sort(function(a,b){return(b.worth||0)-(a.worth||0)});
+    else if(fSo==='az')c.sort(function(a,b){return a.title.localeCompare(b.title)});
+    else if(fSo==='ending')c.sort(function(a,b){return(a.end?new Date(a.end).getTime():1/0)-(b.end?new Date(b.end).getTime():1/0)});
+    else if(fSo==='rating')c.sort(function(a,b){
+      // Учитываем только доступные оценки, каждую по шкале от 0 до 100.
+      function score(game){
+        var values=[];
+        if(game.metacritic)values.push(Number(game.metacritic));
+        if(game.reviews&&game.posPct!=null)values.push(Number(game.posPct));
+        if(Number.isFinite(game.backloggd?.score))values.push(game.backloggd.score*20);
+        return values.length?values.reduce((a,b)=>a+b,0)/values.length:-1;
+      }
+      return score(b)-score(a)||byStore(a,b);
+    });
+    else c.sort(byStore);
+    list=c;
+    var stores=[];
+    saved.forEach(function(g){if(stores.indexOf(g.store)<0)stores.push(g.store)});
+    stores.sort(function(a,b){return storeRank(a)-storeRank(b)});
+    var fh='<button class="fbtn'+(fFl==='all'?' on':'')+'" data-ff="all">Все</button>';
+    stores.forEach(function(s){fh+='<button class="fbtn'+(fFl===s?' on':'')+'" data-ff="'+esc(s)+'">'+esc(s.toUpperCase())+'</button>'});
+    $('fFl').innerHTML=fh;
+    document.querySelectorAll('[data-fs]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-fs')===fSo)});
+  }else list.sort(byStore);
   if(list.length){
     var focusedMark=$('fO').querySelector('.take-btn:focus')?.dataset.id;
     var grid='<div class="games-grid">'+list.map(fCard).join('')+'</div>';
@@ -1850,8 +1787,8 @@ function showPublishedOffers(){
 }
 window.addEventListener('zd-catalog-updated',showPublishedOffers);
 window.addEventListener('zd-catalog-checked',function(event){
-  if(event.detail)$('upTime').textContent=new Date().toLocaleString('ru-RU');
-  if(sec==='free')showSB(event.detail?'live':'err',event.detail?'Каталог проверен':'Не удалось проверить обновление');
+  $('catalog-error').hidden=!!event.detail;
+  $('catalog-error').textContent=event.detail?'':'Не удалось проверить обновление каталога.';
 });
 
 /* ============================================================
@@ -1863,7 +1800,6 @@ function loadD(force){
   if(!DG.length){
     $('dO').innerHTML=skel(6);
     setCountLoading($('navD'));
-    showSB('load','Загружаем скидки…');
   }
   dealChecked=Date.now();
   dealJob=fetch('/deals.json',{credentials:'omit',signal:AbortSignal.timeout(15000)})
@@ -1885,11 +1821,9 @@ function loadD(force){
       dealUpdated=oldest;
       DG=rows;
       dealNotice=stale.length?'Нет свежих цен для '+stale.join(', ')+'. Проверь стоимость в магазине.':'';
-      if(sec==='deals')showSB(dealNotice?'cache':'live','Обновлено '+new Date(oldest).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}));
     }).catch(function(){
       if(Date.now()-dealUpdated>=86400000)DG=[];
       dealNotice=DG.length?'Сохранённые скидки. Проверь цену в магазине.':'Скидки временно недоступны.';
-      if(sec==='deals')showSB('err','Не удалось обновить скидки');
     }).finally(function(){dealJob=null;renD()});
   return dealJob;
 }
@@ -1908,6 +1842,9 @@ function showPanel(button,panel,open){
 function syncCatalog(){
   $('catalog-title').textContent=sec==='deals'?'Скидки на игры':fTab==='taken'?'Забрано':'Раздачи игр на ПК сегодня';
   document.querySelector('.catalog-tools').hidden=sec==='deals';
+  var collection=sec==='free'&&fTab==='taken';
+  $('filter-games').hidden=!collection;
+  if(!collection)showPanel('filter-games','settings',false);
   $('go-saved').classList.toggle('on',sec==='free'&&fTab==='taken');
   $('go-saved').setAttribute('aria-pressed',String(sec==='free'&&fTab==='taken'));
   document.querySelectorAll('[data-nav]').forEach(function(b){
@@ -1919,9 +1856,13 @@ function openTab(tab){
   if(tab==='deals'){switchS('deals');return}
   switchS('free');
   var selected=tab==='taken'?'taken':'active';
-  // A tab switch only hides an existing grid. Data and filter changes render separately.
-  if(selected===fTab&&fFl==='all'&&(selected==='taken'||!FG.some(isX)))return;
-  document.querySelector('[data-ft="'+selected+'"]').click();
+  if(selected===fTab&&(selected==='taken'||!FG.some(isX)))return;
+  if(selected!==fTab){
+    $('fS').value='';
+    showPanel('find-games','free-search',false);
+  }
+  fTab=selected;fFl='all';
+  renF();renderNextEpic();
 }
 $('find-games').onclick=function(){
   var open=$('free-search').hidden;
@@ -1930,7 +1871,7 @@ $('find-games').onclick=function(){
   else{$('fS').value='';renF()}
 };
 $('filter-games').onclick=function(){
-  showPanel('filter-games','settings',$('settings').hidden);
+  if(fTab==='taken')showPanel('filter-games','settings',$('settings').hidden);
 };
 $('go-saved').onclick=function(){openTab('taken')};
 document.querySelectorAll('[data-jump]').forEach(function(link){
@@ -1942,7 +1883,7 @@ function switchS(s){
   syncCatalog();
   $('secF').style.display=s==='free'?'block':'none';
   $('secD').style.display=s==='deals'?'block':'none';
-  if(s==='deals')loadD(false);else{showSB('hide');renderNextEpic()}
+  if(s==='deals')loadD(false);else renderNextEpic();
 }
 function updTm(){
   tickNextEpic();
@@ -2004,13 +1945,11 @@ document.addEventListener('click',function(e){
   }
   var ff=e.target.closest('[data-ff]');if(ff){fFl=ff.getAttribute('data-ff');renF();return}
   var fs=e.target.closest('[data-fs]');if(fs){fSo=fs.getAttribute('data-fs');savePr();renF();return}
-  var ft=e.target.closest('[data-ft]');if(ft){fTab=ft.getAttribute('data-ft');fFl='all';document.querySelectorAll('.stab').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-ft')===fTab)});renF();renderNextEpic();return}
   var ds=e.target.closest('[data-ds]');if(ds){dSo=ds.getAttribute('data-ds');savePr();resetDeals();return}
   var dp=e.target.closest('[data-dp]');if(dp){dPg=parseInt(dp.getAttribute('data-dp'));renD();$('dSt').scrollIntoView({behavior:'smooth',block:'start'});return}
 });
 $('fS').addEventListener('input',renF);
 $('dS').addEventListener('input',resetDeals);
-$('hT').addEventListener('change',function(){savePr();renF()});
 $('themeBtn').addEventListener('click',function(){theme=theme==='dark'?'light':'dark';apTh();savePr()});
 $('rMn').addEventListener('input',function(){dMn=+this.value;if(dMn>=dMx){dMx=Math.min(100,dMn+5);$('rMx').value=dMx;$('rvMx').textContent=dMx+'%'}$('rvMn').textContent=dMn+'%';savePr()});
 $('rMx').addEventListener('input',function(){dMx=+this.value;if(dMx<=dMn){dMn=Math.max(5,dMx-5);$('rMn').value=dMn;$('rvMn').textContent=dMn+'%'}$('rvMx').textContent=dMx+'%';savePr()});
