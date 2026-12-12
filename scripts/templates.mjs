@@ -122,7 +122,7 @@ function page({title,desc,path,html,photo,schema,game,symbols,upcoming=[],media=
 <link rel="icon" type="image/svg+xml" sizes="any" href="${base}favicon.svg?v=zd2">
 <link rel="apple-touch-icon" sizes="180x180" href="${base}apple-touch-icon.png?v=zd2">
 <link rel="manifest" href="${base}site.webmanifest?v=zd2">
-<link rel="stylesheet" href="${base}freegamer.css?v=4"><link rel="stylesheet" href="${base}discovery.css?v=regions1">
+<link rel="stylesheet" href="${base}freegamer.css?v=2"><link rel="stylesheet" href="${base}discovery.css?v=regions1">
 <script defer src="${base}alerts.js?v=2"></script>
 <meta property="og:title" content="${esc(title)} | Zero Drop"><meta property="og:site_name" content="Zero Drop"><meta property="og:url" content="${canonical}"><meta property="og:type" content="website"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${esc(photo||origin+'art/share.jpg')}"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${json({'@context':'https://schema.org','@type':'WebPage',name:title,description:desc,url:canonical,inLanguage:'ru',breadcrumb,...schema})}</script>

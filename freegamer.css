@@ -267,7 +267,7 @@ body.light{color-scheme:light;--bg:#fbf7ef;--card:white;--text:#101727;--text2:#
 /* Account access beside the channel link, independent of the giveaway banner. */
 .top-tools,.account-trigger{display:flex;align-items:center}
 .top-tools{gap:.65rem}
-.account-trigger{min-height:44px;gap:.45rem;background:#081020bd;color:var(--paper);border:1px solid #fff1d95c;border-radius:2rem;padding:.45rem .85rem;font:600 .93rem/1.12 Golos,Arial,sans-serif}
+.account-trigger{min-height:44px;gap:.45rem;background:#101b2c;color:var(--paper);border:1px solid #465267;border-radius:2rem;padding:.45rem .85rem;font:600 .93rem/1.12 Golos,Arial,sans-serif}
 .account-trigger svg{width:1.13rem;height:1.13rem}
 .account-trigger[data-signed] svg{color:var(--gold)}
 .account-trigger:disabled{cursor:wait}
@@ -285,7 +285,7 @@ html:has(#account-dialog[open]){overflow:hidden}
 .account-quiet{margin-top:.5rem;padding:.36rem .1rem;background:transparent;color:#eadac5}
 #account-dialog button[hidden]{display:none}
 @media(hover:hover){
-  .account-trigger:hover{border-color:var(--gold);color:var(--gold)}
+  .account-trigger:hover{background:#24344a;color:var(--gold)}
   .account-action:hover{background:#ffcb78}
   #account-close:hover{background:#253143}
   .account-quiet:hover{text-decoration:underline}
