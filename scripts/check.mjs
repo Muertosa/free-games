@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import {recommended,coverOptions,curate} from './deal-quality.mjs';
+import {refreshDealMedia} from './deal-media.mjs';
 import {publicText} from './public-site.mjs';
 import '../visibility.js';
 import assert from 'node:assert/strict';
@@ -141,6 +142,21 @@ assert.equal((consent.match(/window.fbq\('trackSingle', pixel, 'PageView'/g)||[]
 assert.equal((legal.match(/id="zd-ad-choice"/g)||[]).length,1);
 const home=read('index.html');
 const discountStores=JSON.parse(read('deals.json')).stores;
+{
+  const stores={1:{deals:[{steamAppID:'42'}]},25:{deals:[{steamAppID:42},{steamAppID:null}]}};
+  const now=Date.now();
+  const media=await refreshDealMedia(stores,{},now,async url=>{
+    assert.deepEqual(JSON.parse(new URL(url).searchParams.get('input_json')).ids,[{appid:42}]);
+    return {response:{store_items:[{success:1,type:0,appid:42,
+      screenshots:{all_ages_screenshots:['43/ss_bc','42/0123','42/0123','42/ss_ac','42/ss_ae','42/ss_af'].map(name=>({filename:'steam/apps/'+name+'.jpg'}))},
+      trailers:{highlights:[{trailer_name:'Gameplay',adaptive_trailers:[{encoding:'hls_h264',cdn_path:'42/gameplay.m3u8'}]}]}
+    }]}};
+  });
+  assert.equal(media[42].video,'https://video.akamai.steamstatic.com/store_trailers/42/gameplay.m3u8');
+  assert.deepEqual(media[42].shots,['steam/apps/42/0123.jpg','steam/apps/42/ss_ac.jpg','steam/apps/42/ss_ae.jpg']);
+  assert.deepEqual(await refreshDealMedia(stores,media,now+3600000,()=>assert.fail('Cached media fetched again')),media);
+  assert.deepEqual(await refreshDealMedia(stores,media,now+86400000,async()=>null),media);
+}
 for(const id of ['1','25']){
   const batch=discountStores[id];
   assert(Number.isFinite(batch.updated)&&batch.deals.length>0);

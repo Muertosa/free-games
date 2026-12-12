@@ -126,8 +126,9 @@ async function watch(g,stage,reset){
 document.addEventListener('visibilitychange',()=>{if(document.hidden)playing?.video.pause()});
 window.addEventListener('pagehide',()=>playing?.reset());
 
+const dealMedia=new WeakMap();
 function gallery(root){
-  const g=byName.get(root.dataset.gallery);
+  const g=dealMedia.get(root)||byName.get(root.dataset.gallery);
   if(!g||root.classList.contains('zd-gallery'))return;
   const cover=root.querySelector('img');
   const slides=[{kind:'cover',label:'Обложка',thumb:cover?.src||g.poster||g.cover}];
@@ -246,6 +247,20 @@ document.addEventListener('focusin',event=>{
   if(el)mount(el);
 });
 document.querySelectorAll('.feature[data-gallery],.zd-inside [data-gallery]').forEach(prepare);
+window.ZD.prepareDeals=(container,deals)=>{
+  container.querySelectorAll('.zd-card-media').forEach((el,i)=>{
+    const deal=deals[i],media=deal?.media;
+    if(!media?.video&&!media?.shots?.length)return;
+    const shots=media.shots.map(path=>{
+      const image='https://shared.akamai.steamstatic.com/store_item_assets/'+path;
+      return {image,thumb:image.replace(/\.jpg(?=\?|$)/i,'.600x338.jpg')};
+    });
+    el.dataset.gallery=deal.id;
+    dealMedia.set(el,{title:deal.title,cover:deal.thumb,video:media.video,shots});
+    prepare(el);
+  });
+};
+window.ZD.stopGallery=container=>{if(playing&&container.contains(playing.stage))playing.reset()};
 window.ZD.releaseGrid=container=>{if(nearby)container.querySelectorAll("[data-gallery]").forEach(el=>nearby.unobserve(el));if(playing&&container.contains(playing.stage))unloadVideo()};
 // Keep an active trailer in place when the published list changes.
 window.ZD.renderGrid=(container,html)=>{

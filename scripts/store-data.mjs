@@ -31,7 +31,7 @@ export function steamTrailer(movies){
   return candidates.sort((a,b)=>b.weight-a.weight)[0]?.url;
 }
 
-function steamHighlights(item){
+export function steamHighlights(item){
   const movies=[];
   for(const trailer of item.trailers?.highlights||[]){
     const path=trailer.adaptive_trailers?.find(t=>t.encoding==='hls_h264')?.cdn_path;

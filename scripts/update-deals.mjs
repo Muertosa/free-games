@@ -1,6 +1,7 @@
 import {readFile, writeFile, rename} from 'node:fs/promises';
 import {setTimeout as delay} from 'node:timers/promises';
 import {curate} from './deal-quality.mjs';
+import {refreshDealMedia} from './deal-media.mjs';
 
 const file = 'deals.json';
 const previous = JSON.parse(await readFile(file, 'utf8').catch(error => {
@@ -78,6 +79,7 @@ if (previous.retryAfter > now) {
     }
   }
   if (!Object.keys(stores).length) throw Error('No initial deal snapshot');
+  previous.media=await refreshDealMedia(stores,previous.media,now);
   await writeFile(file + '.tmp', JSON.stringify(previous) + '\n');
   await rename(file + '.tmp', file);
 }
