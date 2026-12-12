@@ -111,7 +111,7 @@ async function watch(g,stage,reset){
       await loader;
       if(playing!==session)return;
       if(!window.Hls?.isSupported())return fail();
-      const player=session.player=new Hls({maxBufferLength:15,capLevelToPlayerSize:true,startLevel:-1});
+      const player=session.player=new Hls({maxBufferLength:15,maxMaxBufferLength:20,backBufferLength:10,capLevelToPlayerSize:true,startLevel:-1});
       player.on(Hls.Events.ERROR,(_,info)=>{if(info.fatal)fail()});
       player.loadSource(g.video);
       player.attachMedia(video);
@@ -185,12 +185,15 @@ function gallery(root){
     if(frame.kind==='shot'){
       const img=make('img');img.alt=g.title+' · '+frame.label;
       img.referrerPolicy='no-referrer';img.draggable=false;
+      // Keep the full-size image available if the mobile rendition fails.
+      const small=frame.thumb?.includes('.600x338.')&&matchMedia('(max-width: 560px)').matches;
+      let fallback=small?frame.image:frame.thumb;
       img.onerror=()=>{
         if(img.parentNode!==stage)return;
-        if(frame.thumb&&img.src!==frame.thumb){img.src=frame.thumb;return}
+        if(fallback&&img.src!==fallback){img.src=fallback;fallback=null;return}
         stage.replaceChildren(make('span','Кадр недоступен','zd-media-status'));
       };
-      img.src=frame.image;stage.append(img);
+      img.decoding='async';img.src=small?frame.thumb:frame.image;stage.append(img);
     }
     stage.getAnimations?.().forEach(a=>a.cancel());
     if(at&&!instant&&!reduce.matches&&stage.animate){
@@ -262,26 +265,35 @@ window.ZD.renderGrid=(container,html)=>{
 };
 const format=t=>new Date(t).toLocaleString('ru-RU',{timeZone:'Europe/Minsk',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+' МСК';
 let filter='all';
+function hide(el,value){if(el.hidden!==value)el.hidden=value}
 function refresh(){
   const now=Date.now();
   document.querySelectorAll('[data-deadline]').forEach(el=>{
-    el.hidden=el.hasAttribute('data-zd-omit')||Date.parse(el.dataset.deadline)<=now||(el.dataset.kind&&filter!=='all'&&filter!==el.dataset.kind)||false;
+    hide(el,el.hasAttribute('data-zd-omit')||Date.parse(el.dataset.deadline)<=now||(el.dataset.kind&&filter!=='all'&&filter!==el.dataset.kind)||false);
   });
   const agenda=document.querySelector('.zd-agenda'),side=document.querySelector('.zd-side');
-  if(agenda)agenda.querySelector('.zd-none').hidden=!!agenda.querySelector('.zd-event:not([hidden])');
-  if(side)side.querySelector('.zd-none').hidden=!!side.querySelector('.zd-ending:not([hidden])');
+  if(agenda)hide(agenda.querySelector('.zd-none'),!!agenda.querySelector('.zd-event:not([hidden])'));
+  if(side)hide(side.querySelector('.zd-none'),!!side.querySelector('.zd-ending:not([hidden])'));
   document.querySelectorAll('[data-until]').forEach(el=>{
     const s=Math.max(0,Math.floor((Date.parse(el.dataset.until)-now)/1000));
+    if(s>86400){
+      if(el.dataset.renderedDate!==el.dataset.until){
+        el.dataset.renderedDate=el.dataset.until;
+        el.textContent=format(el.dataset.until);
+      }
+      return;
+    }
+    if(el.dataset.renderedDate)delete el.dataset.renderedDate;
     const parts=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(n=>String(n).padStart(2,'0'));
-    el.textContent=s>86400?format(el.dataset.until):'Осталось '+parts.join(':');
+    const label='Осталось '+parts.join(':');if(el.textContent!==label)el.textContent=label;
   });
   document.querySelectorAll('[data-feature-end],[data-list-end]').forEach(el=>{
-    if(Date.parse(el.dataset.featureEnd||el.dataset.listEnd)<=now)el.hidden=true;
+    if(Date.parse(el.dataset.featureEnd||el.dataset.listEnd)<=now)hide(el,true);
   });
   const detail=document.querySelector('[data-expiry]');
   if(detail&&Date.parse(detail.dataset.expiry)<=now){
-    detail.querySelector('.zd-ended').hidden=false;
-    document.querySelectorAll('.zd-detail .grab,.zd-claim').forEach(el=>el.hidden=true);
+    hide(detail.querySelector('.zd-ended'),false);
+    document.querySelectorAll('.zd-detail .grab,.zd-claim').forEach(el=>hide(el,true));
   }
 }
 window.ZD.refreshVisibility=refresh;

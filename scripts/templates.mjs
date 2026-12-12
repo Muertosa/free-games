@@ -91,7 +91,7 @@ function spotlight(games,upcoming,now){
   const featured=`<div class="zd-highlights">${slides}
    <div class="zd-side"><div class="zd-row"><h2>Последний шанс</h2><a class="jump-date" href="#calendar">${navCalendar}Календарь</a></div>
    <p>${last.length?'Закончатся в ближайшие 24 часа':'Ближайшие сроки окончания раздач'}</p>
-   <div class="zd-deadlines">${side.map(g=>`<a class="zd-ending" href="${href(g)}" data-deadline="${g.end}">${picture(g,false)}<div><span>${esc(g.store)}</span><strong>${esc(g.title)}</strong>${fmt(g)}</div></a>`).join('')}</div>
+   <div class="zd-deadlines">${side.map(g=>`<a class="zd-ending" href="${href(g)}" data-deadline="${g.end}">${picture(g)}<div><span>${esc(g.store)}</span><strong>${esc(g.title)}</strong>${fmt(g)}</div></a>`).join('')}</div>
    <p class="zd-none"${side.length?' hidden':''}>Срочных раздач пока нет.</p>
    ${upcoming.length?`<a class="zd-teaser" data-zd-title="${esc(upcoming[0].title)}" href="#calendar" data-deadline="${esc(upcoming[0].start)}"><span class="tease-icon">${upcoming[0].mystery?'?':'✦'}</span><div><small>Скоро в Epic Games</small><strong>${esc(upcoming[0].mystery?'Название раскроют '+when(upcoming[0].start,{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):upcoming[0].title)}</strong></div><span aria-hidden="true">↓</span></a>`:''}
    </div></div>`;
@@ -129,7 +129,7 @@ function page({title,desc,path,html,photo,schema,game,symbols,upcoming=[],media=
 </head><body class="zd-inside">${symbols}
 <header class="frame top"><a class="brand" href="${base}"><svg aria-hidden="true"><use href="#logo"/></svg>Zero Drop</a><nav><a href="${base}#games">Раздачи</a><a href="${base}#calendar">Календарь</a></nav><!--zd:account-slot--></header>
 <main class="frame zd-main"><a class="zd-back" href="${base}#games">← Все раздачи</a>${parent?`<a class="zd-back" href="${base+parent[0]}">${parent[1]}</a>`:''}${html}${hubLinks}</main>
-<script id="zd-data" type="application/json">${json({games:game?[game]:[],upcoming,media:media.map(mediaOf)})}</script><script src="${base}discovery.js?v=4"></script></body></html>\n`;
+<script id="zd-data" type="application/json">${json({games:game?[game]:[],upcoming,media:media.map(mediaOf)})}</script><script src="${base}discovery.js?v=controls3"></script></body></html>\n`;
 }
 function collection(games,url,name){
   const mainEntity={'@type':'ItemList',numberOfItems:games.length,itemListElement:games.map((g,i)=>({'@type':'ListItem',position:i+1,name:g.title,url:origin+'games/'+g.slug+'/'}))};
