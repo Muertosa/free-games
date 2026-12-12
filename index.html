@@ -65,7 +65,7 @@
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--bg:#0a0c14;--card:#151830;--border:rgba(255,255,255,0.06);--text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;--accent:#7c3aed;--accent2:#a78bfa}
 body.light{--bg:#f0f2f8;--card:#fff;--border:rgba(0,0,0,0.08);--text:#1e293b;--text2:#475569;--text3:#64748b}
-body{font-family:'Nunito',sans-serif;background:var(--bg);min-height:100vh;padding:24px 16px 60px;color:var(--text);transition:background .3s,color .3s}
+body{font-family:'Nunito',sans-serif;background:var(--bg);min-height:100vh;padding:24px 16px 60px;color:var(--text)}
 .meta-row{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
 .update-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 14px;background:rgba(255,255,255,0.04);border-radius:50px;color:var(--text3);font-size:12px;border:1px solid var(--border)}
 .sb{padding:3px 10px;border-radius:6px;font-size:11px;font-weight:700;display:none}
@@ -511,7 +511,18 @@ body.light #themeBtn .theme-sun,body:not(.light) #themeBtn .theme-moon {display:
 }
 #settings .controls{margin:0}
 body.light #settings .sort-btn.on{border-color:currentColor}
-@media (prefers-reduced-motion:reduce){body{transition:none}}
+/* Capture a complete palette, including borders and decorative layers. */
+body.theme-sync,body.theme-sync *,body.theme-sync *::before,body.theme-sync *::after{transition:none!important}
+html.theme-reveal::view-transition-group(root){animation:none}
+html.theme-reveal::view-transition-old(root),
+html.theme-reveal::view-transition-new(root){animation:none;mix-blend-mode:normal}
+@media(prefers-reduced-motion:no-preference){
+  html.theme-reveal::view-transition-new(root){animation:theme-reveal 300ms ease-out both}
+  @keyframes theme-reveal{
+    from{clip-path:circle(0 at var(--theme-origin))}
+    to{clip-path:circle(var(--theme-radius) at var(--theme-origin))}
+  }
+}
 #game-alerts .alert-copy{flex:1 1 11rem;min-width:0}
 #game-alerts .alert-bell{display:grid;place-items:center;color:var(--accent2)}
 .alert-bell svg{width:22px;height:22px}
@@ -534,7 +545,7 @@ body.light #settings .sort-btn.on{border-color:currentColor}
 
 </style>
 <script defer src="showcase.js?v=dragon5"></script>
-<meta name="zd-publication" content="115f8b90f3f706c9b272" data-page="/"><script defer src="/free-games/catalog-live.js?v=1"></script>
+<meta name="zd-publication" content="8d26c8052ca332b024eb" data-page="/"><script defer src="/free-games/catalog-live.js?v=1"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -965,10 +976,56 @@ function saveTk(addedId){
 function loadPr(){try{var p=JSON.parse(localStorage.getItem('gv_p')||'{}');if(p.fs&&p.fs!=='date')fSo=p.fs;if(p.th)theme=p.th;if(p.dm)dMn=p.dm;if(p.dx)dMx=p.dx;if(p.dp!==undefined)dPr=p.dp;if(p.ds)dSo=p.ds;if(p.dstore)dStore=p.dstore}catch(e){}}
 function savePr(){try{localStorage.setItem('gv_p',JSON.stringify({fs:fSo,th:theme,dm:dMn,dx:dMx,dp:dPr,ds:dSo,dstore:dStore}))}catch(e){}}
 function apTh(){
+  document.body.classList.add('theme-sync');
   document.body.classList.toggle('light',theme==='light');
   const button=$('themeBtn');
   button.title=theme==='dark'?'Включить светлую тему':'Включить тёмную тему';
   button.setAttribute('aria-label',button.title);
+  // Resolve the new styles before restoring ordinary hover transitions.
+  getComputedStyle(document.body).backgroundColor;
+  document.body.classList.remove('theme-sync');
+}
+let themeRequest=0,themeTransition,preparedArt;
+function prepareTheme(next){
+  const small=matchMedia('(max-width:760px)').matches;
+  const src='art/'+(next==='light'?'mimic-gold':'dragon')+(small?'-small':'')+'.webp';
+  if(preparedArt?.src===src)return preparedArt.ready;
+  const img=new Image();
+  img.src=src;
+  const ready=img.decode().catch(()=>{if(preparedArt?.img===img)preparedArt=null});
+  preparedArt={src,img,ready};
+  return ready;
+}
+async function switchTheme(){
+  const request=++themeRequest;
+  theme=theme==='dark'?'light':'dark';
+  const next=theme;
+  themeTransition?.skipTransition();
+  const button=$('themeBtn');
+  button.setAttribute('aria-busy','true');
+  await Promise.race([prepareTheme(next),new Promise(resolve=>setTimeout(resolve,800))]);
+  if(request!==themeRequest)return;
+  button.removeAttribute('aria-busy');
+  if(document.body.classList.contains('light')===(next==='light'))return;
+  const apply=()=>{if(request===themeRequest){apTh();savePr()}};
+  if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches){
+    apply();return;
+  }
+  const root=document.documentElement;
+  const rect=button.getBoundingClientRect();
+  const x=rect.left+rect.width/2,y=rect.top+rect.height/2;
+  const radius=Math.ceil(Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y)));
+  root.style.setProperty('--theme-origin',x+'px '+y+'px');
+  root.style.setProperty('--theme-radius',radius+'px');
+  root.classList.add('theme-reveal');
+  const transition=themeTransition=document.startViewTransition(apply);
+  await transition.finished;
+  if(themeTransition===transition){
+    themeTransition=null;
+    root.classList.remove('theme-reveal');
+    root.style.removeProperty('--theme-origin');
+    root.style.removeProperty('--theme-radius');
+  }
 }
 function loadSeen(){try{seen=JSON.parse(localStorage.getItem('gv_seen')||'{}')}catch(e){seen={}}}
 function saveSeen(){try{localStorage.setItem('gv_seen',JSON.stringify(seen))}catch(e){}}
@@ -1950,7 +2007,10 @@ document.addEventListener('click',function(e){
 });
 $('fS').addEventListener('input',renF);
 $('dS').addEventListener('input',resetDeals);
-$('themeBtn').addEventListener('click',function(){theme=theme==='dark'?'light':'dark';apTh();savePr()});
+for(const event of ['pointerenter','focus']){
+  $('themeBtn').addEventListener(event,()=>prepareTheme(theme==='dark'?'light':'dark'));
+}
+$('themeBtn').addEventListener('click',switchTheme);
 $('rMn').addEventListener('input',function(){dMn=+this.value;if(dMn>=dMx){dMx=Math.min(100,dMn+5);$('rMx').value=dMx;$('rvMx').textContent=dMx+'%'}$('rvMn').textContent=dMn+'%';savePr()});
 $('rMx').addEventListener('input',function(){dMx=+this.value;if(dMx<=dMn){dMn=Math.max(5,dMx-5);$('rMn').value=dMn;$('rvMn').textContent=dMn+'%'}$('rvMx').textContent=dMx+'%';savePr()});
 $('rPr').addEventListener('input',function(){dPr=+this.value;$('rvPr').textContent=dPr>=60?'Любая':'$'+dPr;savePr()});
