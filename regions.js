@@ -9,7 +9,7 @@ const label=cc=>({BY:'Беларусь',KG:'Кыргызстан',MD:'Молдо
 const snapshots=JSON.parse(document.getElementById('zd-data').textContent);
 const games=new Map([...snapshots.games,...(snapshots.media||[])].map(g=>[g.slug,g]));
 const choiceKey='zd_region_v1';
-const status={yes:'Есть раздача',no:'Недоступно',unknown:'Уточнить'};
+const status={yes:'Есть раздача',no:'Недоступно',unknown:'Нет данных'};
 const symbol={yes:'✓',no:'−',unknown:''};
 let preferred='',dialog,source;
 try{preferred=localStorage.getItem(choiceKey)||''}catch{}
@@ -35,10 +35,9 @@ function info(slot){
 function render(slot){
   const game=info(slot),data=fresh(game);
   const known=countries.filter(cc=>state(data,cc)!=='unknown'&&cc!==preferred);
-  const order=preferred?[preferred,...known.slice(0,4)]:known.slice(0,5);
-  const note=preferred?status[state(data,preferred)]:data?.yes.length?'Где забрать':
-    data?.no.length?'Ограничения':game.keys?'Условия ключа':data?.kind?'Страны не указаны':'Уточнить в магазине';
-  if(preferred&&state(data,preferred)==='unknown')order.length=1;
+  const order=preferred?[preferred]:known.slice(0,5);
+  const note=preferred?(state(data,preferred)==='unknown'?'Нет данных по стране':status[state(data,preferred)]):data?.yes.length?'Где забрать':
+    data?.no.length?'Ограничения':game.keys?'Условия ключа':data?.kind?'Страны не указаны':'Нет данных по странам';
   const full=order.map(cc=>label(cc)+' — '+status[state(data,cc)]);
   const button=slot.firstElementChild||document.createElement('button');
   button.type='button';
@@ -67,7 +66,7 @@ function createPicker(){
   el.innerHTML='<header><div><p id="region-game"></p><h2 id="region-heading">Доступность по странам</h2></div>'+
     '<button type="button" class="region-close" aria-label="Закрыть" autofocus><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 4 12 12M16 4 4 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></header>'+
     '<p id="region-note"></p><input type="search" aria-label="Поиск страны" placeholder="Найти страну" autocomplete="off">'+
-    '<p class="region-hint">Выбери страну аккаунта, чтобы видеть её первой на всех карточках.</p>'+
+    '<p class="region-hint">Выбери страну аккаунта. На карточках будет показана доступность только для неё.</p>'+
     '<div class="region-list"></div><footer><button type="button" class="region-reset">Сбросить выбор</button>'+
     '<a target="_blank" rel="noopener noreferrer">Проверить в магазине ↗</a></footer>';
   document.body.append(el);
@@ -108,11 +107,13 @@ function fill(filter=''){
     return rows?'<h3>'+heading+'</h3>'+rows:'';
   };
   const list=dialog.querySelector('.region-list');
-  const confirmed=countries.filter(cc=>state(data,cc)!=='unknown');
-  const unknown=countries.filter(cc=>state(data,cc)==='unknown');
-  list.innerHTML=(section('Есть раздача',confirmed.filter(cc=>state(data,cc)==='yes'))+
+  const rest=countries.filter(cc=>cc!==preferred);
+  const confirmed=rest.filter(cc=>state(data,cc)!=='unknown');
+  const unknown=rest.filter(cc=>state(data,cc)==='unknown');
+  list.innerHTML=((preferred?section('Твоя страна',[preferred]):'')+
+    section('Есть раздача',confirmed.filter(cc=>state(data,cc)==='yes'))+
     section('Недоступно',confirmed.filter(cc=>state(data,cc)==='no'))+
-    section('Уточни в магазине',unknown))||'<p>Страны нет в списке. Проверь условия в магазине.</p>';
+    section('Нет данных о доступности',unknown))||'<p>Страны нет в списке. Проверь условия в магазине.</p>';
   list.scrollTop=0;
 }
 function syncDialog(){

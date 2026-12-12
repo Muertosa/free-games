@@ -42,7 +42,7 @@ const games=data.games.filter(g=>!blocked(g)),upcoming=data.upcoming.filter(g=>!
 if(!data.games.length||new Set(data.games.map(g=>g.slug)).size!==data.games.length)throw Error('Empty or duplicate catalog');
 for(const g of data.games)if(!/^[a-z0-9-]+$/.test(g.slug)||!g.title||!g.url.startsWith('https://'))throw Error('Invalid game');
 if(refresh||process.argv.includes('--regions'))await updateRegions(games,now);
-const controls='<script defer src="/free-games/regions.js?v=controls3" data-countries="'+countries.join(' ')+'"></script><script id="zd-visibility" type="application/json">'+json(moderation)+'</script><script src="/free-games/visibility.js?v=1"></script><script src="/free-games/moderate.js?v=4"></script>';
+const controls='<script defer src="/free-games/regions.js?v=controls4" data-countries="'+countries.join(' ')+'"></script><script id="zd-visibility" type="application/json">'+json(moderation)+'</script><script src="/free-games/visibility.js?v=1"></script><script src="/free-games/moderate.js?v=4"></script>';
 const stamp=spotlight(games,upcoming,now);
 let root=source;
 for(const [k,content] of Object.entries({collection:`<script type="application/ld+json">${json({'@context':'https://schema.org',...collection(stamp.data.games,origin,'Раздачи игр на ПК сегодня')})}</script>`,list:listing(stamp.data.games),feature:`<div class="frame zd-discover" id="today">${stamp.featured}</div>`,calendar:`<div class="frame zd-discover">${stamp.calendar}${hubLinks}</div>`,payload:`<script id="zd-data" type="application/json">${json(stamp.data)}</script><script src="discovery.js?v=4"></script><script data-zd-code>${ratingHtml.toString()}</script>`})){
