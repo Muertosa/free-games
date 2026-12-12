@@ -263,3 +263,47 @@ body.light{color-scheme:light;--bg:#fbf7ef;--card:white;--text:#101727;--text2:#
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* Account access beside the channel link, independent of the giveaway banner. */
+.top-tools,.account-trigger{display:flex;align-items:center}
+.top-tools{gap:.65rem}
+.account-trigger{min-height:44px;gap:.45rem;background:#081020bd;color:var(--paper);border:1px solid #fff1d95c;border-radius:2rem;padding:.45rem .85rem;font:600 .93rem/1.12 Golos,Arial,sans-serif}
+.account-trigger svg{width:1.13rem;height:1.13rem}
+.account-trigger[data-signed] svg{color:var(--gold)}
+.account-trigger:disabled{cursor:wait}
+#account-dialog{position:fixed;inset:0;width:min(26rem,calc(100% - 2rem));max-height:calc(100dvh - 2rem);margin:auto;padding:2rem;color:#fff1d9;background:#101a29;border:1px solid #344256;border-radius:1.25rem;box-shadow:0 20px 70px #0007;font:400 1rem/1.5 Golos,Arial,sans-serif;text-align:left}
+#account-dialog::backdrop{background:#02060cc9}
+html:has(#account-dialog[open]){overflow:hidden}
+#account-dialog h2{margin:0 1.7rem .75rem 0;font:800 clamp(1.55rem,3.8vw,1.9rem)/1.13 Source,Georgia,serif;letter-spacing:-.025em;color:#fff1d9}
+#account-copy,#account-note{margin:0;color:#cbd2df;font:400 1rem/1.5 Golos,Arial,sans-serif}
+#account-note:not(:empty){margin-top:.75rem;color:#ffdc9e;font-size:.9rem}
+#account-dialog button{min-height:44px;font:600 .95rem/1.15 Golos,Arial,sans-serif}
+#account-close{position:absolute;top:.62rem;right:.62rem;display:grid;place-items:center;width:44px;padding:0;border:0;border-radius:50%;background:transparent;color:#cbd2df}
+.account-action,.account-quiet{display:flex;align-items:center;justify-content:center;gap:.6rem;border:0}
+.account-action{margin-top:1.35rem;padding:.8rem 1.2rem;border-radius:2rem;background:#ffb452;color:#181324}
+.account-action .tg-plane{width:1.13rem;height:1.13rem}
+.account-quiet{margin-top:.5rem;padding:.36rem .1rem;background:transparent;color:#eadac5}
+#account-dialog button[hidden]{display:none}
+@media(hover:hover){
+  .account-trigger:hover{border-color:var(--gold);color:var(--gold)}
+  .account-action:hover{background:#ffcb78}
+  #account-close:hover{background:#253143}
+  .account-quiet:hover{text-decoration:underline}
+}
+@media(max-width:980px) and (min-width:761px), (max-width:560px){
+  .top-tools{gap:.4rem}
+  .top-tools .telegram{width:44px;min-height:44px;padding:0}
+  .top-tools .telegram span{display:none}
+}
+@media(min-width:761px) and (max-width:980px){.top.frame nav{gap:1rem}}
+@media(max-width:440px){
+  .account-trigger{padding-inline:.6rem;font-size:.84rem;gap:.3rem}
+  #account-state{max-width:4.7rem}
+  #account-dialog{padding:1.5rem}
+}
+
+@media(max-width:365px){
+  .top.frame .brand{font-size:1.04rem;gap:.24rem;white-space:nowrap}
+  .top.frame .brand svg{width:1.5rem}
+  .top-tools{gap:.25rem}
+}

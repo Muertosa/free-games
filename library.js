@@ -4,14 +4,15 @@
 if(window!==top||location.origin!=='https://zerodrop.download')return;
 const stateKey='zd.telegram.start';
 const state=new URLSearchParams(location.search).get('zd-login');
-let returned=false,proof=null;
+let returned=false,headerReturn=true,proof=null;
 if(state!==null||location.hash.startsWith('#tgAuthResult=')){
   returned=true;
   const fragment=location.hash;
-  history.replaceState(null,'','/#games');
+  history.replaceState(null,'','/');
   try{
     const start=JSON.parse(sessionStorage.getItem(stateKey));
     sessionStorage.removeItem(stateKey);
+    if(start&&start.state===state)headerReturn=start.header===true;
     if(start&&start.state===state&&Date.now()-start.at<600000&&fragment.startsWith('#tgAuthResult=')&&fragment.length<12000){
       const encoded=decodeURIComponent(fragment.slice('#tgAuthResult='.length)).replace(/-/g,'+').replace(/_/g,'/');
       const data=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))));
@@ -21,24 +22,38 @@ if(state!==null||location.hash.startsWith('#tgAuthResult=')){
       }
     }
   }catch{}
+  if(!headerReturn)history.replaceState(null,'','/#games');
 }
 // Keep the guest list separate. The signed-in account lives on the server.
-window.ZDLibrary=function({get,replace,guest,valid,isTaken,notify}){
+window.ZDLibrary=function(model){
+  const {get,replace,guest,valid,isTaken,notify}=model||{};
+  const account=id=>document.getElementById('account-'+id);
+  const trigger=account('trigger'),dialog=account('dialog');
+  const accountTitle=account('title'),accountCopy=account('copy');
+  const guestTitle=accountTitle?.textContent,guestCopy=accountCopy?.textContent;
+  // A revision hint saves repeat list downloads on game pages. Only the server decides sign-in.
+  const hintKey='zd.library.revision';
+  function remember(tag,revision){
+    try{
+      if(tag)sessionStorage.setItem(hintKey,JSON.stringify({tag,revision}));
+      else sessionStorage.removeItem(hintKey);
+    }catch{}
+  }
+  function sessionRequest(){
+    if(!model&&!tag){
+      try{const hint=JSON.parse(sessionStorage.getItem(hintKey));if(hint&&typeof hint.tag==='string'&&Number.isSafeInteger(hint.revision))return {tag:hint.tag,revision:hint.revision}}catch{}
+    }
+    return {tag,revision};
+  }
   const el=id=>document.getElementById('library-'+id);
   const box=el('box'),login=el('login'),logout=el('logout'),merge=el('merge'),retry=el('retry');
-  const homeLogin=document.getElementById('home-login');
-  const homeCollection=document.getElementById('home-collection');
-  const homeTitle=document.getElementById('home-account-title');
-  const homeCopy=document.getElementById('home-account-copy');
-  const homeNote=document.getElementById('home-account-note');
-  const guestTitle=homeTitle?.textContent,guestCopy=homeCopy?.textContent;
   const signedOut='Войди, чтобы видеть свои игры и сумму экономии на других устройствах.';
   let tag='',revision=-1,baseline={},pending={},busy=false,failed=false,lastCheck=0;
   const dirty=()=>Object.keys(pending).length>0;
   const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('zd-library'):null;
   function additions(){
     const result={};
-    if(!tag)return result;
+    if(!model||!tag)return result;
     for(const [id,item] of Object.entries(guest())){
       if(isTaken(id))continue;
       const game=valid(id,item);
@@ -47,21 +62,30 @@ window.ZDLibrary=function({get,replace,guest,valid,isTaken,notify}){
     return result;
   }
   function show(message){
+    const hasAdditions=!!tag&&Object.keys(additions()).length>0;
+    if(trigger){
+      trigger.disabled=false;
+      trigger.toggleAttribute('data-signed',!!tag);
+      account('state').textContent=tag?'Вход выполнен':lastCheck&&!failed?'Гость':'Аккаунт';
+      accountTitle.textContent=tag?'Telegram подключён':guestTitle;
+      accountCopy.textContent=tag?'Твоя экономия привязана к этому аккаунту. Войди через тот же Telegram на другом устройстве, чтобы увидеть свою сумму.':guestCopy;
+      account('note').textContent=message||(hasAdditions?'Есть игры, которые ты отметил до входа. Добавь их, чтобы учесть в общей сумме.':'');
+      account('login').hidden=!!tag;
+      account('login').disabled=busy;
+      account('logout').hidden=!tag;
+      account('logout').disabled=busy||dirty();
+      account('merge').hidden=!hasAdditions;
+      account('merge').disabled=busy;
+      account('retry').hidden=!failed;
+    }
+    if(!box)return;
     el('title').textContent=tag?'Telegram подключён':'Игры на всех устройствах';
     el('note').textContent=message||(tag?(dirty()?'Сохраняем изменения…':'Список и сумма экономии синхронизированы.'):signedOut);
-    if(homeLogin){
-      homeLogin.hidden=!!tag;
-      homeLogin.disabled=busy;
-      homeCollection.hidden=!tag;
-      homeTitle.textContent=tag?'Telegram подключён':guestTitle;
-      homeCopy.textContent=tag?'Чтобы открыть свои игры и посмотреть сумму экономии на другом устройстве, войди там через тот же Telegram.':guestCopy;
-      homeNote.textContent=message||'';
-    }
     login.hidden=!!tag;
     logout.hidden=!tag;
     login.disabled=busy;
     logout.disabled=busy||dirty();
-    merge.hidden=!tag||!Object.keys(additions()).length;
+    merge.hidden=!hasAdditions;
     merge.disabled=busy;
     retry.hidden=!failed;
   }
@@ -75,13 +99,15 @@ window.ZDLibrary=function({get,replace,guest,valid,isTaken,notify}){
   }
   function local(){
     tag='';revision=-1;pending={};baseline={};
-    replace(guest());
+    remember(tag,revision);
+    if(model)replace(guest());
   }
   function apply(data){
-    if(!data.signedIn){if(tag)local();return}
+    if(!data.signedIn){if(tag)local();else remember('',-1);return}
     if(data.tag!==tag){pending={};tag=data.tag}
     revision=data.revision;
-    if(!data.games)return;
+    remember(tag,revision);
+    if(!data.games||!model)return;
     baseline={};
     for(const [id,g] of Object.entries(data.games)){
       const item=valid(id,g);
@@ -117,7 +143,7 @@ window.ZDLibrary=function({get,replace,guest,valid,isTaken,notify}){
         await api('logout',{tag});
         local();channel?.postMessage('changed');
       }else{
-        apply(await api('session',{tag,revision}));
+        apply(await api('session',sessionRequest()));
       }
       lastCheck=Date.now();
       again=dirty();
@@ -156,36 +182,54 @@ window.ZDLibrary=function({get,replace,guest,valid,isTaken,notify}){
     if(dirty())run();
     return true;
   }
-  function start(){
+  function start(header){
     if(busy||tag)return;
     const state=crypto.randomUUID();
-    try{sessionStorage.setItem(stateKey,JSON.stringify({state,at:Date.now()}))}
+    try{sessionStorage.setItem(stateKey,JSON.stringify({state,at:Date.now(),header}))}
     catch{show('Разреши сохранение данных сайта в браузере для входа.');return}
     const params=new URLSearchParams({bot_id:'8642250279',origin:location.origin,lang:'ru',embed:'0',
       return_to:location.origin+'/?zd-login='+state});
     location.assign('https://oauth.telegram.org/auth?'+params);
   }
-  login.onclick=start;
-  if(homeLogin)homeLogin.onclick=start;
-  logout.onclick=()=>run('logout');
-  retry.onclick=()=>run();
-  merge.onclick=()=>{
-    if(!tag||busy)return;
+  function mergeGuest(){
+    if(!model||!tag||busy)return;
     replace({...get(),...additions()});save();
-  };
+  }
+  if(trigger){
+    trigger.onclick=()=>dialog.showModal();
+    account('close').onclick=()=>dialog.close();
+    dialog.addEventListener('click',event=>{
+      if(event.target!==dialog)return;
+      const bounds=dialog.getBoundingClientRect();
+      if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)dialog.close();
+    });
+    account('login').onclick=()=>start(true);
+    account('logout').onclick=()=>run('logout');
+    account('retry').onclick=()=>run();
+    account('merge').onclick=mergeGuest;
+  }
+  if(box){
+    login.onclick=()=>start(false);
+    logout.onclick=()=>run('logout');
+    retry.onclick=()=>run();
+    merge.onclick=mergeGuest;
+  }
   const refresh=()=>{if(!document.hidden&&!busy)run()};
   if(channel)channel.onmessage=refresh;
   window.addEventListener('online',refresh);
   window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
   document.addEventListener('visibilitychange',()=>{if(tag||Date.now()-lastCheck>60000)refresh()});
   window.addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue=''}});
-  setInterval(()=>{if(tag&&!box.hidden&&!failed&&Date.now()-lastCheck>25000)refresh()},30000);
+  if(box)setInterval(()=>{if(tag&&!box.hidden&&!failed&&Date.now()-lastCheck>25000)refresh()},30000);
   if(returned){
     queueMicrotask(()=>{
-      document.querySelector('header [data-jump="taken"]').click();
-      document.getElementById('games')?.scrollIntoView();
+      if(headerReturn&&dialog)dialog.showModal();
+      else{
+        document.querySelector('header [data-jump="taken"]')?.click();
+        document.getElementById('games')?.scrollIntoView();
+      }
       if(proof){run('login',proof);proof=null}
-      else show('Telegram не передал подтверждение. Повтори вход из этой вкладки.');
+      else run().then(()=>{if(!tag&&!failed)show('Telegram не передал подтверждение. Повтори вход из этой вкладки.')});
     });
   }else run();
   return {save,active:()=>!!tag,visible(on){
@@ -194,4 +238,7 @@ window.ZDLibrary=function({get,replace,guest,valid,isTaken,notify}){
     if(opened&&lastCheck&&Date.now()-lastCheck>3000&&!failed)refresh();
   }};
 };
+document.addEventListener('DOMContentLoaded',()=>{
+  if(document.getElementById('account-trigger')&&!document.getElementById('library-box'))window.ZDLibrary();
+});
 })();

@@ -78,6 +78,10 @@ for(const p of paths){
   assert.equal((html.match(/<h1[ >]/g)||[]).length,1,p);
   assert(html.includes(`rel="canonical" href="${origin+p}"`),p);
   assert(html.includes('name="description" content="'),p);
+  const header=html.match(/<header[^>]*>[\s\S]*?<\/header>/)?.[0]||'';
+  assert.match(header,/<button id="account-trigger"[^>]+aria-controls="account-dialog"/,p);
+  assert.match(header,/<dialog id="account-dialog"[\s\S]*?сэкономил[\s\S]*?Войти через Telegram[\s\S]*?<\/dialog>/,p);
+  assert.equal((html.match(/src="[^"]*library\.js\?v=/g)||[]).length,1,p);
   const channelButtons=checkChannelLinks(html,p);
   assert(!html.includes('href="#plane"'),'Legacy Telegram icon '+p);
   assert(channelButtons.some(a=>a.includes('class="telegram"')),'Missing Telegram header '+p);
@@ -149,12 +153,11 @@ assert.match(home, /<div class="frame words">\s*<div id="home-money"[\s\S]*?clas
 assert(!/class="frame switches"|class="scene (rally|pad)"|aria-roledescription="карусель"/.test(home));
 assert(home.includes("scene.classList.toggle('has-savings',!!count)"));
 assert(home.includes('class="money-art"'));
-assert(home.includes('<p class="intro">Забирай игры бесплатно в Steam и Epic Games Store.</p>'));
+assert(home.includes('<p class="intro">Забирай игры бесплатно в Steam и Epic Games Store. О новых раздачах сообщим в Telegram.</p>'));
 const homeHero=home.slice(home.indexOf('id="home"'),home.indexOf('<!--zd:feature-->'));
-assert.match(homeHero,/<button[^>]+id="home-login"[^>]*>.*Войти через Telegram<\/button>/);
-assert.match(homeHero,/<p id="home-account-copy">[^<]*забранные игры и сумма экономии[^<]*на телефоне и компьютере/);
-assert.match(homeHero,/<a[^>]+id="home-collection"[^>]+data-jump="taken"[^>]*>Открыть коллекцию/);
-assert.match(homeHero,/<a[^>]+data-channel-link[^>]*>Канал с раздачами/);
+assert.match(homeHero,/<a class="primary"[^>]+data-channel-link/);
+assert.match(homeHero,/<a class="secondary"[^>]+data-jump="free">Смотреть игры/);
+assert(!homeHero.includes('Открыть коллекцию')&&!homeHero.includes('Войти через Telegram'));
 for(const id of ['home-money','home-amount','home-money-label','home-transfer','savings-amount']){
   assert.equal(home.split('id="'+id+'"').length,2,'Missing or duplicate savings element '+id);
 }
