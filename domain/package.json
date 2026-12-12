@@ -1,0 +1,8 @@
+{
+  "name": "zerodrop-web",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "oauth4webapi": "3.8.9"
+  }
+}

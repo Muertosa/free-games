@@ -1,4 +1,6 @@
 {
+  // OIDC requires npm ci in domain/, a registered https://zerodrop.download/api/library/oidc/callback
+  // and the TELEGRAM_OIDC_CLIENT_SECRET secret from BotFather. Without it, keep the widget.
   "name": "zerodrop-web",
   "main": "worker.mjs",
   "compatibility_date": "2026-01-15",

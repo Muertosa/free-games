@@ -5,6 +5,11 @@ if(window!==top||location.origin!=='https://zerodrop.download')return;
 const stateKey='zd.telegram.start';
 const state=new URLSearchParams(location.search).get('zd-login');
 let returned=false,headerReturn=true,proof=null;
+const oidcReturn=/^#zd-oidc-(account|games)(-retry)?$/.exec(location.hash);
+if(oidcReturn){
+  returned=true;headerReturn=oidcReturn[1]==='account';
+  history.replaceState(null,'',headerReturn?'/':'/#games');
+}
 if(state!==null||location.hash.startsWith('#tgAuthResult=')){
   returned=true;
   const fragment=location.hash;
@@ -185,8 +190,23 @@ window.ZDLibrary=function(model){
     if(dirty())run();
     return true;
   }
-  function start(header){
+  async function start(header){
     if(busy||tag)return;
+    busy=true;show();
+    try{
+      const response=await fetch('/api/library/oidc/begin',{method:'POST',credentials:'same-origin',cache:'no-store',
+        redirect:'error',signal:AbortSignal.timeout(10000),
+        headers:{'X-ZD-Action':'library','X-ZD-Section':header?'account':'games'}});
+      if(!response.ok&&response.status!==404)throw Error('Login unavailable');
+      const data=response.status===404?{method:'widget'}:await response.json();
+      if(data.method==='oidc'){
+        const url=new URL(data.url);
+        if(url.origin!=='https://oauth.telegram.org'||url.pathname!=='/auth')throw Error('Invalid login URL');
+        busy=false;show();location.assign(url.href);return;
+      }
+      if(data.method!=='widget')throw Error('Unknown login method');
+    }catch{busy=false;show('Не удалось начать вход. Попробуй ещё раз.');return}
+    busy=false;show();
     const state=crypto.randomUUID();
     try{sessionStorage.setItem(stateKey,JSON.stringify({state,at:Date.now(),header}))}
     catch{show('Разреши сохранение данных сайта в браузере для входа.');return}
@@ -231,7 +251,9 @@ window.ZDLibrary=function(model){
         document.querySelector('header [data-jump="taken"]')?.click();
         document.getElementById('games')?.scrollIntoView();
       }
-      if(proof){run('login',proof);proof=null}
+      if(oidcReturn){
+        run().then(()=>{if(!tag&&!failed)show('Вход через Telegram не завершён. Попробуй ещё раз.')});
+      }else if(proof){run('login',proof);proof=null}
       else run().then(()=>{if(!tag&&!failed)show('Telegram не передал подтверждение. Повтори вход из этой вкладки.')});
     });
   }else run();

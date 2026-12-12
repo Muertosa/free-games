@@ -74,6 +74,18 @@ async function readBody(request,max){
   return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data.subarray(0,used)));
 }
 
+export async function openLibrarySession(space,telegramId,widgetDate){
+  const id=space.idFromName('tg:'+telegramId);
+  const token=hex(crypto.getRandomValues(new Uint8Array(32)));
+  const session=await digest(token);
+  const path=widgetDate===undefined?'oidc-login':'login';
+  const result=await space.get(id).fetch('https://library.internal/'+path,{
+    method:'POST',body:JSON.stringify({session,date:widgetDate})});
+  const response=new Response(result.body,{status:result.status,headers:new Headers(result.headers)});
+  if(response.ok)setSession(response,id.toString()+'.'+token);
+  return response;
+}
+
 export async function library(request,env){
   const url=new URL(request.url), action=url.pathname.slice('/api/library/'.length);
   if(!['login','session','sync','logout'].includes(action))return error(404);
@@ -106,9 +118,7 @@ export async function library(request,env){
   const payload={};
   if(login){
     if(!await verified(body.auth,env.TELEGRAM_LOGIN_KEY))return error(401);
-    id=space.idFromName('tg:'+body.auth.id);
-    token=hex(crypto.getRandomValues(new Uint8Array(32)));
-    payload.date=body.auth.auth_date;
+    return openLibrarySession(space,body.auth.id,body.auth.auth_date);
   }else if(Number.isSafeInteger(body.revision))payload.revision=body.revision;
   const session=await digest(token);
   if(action==='logout'&&body.tag!==session.slice(0,32))return error(409);
@@ -116,7 +126,6 @@ export async function library(request,env){
   const result=await space.get(id).fetch('https://library.internal/'+action,{
     method:'POST',body:JSON.stringify({...payload,session})});
   const response=new Response(result.body,{status:result.status,headers:new Headers(result.headers)});
-  if(login&&response.ok)return setSession(response,id.toString()+'.'+token);
   if(action==='logout'&&response.ok)return setSession(response,'');
   return response;
 }
@@ -154,14 +163,15 @@ export class GameLibrary {
     // Check expiry and revocation again after reading a possibly slow request stream.
     const now=Date.now(), tag=data.session.slice(0,32);
     const [meta]=sql.exec('SELECT last_login, revision FROM meta WHERE id=1');
-    if(action==='/login'){
-      if(data.date<=meta.last_login)return error(409);
+    if(action==='/login'||action==='/oidc-login'){
+      if(action==='/login'&&data.date<=meta.last_login)return error(409);
       this.storage.transactionSync(()=>{
-        sql.exec('UPDATE meta SET last_login=? WHERE id=1',data.date);
+        if(action==='/login')sql.exec('UPDATE meta SET last_login=? WHERE id=1',data.date);
         sql.exec('DELETE FROM sessions WHERE expires<=?',now);
         sql.exec('INSERT INTO sessions VALUES (?,?)',data.session,now+lifetime*1000);
         sql.exec('DELETE FROM sessions WHERE digest IN (SELECT digest FROM sessions ORDER BY expires DESC LIMIT -1 OFFSET 20)');
       });
+      if(action==='/oidc-login')return reply({signedIn:true,tag,revision:meta.revision});
     }else{
       if(!active(data.session))return action==='/session'?reply({signedIn:false}):error(401);
       if(action==='/logout'){

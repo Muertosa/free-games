@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {createHash,randomBytes,createHmac} from 'node:crypto';
 import worker,{GameLibrary} from './worker.mjs';
+import {checkOidc} from './check-oidc.mjs';
 const site='https://zerodrop.download';
 const hash=s=>createHash('sha256').update(s).digest('hex');
 const dbs=new Map();
@@ -91,6 +92,7 @@ try{
   const now=realNow();Date.now=()=>now+61000;
   assert.equal((await patch(other,overLimit,2)).status,200);
 }finally{Date.now=realNow}
+await checkOidc({env,login,sign,patch,session});
 let deniedKey;
 env.LIBRARY_LIMIT.limit=async({key})=>{deniedKey=key;return {success:false}};
 const burst=await raw(second.cookie,'{',{'cf-connecting-ip':'2001:db8::1','x-forwarded-for':'192.0.2.8'});

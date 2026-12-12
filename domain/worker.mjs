@@ -1,6 +1,7 @@
 // GitHub Pages remains the auto-updating origin. Never forward browser credentials.
 import {sourceOf} from './network.mjs';
 import {library} from './library.mjs';
+import {telegramOidc} from './oidc.mjs';
 export {GameLibrary} from './library.mjs';
 import {origin,source,publicText} from '../scripts/public-site.mjs';
 const {hostname:host,origin:site}=new URL(origin);
@@ -43,6 +44,7 @@ const missing=()=>new Response('Страница не найдена',{status:40
 export default {
   async fetch(request,env){
     const url=new URL(request.url);
+    if(url.pathname.startsWith('/api/library/oidc/'))return telegramOidc(request,env);
     if(url.pathname.startsWith('/api/library/'))return library(request,env);
     if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405,headers:{...security,Allow:'GET, HEAD'}});
     if(url.hostname!==host&&url.hostname!=='www.'+host)return missing();
