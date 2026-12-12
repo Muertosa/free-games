@@ -7,8 +7,12 @@ export async function checkOidc({env,login,sign,patch,session}){
   const site='https://zerodrop.download', issuer='https://oauth.telegram.org', client='8642250279';
   const base=site+'/api/library/oidc/',callback=base+'callback';
   const request=(url,options={})=>worker.fetch(new Request(url,options),env);
-  const start=(section='account')=>request(base+'begin',{method:'POST',
-    headers:{Origin:site,'X-ZD-Action':'library','X-ZD-Section':section}});
+  const headers={'Sec-Fetch-Site':'same-origin','X-ZD-Action':'library','X-ZD-Section':'account'};
+  const start=(section='account')=>request(base+'begin',{headers:{...headers,'X-ZD-Section':section}});
+  assert.equal((await request(base+'begin')).status,403);
+  assert.equal((await request(base+'begin',{headers:{...headers,'Sec-Fetch-Site':'cross-site'}})).status,403);
+  assert.equal((await request(base+'begin',{headers:{...headers,Origin:'https://example.org'}})).status,403);
+  assert.equal((await request(base+'begin',{method:'POST',headers})).status,405);
   assert.equal((await (await start()).json()).method,'widget');
   const old=await login(sign(789,-2));
   const games=Object.fromEntries(Array.from({length:131},(_,i)=>['st-'+i,

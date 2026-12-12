@@ -194,7 +194,7 @@ window.ZDLibrary=function(model){
     if(busy||tag)return;
     busy=true;show();
     try{
-      const response=await fetch('/api/library/oidc/begin',{method:'POST',credentials:'same-origin',cache:'no-store',
+      const response=await fetch('/api/library/oidc/begin',{method:'GET',credentials:'same-origin',cache:'no-store',
         redirect:'error',signal:AbortSignal.timeout(10000),
         headers:{'X-ZD-Action':'library','X-ZD-Section':header?'account':'games'}});
       if(!response.ok&&response.status!==404)throw Error('Login unavailable');

@@ -23,8 +23,11 @@ function back(section,success,clear=false){
   return response;
 }
 async function begin(request,env){
-  if(request.method!=='POST')return error(405);
-  if(request.headers.get('Origin')!==site||request.headers.get('X-ZD-Action')!=='library')return error(403);
+  if(request.method!=='GET')return error(405);
+  // Fetch adds Sec-Fetch-Site on same-origin GETs, but usually omits Origin.
+  const origin=request.headers.get('Origin'),fetchSite=request.headers.get('Sec-Fetch-Site');
+  if((origin!==null&&origin!==site)||(fetchSite!==null&&fetchSite!=='same-origin')||
+     request.headers.get('X-ZD-Action')!=='library')return error(403);
   const section=request.headers.get('X-ZD-Section');
   if(section!=='account'&&section!=='games')return error(400);
   if(!env.TELEGRAM_OIDC_CLIENT_SECRET)return json({method:'widget'});
