@@ -1979,7 +1979,7 @@ function updateBackTop(){
   backTimer=setTimeout(function(){
     const r=backTop.getBoundingClientRect();
     const occupied=[.15,.5,.85].some(x=>[.15,.5,.85].some(y=>
-      document.elementFromPoint(r.left+x*r.width,r.top+y*r.height)?.closest('button,a,input,label,summary,video,dialog,.zd-gallery')));
+      document.elementFromPoint(r.left+x*r.width,r.top+y*r.height)?.closest('button,a,input,label,summary,video,dialog,.zd-gallery,.gc-head,.range-val')));
     backTop.classList.toggle('blocked',occupied);
   },140);
 }
