@@ -15,7 +15,7 @@ const assets=new Set([
   'discovery.css','freegamer.css','privacy.css','apple-touch-icon.png','favicon-96x96.png',
   'favicon.ico','favicon.svg','site.webmanifest','web-app-manifest-192x192.png','web-app-manifest-512x512.png',
   'robots.txt','sitemap.xml','sitemap.txt','catalog.json','deals.json','catalog-revisions.json','catalog-live.js','google69c5305430dac52a.html','d6c3f0fd6d42469f8ecda80fd779e6c2.txt',
-  'art/day-dragon.webp','art/day-dragon-small.webp',
+  'art/day-mimic.webp','art/day-mimic-small.webp','art/day-dragon.webp','art/day-dragon-small.webp',
   'art/dragon-small.webp','art/dragon.webp','art/pad-small.webp','art/pad.webp','art/rally-small.webp','art/rally.webp',
   'art/flags-more.svg','art/flags.svg','art/share.jpg','art/telegram.png','art/telegram.svg',
   'art/golostext-cyrillic.woff2','art/golostext-latin.woff2','art/sourceserif4-cyrillic.woff2','art/sourceserif4-latin.woff2'

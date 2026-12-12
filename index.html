@@ -440,28 +440,28 @@ body.light .seo-details{background:#fff;box-shadow:0 2px 10px rgba(0,0,0,0.04)}
   #money-price{font-size:.76rem}
 }
 
-/* The paper dragon has its own 2:1 frame. Keep the stamp and image in the same coordinates. */
+/* The light artwork already includes the printed price. */
 body.light .showcase .dragon-frame{container-type:size;mask-image:none}
 body.light .dragon-drift{
   inset:auto 0 0 auto;width:min(87%,202cqh);height:auto;aspect-ratio:2;
-  background:url(art/day-dragon.webp) center/100% 100% no-repeat;
+  background:url(art/day-mimic.webp) center/100% 100% no-repeat;
   mask-image:linear-gradient(90deg,transparent,#000 38%),linear-gradient(transparent,#000 18%);
   mask-composite:intersect;
 }
-body.light .dragon-drift picture{display:none}
-.tag-comma{display:none}
-body.light .tag-comma{display:inline}
-body.light .dragon-drift .tag-ink{transform:translate(966px,635px) rotate(-21deg) scale(1.24)}
+body.light .dragon-drift :is(picture,.tag-print){display:none}
+@media(min-width:761px){
+  body.light .dragon-drift{right:-7%}
+}
 body.light .showcase,body.light .showcase .scene{background:var(--bg);color:var(--text)}
 body.light .showcase .scene:after{background:none}
 body.light .showcase:after{background:linear-gradient(var(--bg),#fbf7efed 8%,transparent 23%,transparent 87%,var(--bg))}
-body.light :is(.tease-icon,.zd-mystery){background-image:url(art/day-dragon.webp)}
+body.light :is(.tease-icon,.zd-mystery){background-image:url(art/day-mimic.webp)}
 @media(min-width:2001px){
   body.light .showcase .dragon-frame{mask-image:linear-gradient(90deg,#000 88%,transparent)}
 }
 @media(max-width:760px){
-  body.light .dragon-drift{width:min(153%,166cqh);background-image:url(art/day-dragon-small.webp)}
-  body.light :is(.tease-icon,.zd-mystery){background-image:url(art/day-dragon-small.webp)}
+  body.light .dragon-drift{width:min(153%,166cqh);background-image:url(art/day-mimic-small.webp)}
+  body.light :is(.tease-icon,.zd-mystery){background-image:url(art/day-mimic-small.webp)}
   body.light .showcase .dragon-frame{mask-image:linear-gradient(#000 78%,transparent 96%)}
   body.light .showcase:after{background:linear-gradient(var(--bg) 40px,transparent 112px)}
 }
@@ -471,7 +471,7 @@ body.light :is(.tease-icon,.zd-mystery){background-image:url(art/day-dragon.webp
 }
 @media(orientation:landscape) and (max-width:1050px) and (max-height:500px){
   body.light .showcase .dragon-frame{width:100%;height:100%;mask-image:none}
-  body.light .dragon-drift{width:min(80%,190cqh)}
+  body.light .dragon-drift{width:min(80%,190cqh);right:-4%}
   body.light .showcase:after{background:linear-gradient(var(--bg),transparent 28%,transparent 86%,var(--bg))}
 }
 
@@ -560,7 +560,7 @@ body.light #settings .sort-btn.on{border-color:currentColor}
 
 </style>
 <script defer src="showcase.js?v=dragon5"></script>
-<meta name="zd-publication" content="0e15fd8a6639af8a0520" data-page="/"><script defer src="/free-games/catalog-live.js?v=1"></script>
+<meta name="zd-publication" content="9d735b805032d962ed5d" data-page="/"><script defer src="/free-games/catalog-live.js?v=1"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -621,7 +621,6 @@ body.light #settings .sort-btn.on{border-color:currentColor}
                 <use href="#tag-nine" x="-40" y="-25"/>
                 <use href="#tag-nine" x="-5" y="-25"/>
                 <circle cx="32" cy="15" r="3.2"/>
-                <path class="tag-comma" d="M32 15h3q0 6-6 8l-1-2q4-2 4-6Z"/>
                 <g transform="translate(32 -24) scale(.42 .5)"><use href="#tag-nine"/><use href="#tag-nine" x="36"/></g>
                 <path d="M33 6h27v2H33zM38 13h21v1H38z"/>
                 <path d="M-57-31H-6L0-34 6-31H58V-30H6L0-27-6-30H-57ZM-56 30H-32L-28 30.6-27 30H22L25 30.6 27 30H52L55 31 50 31.6H35L34 31 31 31.7H-55Z" opacity=".72"/>
