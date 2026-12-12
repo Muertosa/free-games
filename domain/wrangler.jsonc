@@ -2,7 +2,7 @@
   // OIDC requires npm ci in domain/, a registered https://zerodrop.download/api/library/oidc/callback
   // and the TELEGRAM_OIDC_CLIENT_SECRET secret from BotFather. Without it, keep the widget.
   "name": "zerodrop-web",
-  "main": "worker.mjs",
+  "main": "entry.mjs",
   "compatibility_date": "2026-01-15",
   "workers_dev": false,
   "routes": [
@@ -16,6 +16,7 @@
     {"name":"ASSET_LIMIT","namespace_id":"9217049","simple":{"limit":600,"period":60}},
     {"name":"LIBRARY_LIMIT","namespace_id":"9217050","simple":{"limit":120,"period":60}}
   ],
+  "kv_namespaces": [{"binding":"BACKUPS","id":"186569397fb64e599d7095cbd8d1ecee"}],
   "durable_objects": {"bindings": [{"name":"LIBRARIES","class_name":"GameLibrary"}]},
   "migrations": [{"tag":"v1","new_sqlite_classes":["GameLibrary"]}],
   "observability": { "enabled": false }

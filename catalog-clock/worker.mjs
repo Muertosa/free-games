@@ -45,6 +45,11 @@ export async function refresh(scheduledTime,configuration){
 }
 export default {
   async scheduled(event,env){
-    console.info(await refresh(event.scheduledTime,env.GITHUB_APP));
+    const jobs=[Promise.resolve().then(()=>env.BACKUP_CLOCK.run())];
+    if(new Date(event.scheduledTime).getUTCMinutes()===17){
+      jobs.push(refresh(event.scheduledTime,env.GITHUB_APP).then(result=>console.info(result)));
+    }
+    const results=await Promise.allSettled(jobs);
+    for(const result of results)if(result.status==='rejected')throw result.reason;
   }
 };

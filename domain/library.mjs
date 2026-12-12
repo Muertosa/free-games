@@ -1,5 +1,6 @@
 // Only the Telegram Login Widget verification digest belongs in this Worker.
 // Keep bot credentials, Telegram profiles and the raw session cookie out of storage.
+import {register} from './backup.mjs';
 import {sourceOf} from './network.mjs';
 const site='https://zerodrop.download';
 const cookieName='__Host-zd-library', lifetime=30*86400;
@@ -132,7 +133,9 @@ export async function library(request,env){
 
 // One SQLite-backed Durable Object per verified Telegram account. No profile fields.
 export class GameLibrary {
-  constructor(ctx){
+  constructor(ctx,env){
+    this.ctx=ctx;
+    this.backups=env?.BACKUPS;
     this.storage=ctx.storage;
     const sql=this.storage.sql;
     sql.exec('CREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, expires INTEGER NOT NULL)');
@@ -141,8 +144,17 @@ export class GameLibrary {
     sql.exec('CREATE TABLE IF NOT EXISTS meta (id INTEGER PRIMARY KEY, last_login INTEGER, revision INTEGER)');
     sql.exec('INSERT OR IGNORE INTO meta VALUES (1,0,0)');
   }
+  async alarm(){
+    await register(this.ctx,this.backups);
+  }
   async fetch(request){
     const action=new URL(request.url).pathname, sql=this.storage.sql;
+    // Internal Durable Object binding only. The site accepts four named actions.
+    if(action==='/backup'&&request.method==='POST'&&new URL(request.url).hostname==='library.internal'){
+      const [{revision}]=sql.exec('SELECT revision FROM meta WHERE id=1');
+      const games=Object.fromEntries(Array.from(sql.exec('SELECT id,body FROM games'),r=>[r.id,JSON.parse(r.body)]));
+      return reply({format:1,created:Date.now(),revision,games});
+    }
     const active=session=>{
       const [row]=sql.exec('SELECT expires FROM sessions WHERE digest=?',session);
       return row&&row.expires>Date.now();
@@ -201,6 +213,8 @@ export class GameLibrary {
         sql.exec('UPDATE meta SET revision=revision+1 WHERE id=1');
       });
       meta.revision++;
+      if(this.backups)this.ctx.waitUntil(register(this.ctx,this.backups).catch(()=>
+        this.storage.setAlarm(Date.now()+15*60*1000)));
     }
     return reply({signedIn:true,tag,revision:meta.revision,games});
   }

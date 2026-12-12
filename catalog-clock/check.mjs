@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {generateKeyPairSync,verify} from 'node:crypto';
-import {refresh} from './worker.mjs';
+import clock,{refresh} from './worker.mjs';
 
 const {publicKey,privateKey}=generateKeyPairSync('rsa',{modulusLength:2048});
 const settings=JSON.stringify({id:42,installation:123,key:privateKey.export({format:'pem',type:'pkcs8'})});
@@ -33,6 +33,14 @@ try{
   assert.equal(await refresh(when,settings),'Dispatched '+hour);
   listed=[{display_title:'Zero Drop hourly '+hour}];
   assert.equal(await refresh(when,settings),'Already dispatched '+hour);assert.equal(posted,1);
+  let calls=0;
+  const env={BACKUP_CLOCK:{run(){calls++}},GITHUB_APP:settings};
+  await clock.scheduled({scheduledTime:Date.UTC(2026,11,12,7,35)},env);
+  assert.equal(calls,1);assert.equal(posted,1);
+  listed=[];
+  await assert.rejects(clock.scheduled({scheduledTime:Date.UTC(2026,11,12,7,17)},
+    {...env,BACKUP_CLOCK:{run(){throw Error('offline')}}}),/offline/);
+  assert.equal(posted,2);
   listed=[];postStatus=403;
   await assert.rejects(refresh(when,settings),/HTTP 403/);
   postStatus=302;await assert.rejects(refresh(when,settings),/HTTP 302/);
