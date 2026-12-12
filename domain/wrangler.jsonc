@@ -11,13 +11,14 @@
   ],
   "preview_urls": false,
   "ratelimits": [
+    {"name":"PUSH_LIMIT","namespace_id":"9217051","simple":{"limit":12,"period":60}},
     {"name":"TG_LIMIT","namespace_id":"9217047","simple":{"limit":12,"period":60}},
     {"name":"READ_LIMIT","namespace_id":"9217048","simple":{"limit":180,"period":60}},
     {"name":"ASSET_LIMIT","namespace_id":"9217049","simple":{"limit":600,"period":60}},
     {"name":"LIBRARY_LIMIT","namespace_id":"9217050","simple":{"limit":120,"period":60}}
   ],
   "kv_namespaces": [{"binding":"BACKUPS","id":"186569397fb64e599d7095cbd8d1ecee"}],
-  "durable_objects": {"bindings": [{"name":"LIBRARIES","class_name":"GameLibrary"}]},
-  "migrations": [{"tag":"v1","new_sqlite_classes":["GameLibrary"]}],
+  "durable_objects": {"bindings": [{"name":"PUSHES","class_name":"GiveawayPush"},{"name":"LIBRARIES","class_name":"GameLibrary"}]},
+  "migrations": [{"tag":"v1","new_sqlite_classes":["GameLibrary"]},{"tag":"v2","new_sqlite_classes":["GiveawayPush"]}],
   "observability": { "enabled": false }
 }

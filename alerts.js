@@ -1,12 +1,24 @@
-// Opt-in browser notifications for published giveaways. No push subscription
-// or visitor address is stored on a server. The site must remain open.
+// Background delivery is opt-in. Keep the old tab-only opt-in until the user switches.
 (()=>{
 'use strict';
-if(!window.isSecureContext||!('Notification' in window)||!navigator.serviceWorker||
-   !('ServiceWorkerRegistration' in window)||!ServiceWorkerRegistration.prototype.showNotification)return;
 const base=new URL('./',document.currentScript.src);
 const panel=document.getElementById('game-alerts'),button=document.getElementById('toggle-alerts');
 const note=document.getElementById('alert-note');
+const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+if(ios&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches){
+  if(panel){panel.hidden=false;button.hidden=true;note.textContent='На iPhone и iPad открой сайт в Safari, выбери «Поделиться» → «На экран Домой». Затем открой Zero Drop с экрана «Домой» и включи уведомления.'}
+  return;
+}
+if(!window.isSecureContext||!('Notification' in window)||!navigator.serviceWorker||
+   !('ServiceWorkerRegistration' in window)||!ServiceWorkerRegistration.prototype.showNotification)return;
+const supported='PushManager' in window&&location.origin==='https://zerodrop.download';
+const applicationServerKey=Uint8Array.from(atob('BAB7ESW5OpvBIcBFX1n6T6mxoznOfOUMbL7HrqzVp0qdkrBJWNokV-SzjdeIRPFD6fjA6DcB6iLUyx2FTUjAYjU='.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
+let subscription=null;
+const upgrade=button?.cloneNode();
+if(upgrade){
+  upgrade.id='enable-background';upgrade.textContent='Включить в фоне';upgrade.hidden=true;
+  upgrade.className='zd-push-upgrade';button.before(upgrade);
+}
 const key='zd_game_alerts_v1';
 let busy=false,polling=false,interval,registration,lastCheck=0;
 function read(){
@@ -20,13 +32,19 @@ function save(data){
   else localStorage.removeItem(key);
 }
 function update(message){
-  const granted=Notification.permission==='granted',enabled=granted&&!!read();
+  const granted=Notification.permission==='granted',enabled=granted&&!!read()&&!subscription;
   if(button){
     panel.hidden=false;
-    button.disabled=busy||Notification.permission==='denied';
-    button.textContent=Notification.permission==='denied'?'Заблокировано':enabled?'Отключить':'Включить';
-    note.textContent=message||(Notification.permission==='denied'?'Разреши уведомления в настройках сайта в браузере.':
-      'Проверяем новые игры каждые 10 минут, пока открыта вкладка Zero Drop.');
+    const denied=Notification.permission==='denied';
+    button.disabled=busy||denied&&!subscription;
+    button.textContent=subscription||enabled?'Отключить':denied?'Заблокировано':'Включить';
+    upgrade.hidden=!supported||!enabled;
+    upgrade.disabled=busy;
+    note.textContent=message||(denied?'Разреши уведомления в настройках сайта в браузере.':
+      subscription?'Уведомления включены. Вкладку можно закрыть.':
+      enabled?'Пока уведомления приходят только при открытой вкладке.':
+      supported?'Получай уведомления даже при закрытой вкладке. После включения придёт тестовое сообщение.':
+      'В этом браузере уведомления работают только при открытой вкладке.');
   }
   if(!enabled){clearInterval(interval);interval=null}
   else if(!interval)interval=setInterval(check,600000);
@@ -79,30 +97,56 @@ async function check(){
   }catch{/* Retry on the next scheduled check without losing the last snapshot. */}
   finally{polling=false;if(!busy)update()}
 }
-button?.addEventListener('click',async()=>{
+async function send(action,sub){
+  const r=await fetch('/api/push/'+action,{method:'POST',credentials:'omit',
+    headers:{'Content-Type':'application/json','X-ZD-Action':'push'},
+    body:JSON.stringify(sub),redirect:'error',signal:AbortSignal.timeout(20000)});
+  if(!r.ok)throw Error('Push unavailable');
+}
+async function toggle(background){
   if(busy)return;
-  busy=true;
-  button.disabled=true;
+  busy=true;update();
   let message;
   try{
-    if(read()&&Notification.permission==='granted'){
-      save(null);
-      message='Уведомления выключены.';
+    if(subscription){
+      await send('remove',subscription);
+      await subscription.unsubscribe();
+      subscription=null;save(null);message='Уведомления выключены.';
+    }else if(!background&&read()&&Notification.permission==='granted'){
+      save(null);message='Уведомления выключены.';
     }else{
       const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
       if(permission!=='granted')return;
-      const [games]=await Promise.all([catalog(),worker()]);
-      lastCheck=Date.now();
-      save({since:lastCheck,seen:games.map(offer)});
-      message='Уведомления включены. Оставь вкладку Zero Drop открытой.';
+      if(supported){
+        const reg=await worker();
+        const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});
+        try{await send('subscribe',sub)}
+        catch(e){await sub.unsubscribe();throw e}
+        subscription=sub;
+        try{save(null)}catch{}
+        message='Включено. Вкладку можно закрыть. Скоро придёт тестовое уведомление.';
+      }else{
+        const [games]=await Promise.all([catalog(),worker()]);
+        lastCheck=Date.now();save({since:lastCheck,seen:games.map(offer)});
+      }
     }
   }catch{message='Не удалось изменить настройки уведомлений. Попробуй ещё раз.'}
   finally{busy=false;update(message)}
-});
+}
+button?.addEventListener('click',()=>toggle(false));
+upgrade?.addEventListener('click',()=>toggle(true));
+async function restore(){
+  if(!button||!supported||busy)return;
+  busy=true;
+  try{
+    const reg=await navigator.serviceWorker.getRegistration(base.href);
+    subscription=reg?await reg.pushManager.getSubscription():null;
+  }catch{}finally{busy=false;update()}
+}
 window.addEventListener('storage',e=>{if(e.key===key||e.key===null)update()});
 document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden){update();if(Date.now()-lastCheck>=600000)check()}
+  if(!document.hidden){restore();if(Date.now()-lastCheck>=600000)check()}
 });
-update();
+update();restore();
 if(read())check();
 })();

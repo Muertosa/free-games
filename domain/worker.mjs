@@ -1,5 +1,6 @@
 // GitHub Pages remains the auto-updating origin. Never forward browser credentials.
 import {sourceOf} from './network.mjs';
+import {pushApi} from './push.mjs';
 import {library} from './library.mjs';
 import {telegramOidc} from './oidc.mjs';
 export {GameLibrary} from './library.mjs';
@@ -44,6 +45,7 @@ const missing=()=>new Response('Страница не найдена',{status:40
 export default {
   async fetch(request,env){
     const url=new URL(request.url);
+    if(url.pathname.startsWith('/api/push/'))return pushApi(request,env);
     if(url.pathname.startsWith('/api/library/oidc/'))return telegramOidc(request,env);
     if(url.pathname.startsWith('/api/library/'))return library(request,env);
     if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405,headers:{...security,Allow:'GET, HEAD'}});
@@ -92,7 +94,7 @@ export default {
     if(response.status===404)return missing();
     if(response.status!==200)return new Response('Сайт временно недоступен',{status:502,headers:{...security,'Retry-After':'30','Cache-Control':'no-store'}});
     const headers=new Headers({...security,'Content-Type':response.headers.get('Content-Type')||'application/octet-stream',
-      'Cache-Control':sharedFeed?'public, max-age=30':moderation?'no-store':page||path==='/catalog.json'||path.startsWith('/sitemap.')?'public, max-age=0, must-revalidate':'public, max-age=600'});
+      'Cache-Control':sharedFeed?'public, max-age=30':moderation?'no-store':page||path==='/giveaways-sw.js'||path==='/catalog.json'||path.startsWith('/sitemap.')?'public, max-age=0, must-revalidate':'public, max-age=600'});
     if(moderation||sharedFeed)headers.set('Content-Type','application/json; charset=utf-8');
     if(path==='/site.webmanifest')headers.set('Content-Type','application/manifest+json; charset=utf-8');
     if(path==='/sitemap.xml')headers.set('Content-Type','application/xml; charset=utf-8');
