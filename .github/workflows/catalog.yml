@@ -28,6 +28,8 @@ jobs:
           package-manager-cache: false
       - name: Refresh giveaway pages
         run: node scripts/build.mjs --refresh
+      - name: Refresh shared Steam and Epic discounts
+        run: node scripts/update-deals.mjs
       - name: Verify links, archive and metadata
         run: node scripts/check.mjs
       - name: Save changes and request the Pages build
@@ -36,7 +38,7 @@ jobs:
           SCHEDULE_HOUR: ${{ inputs.schedule_hour }}
         run: |
           set -eu
-          git add -- index.html catalog.json catalog-revisions.json sitemap.xml sitemap.txt games steam epic-games
+          git add -- index.html catalog.json catalog-revisions.json deals.json sitemap.xml sitemap.txt games steam epic-games
           if ! git diff --cached --quiet; then
             echo "ZD_UPDATED=true" >> "$GITHUB_ENV"
             git config user.name "github-actions[bot]"

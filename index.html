@@ -440,7 +440,7 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
 }
 </style>
 <script defer src="showcase.js?v=dragon5"></script>
-<meta name="zd-publication" content="666a84dec36a4bdc2652" data-page="/"><script defer src="/free-games/catalog-live.js?v=1"></script>
+<meta name="zd-publication" content="2152b6f53629f7b56486" data-page="/"><script defer src="/free-games/catalog-live.js?v=1"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -808,10 +808,8 @@ body.light .theme-toggle{background:rgba(255,255,255,0.8);color:#6d28d9}
    1. КОНСТАНТЫ И БЛЭКЛИСТЫ
    ============================================================ */
 var CSN={'1':'Steam','25':'Epic Games','7':'GOG','11':'Humble Store','3':'GreenManGaming','15':'Fanatical','8':'Origin','13':'Uplay'};
-var STORE_IDS={all:'1,25',steam:'1',epic:'25'};
+var STORE_IDS={steam:'1',epic:'25'};
 var STORE_NAMES={'1':'Steam','25':'Epic Games'};
-var TTL=25*6e4;                 // 25 минут — короткий кэш для лент
-
 /* ============================================================
    2. СОСТОЯНИЕ
    ============================================================ */
@@ -820,8 +818,8 @@ var gameVisible=window.ZDModeration?.visible||function(){return true};
 var nextEpic=null;
 var fTab='active',fFl='all',fSo='stores';
 var dFl='all',dSo='savings',dMn=50,dMx=100,dPr=60,dPg=0,DPP=30;
-var taken={},theme='dark',dLoaded=false;
-var dStore='all',dLoadedPages=0;
+var taken={},theme='dark';
+var dStore='all',dealLimit=300;
 var seen={};
 var pendingShareId=null, pendingShareTitle='', shareHandled=false;
 // Звуковые уведомления:
@@ -901,46 +899,6 @@ function getAllTimeWorth(){
 /* ============================================================
    5. СЕТЬ И КЭШ
    ============================================================ */
-function safeFetch(url,timeoutMs){
-  var controller=new AbortController();
-  var timeout=setTimeout(function(){controller.abort()},timeoutMs||(url.startsWith('https://www.cheapshark.com/')?8000:4000));
-  return fetch(url,{signal:controller.signal}).then(function(r){
-    if(!r.ok){
-      var error=new Error(r.status);
-      error.status=r.status;
-      error.retryAfter=r.headers.get('Retry-After');
-      throw error;
-    }
-    return r.json();
-  }).finally(function(){clearTimeout(timeout)})
-}
-function cGet(k,ttl){try{var r=JSON.parse(localStorage.getItem(k));if(r&&Date.now()-r.t<(ttl||TTL))return r.d}catch(e){}return null}
-function cSet(k,d){try{localStorage.setItem(k,JSON.stringify({t:Date.now(),d:d}))}catch(e){}}
-// Один запрос на один адрес. Учитываем лимиты источника и повторно используем ответы.
-var cheapRequests=new Map(),cheapResponses=new Map(),cheapPause=0;
-function cheapJSON(url){
-  var cached=cheapResponses.get(url);
-  if(cached&&Date.now()-cached.at<TTL)return Promise.resolve(cached.data);
-  if(cheapRequests.has(url))return cheapRequests.get(url);
-  if(Date.now()<cheapPause||Date.now()<cGet('gv_cs_wait',86400000))return Promise.reject(new Error('CheapShark paused'));
-  var job=safeFetch(url).then(function(data){
-    if(!Array.isArray(data))throw new Error('Unexpected CheapShark response');
-    cheapResponses.set(url,{at:Date.now(),data:data});
-    return data;
-  }).catch(function(error){
-    if(error.status===429){
-      var wait=Number(error.retryAfter)*1000||Date.parse(error.retryAfter)-Date.now()||3600000;
-      cheapPause=Date.now()+Math.max(1000,wait);
-      cSet('gv_cs_wait',cheapPause);
-    }else if(!error.status){
-      // Браузер может скрыть код сетевой ошибки. Приостанавливаем фоновый поиск.
-      cheapPause=Math.max(cheapPause,Date.now()+30000);
-    }
-    throw error;
-  }).finally(function(){cheapRequests.delete(url)});
-  cheapRequests.set(url,job);
-  return job;
-}
 function showSB(t,tx){var b=$('sBadge');if(t==='hide'){b.style.display='none';return}b.style.display='inline-block';b.className='sb sb-'+t;b.textContent=tx}
 
 /* ============================================================
@@ -1623,14 +1581,6 @@ function renF(){
 /* ============================================================
    19. СКИДКИ (Steam + Epic через CheapShark)
    ============================================================ */
-function buildDealsUrl(pageNum){
-  var ids=STORE_IDS[dStore]||STORE_IDS.all;
-  var sm={savings:'8',price:'3',title:'2',rating:'7'};
-  var url='https://www.cheapshark.com/api/1.0/deals?pageSize=60&pageNumber='+pageNum+'&onSale=1&storeID='+ids;
-  if(dPr<60)url+='&upperPrice='+dPr;
-  url+='&sortBy='+(sm[dSo]||'8');
-  return url;
-}
 function upgradeThumb(u){
   var s=String(u||'');
   if(!s)return '';
@@ -1655,68 +1605,17 @@ function mapDeal(d){
     url:'https://www.cheapshark.com/redirect?dealID='+d.dealID
   }
 }
-var dealRequest=0,dealNotice='';
-async function fetchDeals(request){
-    var seenD={},raw=[],pages=0;
-    // Не отправляем сразу пять запросов, если сервис недоступен.
-    while(pages<5){
-      var page;
-      try{page=await cheapJSON(buildDealsUrl(pages))}
-      catch(error){if(!pages)throw error;break}
-      if(request!==dealRequest)return;
-      raw=raw.concat(page);
-      pages++;
-      if(page.length<60)break;
-    }
-    if(request!==dealRequest)return;
-    DG=raw.filter(function(d){
-      var sv=parseFloat(d.savings)||0,sp=parseFloat(d.salePrice)||0;
-      if(sv<dMn||sv>dMx)return false;
-      if(dPr<60&&sp>dPr)return false;
-      if(sp<=0)return false;
-      var k=(d.title||'').toLowerCase()+d.storeID;
-      if(seenD[k])return false;
-      seenD[k]=true;
-      return true
-    }).map(mapDeal);
-    dLoadedPages=pages;
-    setCount($('navD'),DG.length);
-    return DG
+var dealNotice='',dealJob=null,dealChecked=0,dealUpdated=0;
+function resetDeals(){
+  dPg=0;
+  dealLimit=300;
+  renD();
 }
 function fetchDealsMore(){
-  var request=dealRequest;
-  var btn=$('dLM');
-  btn.disabled=true;btn.textContent='⏳ Загружаем...';
-  var pages=[dLoadedPages,dLoadedPages+1];
-  var promises=pages.map(function(p){return cheapJSON(buildDealsUrl(p))});
-  Promise.all(promises).then(function(results){
-    if(request!==dealRequest)return;
-    var seenD={};
-    DG.forEach(function(d){seenD[(d.title||'').toLowerCase()+d.storeID]=true});
-    var added=0;
-    results.forEach(function(r){
-      if(!Array.isArray(r))return;
-      r.forEach(function(d){
-        var sv=parseFloat(d.savings)||0,sp=parseFloat(d.salePrice)||0;
-        if(sv<dMn||sv>dMx)return;
-        if(dPr<60&&sp>dPr)return;
-        if(sp<=0)return;
-        var k=(d.title||'').toLowerCase()+d.storeID;
-        if(seenD[k])return;
-        seenD[k]=true;
-        DG.push(mapDeal(d));
-        added++;
-      })
-    });
-    dLoadedPages+=2;
-    btn.disabled=false;btn.textContent='🎮 Загрузить ещё 60 игр';
-    setCount($('navD'),DG.length);
-    if(added===0){$('dLMW').style.display='none';toast('Все игры загружены','info')}
-    else{toast('➕ +'+added+' игр загружено','ok');dPg=0;renD()}
-  }).catch(function(){
-    btn.disabled=false;btn.textContent='🎮 Загрузить ещё 60 игр';
-    toast('❌ Ошибка загрузки','err')
-  })
+  dPg=Math.floor(dealLimit/DPP);
+  dealLimit+=60;
+  renD();
+  $('dSt').scrollIntoView({block:'start'});
 }
 function dCard(d,i){
   var gr=d.storeName.indexOf('Steam')>=0?'#1b2838,#2a475e':d.storeName.indexOf('Epic')>=0?'#1a1a2e,#16213e':d.storeName.indexOf('GOG')>=0?'#1a0a2e,#2d1b69':'#1a1540,#2d1b69';
@@ -1740,11 +1639,21 @@ function dCard(d,i){
 }
 function renD(){
   var q=($('dS').value||'').toLowerCase();
-  var list=DG.filter(gameVisible);
-  if(DG.length)setCount($('navD'),list.length);
-  if(dFl!=='all')list=list.filter(function(d){return String(d.storeID)===dFl});
-  if(q)list=list.filter(function(d){return d.title.toLowerCase().indexOf(q)>=0});
-  var sids={};DG.filter(gameVisible).forEach(function(d){sids[d.storeID]=d.storeName});
+  var list=DG.filter(function(d){
+    return gameVisible(d)&&(!STORE_IDS[dStore]||d.storeID===STORE_IDS[dStore])&&
+      d.pct>=dMn&&d.pct<=dMx&&(dPr>=60||d.sale<=dPr);
+  });
+  setCount($('navD'),list.length);
+  var sids={};
+  list.forEach(function(d){sids[d.storeID]=d.storeName});
+  if(!sids[dFl])dFl='all';
+  list=list.filter(d=>(dFl==='all'||d.storeID===dFl)&&d.title.toLowerCase().includes(q));
+  list.sort(function(a,b){
+    if(dSo==='price')return a.sale-b.sale;
+    if(dSo==='title')return a.title.localeCompare(b.title,'ru');
+    if(dSo==='rating')return (b.rating??-1)-(a.rating??-1)||b.reviews-a.reviews;
+    return b.pct-a.pct||a.sale-b.sale;
+  });
   var sfh='<button class="fbtn'+(dFl==='all'?' on':'')+'" data-df="all">Все</button>';
   Object.keys(sids).forEach(function(id){sfh+='<button class="fbtn'+(dFl===id?' on':'')+'" data-df="'+esc(id)+'">'+esc(sids[id])+'</button>'});
   $('dFl').innerHTML=sfh;
@@ -1755,7 +1664,7 @@ function renD(){
     sh+='<div class="stat-card vc"><div class="sn green">'+avg+'%</div><div class="sl">Ср. скидка</div></div>'
   }
   $('dSt').innerHTML=sh;
-  var tp=Math.max(1,Math.ceil(list.length/DPP));
+  var tp=Math.max(1,Math.ceil(Math.min(list.length,dealLimit)/DPP));
   if(dPg>=tp)dPg=tp-1;
   var pg=list.slice(dPg*DPP,(dPg+1)*DPP);
   if(pg.length){
@@ -1767,7 +1676,8 @@ function renD(){
     if(!DG.length)$('dO').innerHTML='';
     $('dO').insertAdjacentHTML('afterbegin','<div class="empty" role="status">'+dealNotice+' <button class="tool-btn" data-retry-deals>Повторить</button></div>');
   }
-  $('dLMW').style.display=DG.length>0?'flex':'none';
+  $('dLMW').style.display=list.length>dealLimit?'flex':'none';
+  $('dLM').textContent='Загрузить ещё '+Math.min(60,Math.max(0,list.length-dealLimit));
   if(list.length>DPP){
     var ph='';
     if(dPg>0)ph+='<button class="page-btn" data-dp="'+(dPg-1)+'">← Назад</button>';
@@ -1808,61 +1718,45 @@ window.addEventListener('zd-catalog-checked',function(event){
    21. ЗАГРУЗКА: скидки
    ============================================================ */
 function loadD(force){
-  var request=++dealRequest;
-  $('dLM').disabled=false;$('dLM').textContent='Загрузить ещё';
-  showSB('load','⏳ скидки...');
-  setCountLoading($('navD'));
-  if(!force&&dLoaded){setCount($('navD'),DG.length);renD();showSB('hide');return}
-  var cacheKey='gv_d3_'+dStore+'_'+dMn+'_'+dMx+'_'+dPr+'_'+dSo;
-  dealNotice='';
-  dFl='all';
-  if(!force){
-    var c=cGet(cacheKey);
-    if(c&&c.length){
-      DG=c;
-      dLoadedPages=cGet(cacheKey+'_pages')||5;
-      setCount($('navD'),c.length);
-      renD();
-      showSB('cache','📦 кэш');
-      dLoaded=true;
-      return
-    }
+  if(dealJob)return dealJob;
+  if(!force&&DG.length&&Date.now()-dealChecked<300000){renD();return}
+  if(!DG.length){
+    $('dO').innerHTML=skel(6);
+    setCountLoading($('navD'));
+    showSB('load','Загружаем скидки…');
   }
-  $('dO').innerHTML=skel(6);
-  $('dPg').innerHTML='';$('dSt').innerHTML='';$('dLMW').style.display='none';
-  fetchDeals(request).then(function(){
-    if(request!==dealRequest)return;
-    cSet(cacheKey,DG);
-    cSet(cacheKey+'_pages',dLoadedPages);
-    showSB('live','✅ LIVE');
-    toast('🏷️ '+DG.length+' скидок','ok');
-    dLoaded=true;renD()
-  }).catch(function(){
-    if(request!==dealRequest)return;
-    DG=cGet(cacheKey,86400000)||[];
-    dealNotice=DG.length?'Сохранённые скидки. Проверь цену в магазине.':'Сервис скидок временно недоступен. Попробуй позже.';
-    dLoaded=false;
-    setCount($('navD'),DG.length||'—');
-    if(sec==='deals')showSB('err','Нет ответа от сервиса скидок');
-    renD();
-  })
-}
-window._RDL=function(){
-  if(!cGet('gv_cs_wait',86400000))cheapPause=0;
-  dLoaded=false;loadD(true);
-};
-function initDealsBadge(){
-  try{
-    for(var i=0;i<localStorage.length;i++){
-      var k=localStorage.key(i);
-      if(k&&k.indexOf('gv_d3_')===0){
-        var v=JSON.parse(localStorage.getItem(k));
-        if(v&&Array.isArray(v.d)&&v.d.length){setCount($('navD'),v.d.filter(gameVisible).length);return}
+  dealChecked=Date.now();
+  dealJob=fetch('/deals.json',{credentials:'omit',signal:AbortSignal.timeout(15000)})
+    .then(function(response){
+      if(!response.ok)throw Error('Discount catalog unavailable');
+      return response.json();
+    }).then(function(data){
+      var rows=[],oldest=Infinity,stale=[];
+      for(const id of Object.keys(STORE_NAMES)){
+        const store=data.stores[id];
+        if(!store?.deals?.length||!Number.isFinite(store.updated)){
+          stale.push(STORE_NAMES[id]);continue;
+        }
+        oldest=Math.min(oldest,store.updated);
+        if(Date.now()-store.updated>7200000)stale.push(STORE_NAMES[id]);
+        if(Date.now()-store.updated<86400000)rows.push(...store.deals.map(mapDeal));
       }
-    }
-  }catch(e){}
-  setCount($('navD'),'—');
+      if(!rows.length)throw Error('No current offers');
+      dealUpdated=oldest;
+      DG=rows;
+      dealNotice=stale.length?'Нет свежих цен для '+stale.join(', ')+'. Проверь стоимость в магазине.':'';
+      if(sec==='deals')showSB(dealNotice?'cache':'live','Обновлено '+new Date(oldest).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}));
+    }).catch(function(){
+      if(Date.now()-dealUpdated>=86400000)DG=[];
+      dealNotice=DG.length?'Сохранённые скидки. Проверь цену в магазине.':'Скидки временно недоступны.';
+      if(sec==='deals')showSB('err','Не удалось обновить скидки');
+    }).finally(function(){dealJob=null;renD()});
+  return dealJob;
 }
+window.addEventListener('zd-catalog-checked',function(){
+  if(sec==='deals'&&Date.now()-dealChecked>=300000&&Date.now()-dealUpdated>=3600000)loadD(true);
+});
+function initDealsBadge(){setCount($('navD'),'—')}
 
 /* ============================================================
    22. ПЕРЕКЛЮЧЕНИЕ СЕКЦИЙ + ТАЙМЕРЫ
@@ -1937,7 +1831,7 @@ document.addEventListener('click',function(e){
   const share=e.target.closest('[data-share]');
   if(share){shareGame(share.dataset.share);return}
   if(e.target.closest('.sbn-close')){window._CSB();return}
-  if(e.target.closest('[data-retry-deals]')){window._RDL();return}
+  if(e.target.closest('[data-retry-deals]')){loadD(true);return}
   var dt=e.target.closest('[data-desc]');
   if(dt){
     var card=dt.closest('.gc');
@@ -1949,7 +1843,7 @@ document.addEventListener('click',function(e){
     return;
   }
   var n=e.target.closest('[data-nav]');if(n){openTab(n.getAttribute('data-nav'));return}
-  var sp=e.target.closest('[data-store]');
+  var sp=e.target.closest('.store-pill[data-store]');
   if(sp){
     dStore=sp.getAttribute('data-store');
     savePr();
@@ -1961,27 +1855,27 @@ document.addEventListener('click',function(e){
         else b.classList.add('on-epic');
       }
     });
-    dPg=0;dLoaded=false;loadD(true);
+    dFl='all';resetDeals();
     return;
   }
   var ff=e.target.closest('[data-ff]');if(ff){fFl=ff.getAttribute('data-ff');renF();return}
   var fs=e.target.closest('[data-fs]');if(fs){fSo=fs.getAttribute('data-fs');savePr();renF();return}
   var ft=e.target.closest('[data-ft]');if(ft){fTab=ft.getAttribute('data-ft');fFl='all';document.querySelectorAll('.stab').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-ft')===fTab)});renF();renderNextEpic();return}
-  var df=e.target.closest('[data-df]');if(df){dFl=df.getAttribute('data-df');dPg=0;renD();return}
-  var ds=e.target.closest('[data-ds]');if(ds){dSo=ds.getAttribute('data-ds');dPg=0;savePr();dLoaded=false;loadD(true);return}
+  var df=e.target.closest('[data-df]');if(df){dFl=df.getAttribute('data-df');resetDeals();return}
+  var ds=e.target.closest('[data-ds]');if(ds){dSo=ds.getAttribute('data-ds');savePr();resetDeals();return}
   var dp=e.target.closest('[data-dp]');if(dp){dPg=parseInt(dp.getAttribute('data-dp'));renD();$('dSt').scrollIntoView({behavior:'smooth',block:'start'});return}
 });
 $('fS').addEventListener('input',renF);
-$('dS').addEventListener('input',function(){dPg=0;renD()});
+$('dS').addEventListener('input',resetDeals);
 $('hT').addEventListener('change',function(){savePr();renF()});
 $('themeBtn').addEventListener('click',function(){theme=theme==='dark'?'light':'dark';apTh();savePr()});
 $('rMn').addEventListener('input',function(){dMn=+this.value;if(dMn>=dMx){dMx=Math.min(100,dMn+5);$('rMx').value=dMx;$('rvMx').textContent=dMx+'%'}$('rvMn').textContent=dMn+'%';savePr()});
 $('rMx').addEventListener('input',function(){dMx=+this.value;if(dMx<=dMn){dMn=Math.max(5,dMx-5);$('rMn').value=dMn;$('rvMn').textContent=dMn+'%'}$('rvMx').textContent=dMx+'%';savePr()});
 $('rPr').addEventListener('input',function(){dPr=+this.value;$('rvPr').textContent=dPr>=60?'Любая':'$'+dPr;savePr()});
-$('rMn').addEventListener('change',function(){dPg=0;dLoaded=false;loadD(true)});
-$('rMx').addEventListener('change',function(){dPg=0;dLoaded=false;loadD(true)});
-$('rPr').addEventListener('change',function(){dPg=0;dLoaded=false;loadD(true)});
-$('bRef').addEventListener('click',function(){if(sec==='free')window.ZD?.checkPublication?.(true);else{dLoaded=false;loadD(true)}});
+$('rMn').addEventListener('change',resetDeals);
+$('rMx').addEventListener('change',resetDeals);
+$('rPr').addEventListener('change',resetDeals);
+$('bRef').addEventListener('click',function(){if(sec==='free')window.ZD?.checkPublication?.(true);else loadD(true);});
 $('bSnd').addEventListener('click',function(){
   unlockAudio();
   soundMuted=!soundMuted;saveMuted();updSoundBtn();

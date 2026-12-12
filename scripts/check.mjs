@@ -138,6 +138,12 @@ assert.equal((consent.match(/window.gtag\('config', analytics/g)||[]).length,1);
 assert.equal((consent.match(/window.fbq\('trackSingle', pixel, 'PageView'/g)||[]).length,1);
 assert.equal((legal.match(/id="zd-ad-choice"/g)||[]).length,1);
 const home=read('index.html');
+const discountStores=JSON.parse(read('deals.json')).stores;
+for(const id of ['1','25']){
+  const batch=discountStores[id];
+  assert(Number.isFinite(batch.updated)&&batch.deals.length>0);
+  assert(batch.deals.every(d=>d.storeID===id&&d.dealID&&d.title&&d.salePrice>0&&d.salePrice<d.normalPrice));
+}
 const publications=JSON.parse(read('catalog-revisions.json'));
 const lists=['/','/games/','/steam/','/steam/keys/','/epic-games/','/epic-games/calendar/'];
 assert.deepEqual(Object.keys(publications).sort(),lists.sort());
@@ -147,6 +153,7 @@ for(const [path,revision] of Object.entries(publications)){
   assert(html.includes('name="zd-publication" content="'+revision+'" data-page="'+path+'"'));
   assert.equal((html.match(/<script defer src="[^"]*catalog-live\.js[^"]*"><\/script>/g)||[]).length,1);
 }
+assert(!home.includes("cheapshark.com/api/")&&home.includes("fetch('/deals.json'"));
 assert(!/api\/giveaways\/|gamerpower\.com\/api\/giveaways|freeGamesPromotions|api\.allorigins\.win|corsproxy\.io/.test(home));
 assert(read('.github/workflows/catalog.yml').includes('index.html catalog.json catalog-revisions.json'));
 assert(home.includes('id="library-login"')&&home.includes('library.js?v=')&&home.includes('window.ZDLibrary'));

@@ -13,7 +13,7 @@ const assets=new Set([
   'regions.js','showcase.js','visibility.js','vendor/hls.min.js',
   'discovery.css','freegamer.css','privacy.css','apple-touch-icon.png','favicon-96x96.png',
   'favicon.ico','favicon.svg','site.webmanifest','web-app-manifest-192x192.png','web-app-manifest-512x512.png',
-  'robots.txt','sitemap.xml','sitemap.txt','catalog.json','catalog-revisions.json','catalog-live.js','google69c5305430dac52a.html','d6c3f0fd6d42469f8ecda80fd779e6c2.txt',
+  'robots.txt','sitemap.xml','sitemap.txt','catalog.json','deals.json','catalog-revisions.json','catalog-live.js','google69c5305430dac52a.html','d6c3f0fd6d42469f8ecda80fd779e6c2.txt',
   'art/dragon-small.webp','art/dragon.webp','art/pad-small.webp','art/pad.webp','art/rally-small.webp','art/rally.webp',
   'art/flags-more.svg','art/flags.svg','art/share.jpg','art/telegram.png','art/telegram.svg',
   'art/golostext-cyrillic.woff2','art/golostext-latin.woff2','art/sourceserif4-cyrillic.woff2','art/sourceserif4-latin.woff2'
@@ -52,7 +52,7 @@ export default {
     if(folder.test(path))path+='/';
     const page=path==='/'||path.endsWith('/')&&folder.test(path.slice(0,-1));
     const moderation=path==='/api/rules';
-    const revisions=path==='/catalog-revisions.json';
+    const sharedFeed=path==='/catalog-revisions.json'||path==='/deals.json';
     if(!page&&!moderation&&!assets.has(path))return missing();
     const kind=moderation?'rules':page?'page':'asset';
     const limit=page||moderation?env.READ_LIMIT:env.ASSET_LIMIT;
@@ -65,10 +65,10 @@ export default {
     }
     const upstream=new URL(moderation?rules:source+path.slice(1));
     const version=url.searchParams.get('v');
-    if(!revisions&&!moderation&&!page&&versions.has(version))upstream.searchParams.set('v',version);
+    if(!sharedFeed&&!moderation&&!page&&versions.has(version))upstream.searchParams.set('v',version);
     // Collapse publication probes to one upstream URL per 10 s, even when a bot rotates parameters.
     const verify=url.searchParams.get('zd-check'), now=Date.now();
-    if(!revisions&&!moderation&&/^\d{1,2}-\d{13}$/.test(verify)&&Math.abs(now-Number(verify.split('-')[1]))<120000){
+    if(!sharedFeed&&!moderation&&/^\d{1,2}-\d{13}$/.test(verify)&&Math.abs(now-Number(verify.split('-')[1]))<120000){
       upstream.search='?zd-check='+Math.floor(now/10000);
     }
     let response;
@@ -77,7 +77,7 @@ export default {
         response=new Response(publicRules.json);
       }else{
         response=await fetch(upstream,{redirect:'manual',signal:AbortSignal.timeout(12000),
-          ...(revisions?{cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':30,'400-599':0}}}:{})});
+          ...(sharedFeed?{cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':30,'400-599':0}}}:{})});
         if(moderation&&response.status===200){
           const data=await response.json();
           if(!Number.isSafeInteger(data.revision)||!Array.isArray(data.rules))throw Error('Invalid moderation feed');
@@ -92,8 +92,8 @@ export default {
     if(response.status===404)return missing();
     if(response.status!==200)return new Response('Сайт временно недоступен',{status:502,headers:{...security,'Retry-After':'30','Cache-Control':'no-store'}});
     const headers=new Headers({...security,'Content-Type':response.headers.get('Content-Type')||'application/octet-stream',
-      'Cache-Control':revisions?'public, max-age=30':moderation?'no-store':page||path==='/catalog.json'||path.startsWith('/sitemap.')?'public, max-age=0, must-revalidate':'public, max-age=600'});
-    if(moderation||revisions)headers.set('Content-Type','application/json; charset=utf-8');
+      'Cache-Control':sharedFeed?'public, max-age=30':moderation?'no-store':page||path==='/catalog.json'||path.startsWith('/sitemap.')?'public, max-age=0, must-revalidate':'public, max-age=600'});
+    if(moderation||sharedFeed)headers.set('Content-Type','application/json; charset=utf-8');
     if(path==='/site.webmanifest')headers.set('Content-Type','application/manifest+json; charset=utf-8');
     if(path==='/sitemap.xml')headers.set('Content-Type','application/xml; charset=utf-8');
     // Only the two explicitly marked homepage scripts need inline execution.
