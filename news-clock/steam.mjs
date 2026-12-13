@@ -40,3 +40,8 @@ export async function collectSteam(request,now){
   if(results.every(r=>r.status==='rejected'))throw Error('Steam news feeds unavailable');
   return results.flatMap(r=>r.value||[]).sort((a,b)=>b.date-a.date)
 }
+
+export function isNewAnnouncement(entry,stories){
+  const app=entry.u.split('/view/')[0]+'/view/';
+  return !stories.some(s=>s.u.startsWith(app)&&s.date>=entry.date)
+}

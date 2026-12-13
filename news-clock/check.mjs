@@ -14,6 +14,7 @@ assert.equal(media(html.replace('https://xboxwire.thesourcemediaassets.com','htt
 assert.equal(media(html.replace('youtube','other'),src),null);
 assert.equal(parse(draft.replace('двумя','18'),item),null);
 assert.equal(parse(draft+'<script>',item),null);
+assert.equal(parse(draft.replace('вышло обновление с двумя картами','две новые игровые классы'),item),null);
 let state={stories:[]},calls=0,review='NO',offline=false;
 const original=globalThis.fetch;
 try{

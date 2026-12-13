@@ -1,4 +1,4 @@
-import {steam,collectSteam} from './steam.mjs';
+import {steam,collectSteam,isNewAnnouncement} from './steam.mjs';
 import {picks} from './picks.mjs';
 // Public publisher feeds only. This Worker has no public URL and no user data.
 export const sources=[
@@ -60,6 +60,10 @@ export function parse(text,item){
   }
   if(lines.length!==3||lines[0].length<15||lines[0].length>110||lines.slice(1).some(l=>l.length<20||l.length>260))return null;
   if(lines.some(l=>!/[а-яё]{2}/i.test(l)||/^\d[.)]|^[-•]|заголовок:|абзац|https?:|www\.|[\u0000-\u001f<>*#{}\[\]@]|сегодня|вчера|завтра|подписывайтесь/i.test(l))||skip.test(text))return null;
+  // Require an explicit action or change. Reject bare lists and noun-only headlines.
+  const words=lines[0].toLowerCase().match(/[а-яё]+/g)||[];
+  const action=/^(?:можно|будет|будут|доступ(?:на|но|ен|ны)|выш(?:ел|ла|ло|ли)|[а-яё]{2,}(?:ли|ла|ло|ил|ал|ял|ул|ет|ёт|ют|ят|ут|ит|ат|лись|лась|лось|лся|ется|ётся|ются|утся|ится|ятся))$/;
+  if(!words.some(word=>action.test(word)))return null;
   const numbers=new Set((item.title+' '+item.text).match(/\d+/g));
   if((text.match(/\d+/g)||[]).some(n=>!numbers.has(n)))return null;
   return {title:lines[0],body:lines.slice(1)}
@@ -77,7 +81,7 @@ export async function refresh(env,src,now){
   if(state.calls>=budget)return 'daily-limit';
   const entries=src===steam?await collectSteam(request,now):candidates(await (await request(src.base+'feed/')).text(),src,now);
   const known=[...picks,...state.stories];
-  const available=entries.filter(c=>!skip.test((c.title+' '+c.text).normalize('NFKC'))&&!state.attempted.includes(c.u)&&!known.some(s=>s.u===c.u));
+  const available=entries.filter(c=>(src!==steam||isNewAnnouncement(c,known))&&!skip.test((c.title+' '+c.text).normalize('NFKC'))&&!state.attempted.includes(c.u)&&!known.some(s=>s.u===c.u));
   for(const item of available.slice(0,4)){
     state.attempted.push(item.u);
     let assets;
