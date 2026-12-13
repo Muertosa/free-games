@@ -34,7 +34,7 @@ function gallery(d,playing){
   const strip=q('#previews'),group=q('#gallery');
   const items=d.images.map((image,n)=>({n,image,label:n?'Кадр '+n:'Обложка'}));
   d.mp4.slice(0,2).forEach((_,i)=>items.push({
-    n:-i-1,image:d.images[i+1]||d.images[0],label:'Фрагмент '+(i+1),clip:i+1
+    n:-i-1,image:d.images[i+1]||d.images[0],label:d.mp4.length===1?d.label:'Фрагмент '+(i+1),clip:i+1
   }));
   if(d.vid[0])items.push({
     n:'trailer',image:'https://i.ytimg.com/vi/'+encodeURIComponent(d.vid[0])+'/mqdefault.jpg',label:d.label

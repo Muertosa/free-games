@@ -36,6 +36,6 @@ assert.equal(state.stories.length,1);assert.equal(state.stories[0].vid[0],'d0123
 assert.equal(await refresh(env,src,date+86400000),'no-match');assert.equal(calls,6);
 offline=true;await assert.rejects(refresh(env,src,date+86400000),/offline/);
 assert.equal(state.stories.length,1);
-state.calls=4;assert.equal(await refresh(env,src,date+86400000),'daily-limit');
+state.calls=src.limit;assert.equal(await refresh(env,src,date+86400000),'daily-limit');
 console.log('OK: publisher and media allowlists, AI review, bad dates, deduplication, quota and outage retention');
 }finally{globalThis.fetch=original}

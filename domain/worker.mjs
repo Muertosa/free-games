@@ -1,3 +1,4 @@
+import {picks} from '../news-clock/picks.mjs';
 // GitHub Pages remains the auto-updating origin. Never forward browser credentials.
 import {sourceOf} from './network.mjs';
 import {pushApi} from './push.mjs';
@@ -119,13 +120,13 @@ let latest;
 async function newsResponse(env,method){
   if(!latest||latest.until<Date.now()){
     try{
-      const feeds=await Promise.all(['xbox','ps'].map(k=>env.NEWS.get(k,{type:'json',cacheTtl:120})));
+      const feeds=await Promise.all(['steam','xbox','ps'].map(k=>env.NEWS.get(k,{type:'json',cacheTtl:120})));
       const seen=new Set();
-      const stories=feeds.flatMap(f=>f?.stories||[]).sort((a,b)=>b.date-a.date).filter(s=>{
-        if(!/^https:\/\/(?:news\.xbox\.com\/en-us|blog\.playstation\.com)\/20\d\d\//.test(s.u))return false;
+      const stories=[...picks,...feeds.flatMap(f=>f?.stories||[])].sort((a,b)=>b.date-a.date).filter(s=>{
+        if(!picks.includes(s)&&!/^https:\/\/store\.steampowered\.com\/news\/app\/\d+\/view\/\d+$/.test(s.u)&&!/^https:\/\/(?:news\.xbox\.com\/en-us|blog\.playstation\.com)\/20\d\d\//.test(s.u))return false;
         const key=s.vid[0]||s.u;
-        if(seen.has(key))return false;
-        seen.add(key);
+        if(seen.has(key)||seen.has(s.u))return false;
+        seen.add(key);seen.add(s.u);
         return true;
       }).slice(0,18);
       if(stories.length)latest={until:Date.now()+120000,json:JSON.stringify(stories)};
