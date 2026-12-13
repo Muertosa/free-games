@@ -49,6 +49,11 @@ export default {
     if(new Date(event.scheduledTime).getUTCMinutes()===17){
       jobs.push(refresh(event.scheduledTime,env.GITHUB_APP).then(result=>console.info(result)));
     }
+    const minute=new Date(event.scheduledTime).getUTCMinutes();
+    if(minute===5||minute===35){
+      jobs.push(Promise.resolve().then(()=>env.NEWS_CLOCK.run(event.scheduledTime))
+        .then(result=>console.info('News',result)));
+    }
     const results=await Promise.allSettled(jobs);
     for(const result of results)if(result.status==='rejected')throw result.reason;
   }

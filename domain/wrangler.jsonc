@@ -17,7 +17,7 @@
     {"name":"ASSET_LIMIT","namespace_id":"9217049","simple":{"limit":600,"period":60}},
     {"name":"LIBRARY_LIMIT","namespace_id":"9217050","simple":{"limit":120,"period":60}}
   ],
-  "kv_namespaces": [{"binding":"BACKUPS","id":"186569397fb64e599d7095cbd8d1ecee"}],
+  "kv_namespaces": [{"binding":"NEWS","id":"18ea973704e649368f836a6ba76c724f"},{"binding":"BACKUPS","id":"186569397fb64e599d7095cbd8d1ecee"}],
   "durable_objects": {"bindings": [{"name":"PUSHES","class_name":"GiveawayPush"},{"name":"LIBRARIES","class_name":"GameLibrary"}]},
   "migrations": [{"tag":"v1","new_sqlite_classes":["GameLibrary"]},{"tag":"v2","new_sqlite_classes":["GiveawayPush"]}],
   "observability": { "enabled": false }

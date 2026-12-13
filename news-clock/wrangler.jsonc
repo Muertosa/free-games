@@ -1,0 +1,19 @@
+{
+  "name": "zerodrop-news-clock",
+  "main": "entry.mjs",
+  "compatibility_date": "2026-01-15",
+  "workers_dev": false,
+  "preview_urls": false,
+  "ai": {
+    "binding": "AI"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "NEWS",
+      "id": "18ea973704e649368f836a6ba76c724f"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}

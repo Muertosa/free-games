@@ -7,10 +7,10 @@ export {GameLibrary} from './library.mjs';
 import {origin,source,publicText} from '../scripts/public-site.mjs';
 const {hostname:host,origin:site}=new URL(origin);
 const rules='https://zerodrop-admin.losemuertos1.workers.dev/rules';
-const folder=/^\/(?:privacy|games(?:\/[a-z0-9-]{1,192})?|steam(?:\/keys)?|epic-games(?:\/calendar)?)$/;
+const folder=/^\/(?:news|privacy|games(?:\/[a-z0-9-]{1,192})?|steam(?:\/keys)?|epic-games(?:\/calendar)?)$/;
 // GitHub Pages also contains project files. Only published assets belong to this origin.
 const assets=new Set([
-  'alerts.js','discovery.js','giveaways-sw.js','library.js','metrics.js','moderate.js',
+  'news.json','news/news.js','news/news.css','alerts.js','discovery.js','giveaways-sw.js','library.js','metrics.js','moderate.js',
   'regions.js','showcase.js','visibility.js','vendor/hls.min.js',
   'discovery.css','freegamer.css','privacy.css','apple-touch-icon.png','favicon-96x96.png',
   'favicon.ico','favicon.svg','site.webmanifest','web-app-manifest-192x192.png','web-app-manifest-512x512.png',
@@ -28,7 +28,7 @@ const security={
   'Permissions-Policy':'camera=(), microphone=(), geolocation=(), payment=()',
   'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'
 };
-function pagePolicy(nonce){
+function pagePolicy(nonce,news){
   return [
     "default-src 'self'", "base-uri 'none'", "object-src 'none'", "form-action 'self'",
     "frame-ancestors "+new URL(rules).origin,
@@ -36,7 +36,7 @@ function pagePolicy(nonce){
     "script-src-attr 'none'", "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' data: https://fonts.gstatic.com", "img-src 'self' https: data: blob:",
     "connect-src 'self' https:", "media-src 'self' https: blob:", "worker-src 'self' blob:",
-    "frame-src https://www.facebook.com https://www.googletagmanager.com", "upgrade-insecure-requests"
+    "frame-src https://www.facebook.com https://www.googletagmanager.com"+(news?" https://www.youtube-nocookie.com":""), "upgrade-insecure-requests"
   ].join('; ');
 }
 // Cross-zone requests to the public moderation feed can share a Cloudflare address.
@@ -66,6 +66,7 @@ export default {
     if(url.hostname!==host||url.protocol!=='https:'||path!==url.pathname){
       return Response.redirect(site+path+url.search,301);
     }
+    if(path==='/news.json')return newsResponse(env,request.method);
     const upstream=new URL(moderation?rules:source+path.slice(1));
     const version=path==='/giveaways-sw.js'?'push2':url.searchParams.get('v');
     if(!sharedFeed&&!moderation&&!page&&versions.has(version))upstream.searchParams.set('v',version);
@@ -101,7 +102,7 @@ export default {
     if(path==='/sitemap.xml')headers.set('Content-Type','application/xml; charset=utf-8');
     // Only the two explicitly marked homepage scripts need inline execution.
     const nonce=path==='/'?btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))):'';
-    if(page)headers.set('Content-Security-Policy',pagePolicy(nonce));
+    if(page)headers.set('Content-Security-Policy',pagePolicy(nonce,path==='/news/'));
     if(request.method==='HEAD')return new Response(null,{headers});
     if(page||/\.(?:webmanifest|xml|txt)$/.test(path)||path==='/discovery.js'||path==='/moderate.js'){
       let body=publicText(await response.text());
@@ -112,3 +113,25 @@ export default {
     return new Response(response.body,{headers});
   }
 };
+
+// Cache only public stories, never the processing state or reader credentials.
+let latest;
+async function newsResponse(env,method){
+  if(!latest||latest.until<Date.now()){
+    try{
+      const feeds=await Promise.all(['xbox','ps'].map(k=>env.NEWS.get(k,{type:'json',cacheTtl:120})));
+      const seen=new Set();
+      const stories=feeds.flatMap(f=>f?.stories||[]).sort((a,b)=>b.date-a.date).filter(s=>{
+        if(!/^https:\/\/(?:news\.xbox\.com\/en-us|blog\.playstation\.com)\/20\d\d\//.test(s.u))return false;
+        const key=s.vid[0]||s.u;
+        if(seen.has(key))return false;
+        seen.add(key);
+        return true;
+      }).slice(0,18);
+      if(stories.length)latest={until:Date.now()+120000,json:JSON.stringify(stories)};
+    }catch{ /* Keep the last complete response on transient KV errors. */ }
+  }
+  if(!latest)return new Response(null,{status:503,headers:{...security,'Retry-After':'60','Cache-Control':'no-store'}});
+  return new Response(method==='HEAD'?null:latest.json,{headers:{...security,
+    'Content-Type':'application/json; charset=utf-8','Cache-Control':'public, max-age=120, stale-if-error=86400'}});
+}

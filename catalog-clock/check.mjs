@@ -34,9 +34,10 @@ try{
   listed=[{display_title:'Zero Drop hourly '+hour}];
   assert.equal(await refresh(when,settings),'Already dispatched '+hour);assert.equal(posted,1);
   let calls=0;
-  const env={BACKUP_CLOCK:{run(){calls++}},GITHUB_APP:settings};
+  let newsCalls=0;
+  const env={NEWS_CLOCK:{run(){newsCalls++}},BACKUP_CLOCK:{run(){calls++}},GITHUB_APP:settings};
   await clock.scheduled({scheduledTime:Date.UTC(2026,11,12,7,35)},env);
-  assert.equal(calls,1);assert.equal(posted,1);
+  assert.equal(newsCalls,1);assert.equal(calls,1);assert.equal(posted,1);
   listed=[];
   await assert.rejects(clock.scheduled({scheduledTime:Date.UTC(2026,11,12,7,17)},
     {...env,BACKUP_CLOCK:{run(){throw Error('offline')}}}),/offline/);

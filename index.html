@@ -579,7 +579,20 @@ html.theme-reveal::view-transition-new(root){animation:none;mix-blend-mode:norma
 
 </style>
 <script defer src="showcase.js?v=dragon5"></script>
-<meta name="zd-publication" content="af38efb0a44c0245bae1" data-page="/"><script defer src="/free-games/catalog-live.js?v=1"></script>
+<style>
+  @media(min-width:761px) and (max-width:1180px){
+    .top.frame nav{gap:clamp(.65rem,1.4vw,1.2rem);font-size:.91rem}
+    .top.frame .top-tools .telegram{width:44px;min-height:44px;padding:0}
+    .top.frame .top-tools .telegram span{display:none}
+  }
+  @media(max-width:760px){
+    .top.frame nav{display:flex;position:absolute;top:100%;right:0}
+    .top.frame nav a:not(.news-nav){display:none}
+    .top.frame nav a.news-nav{display:inline-flex;align-items:center;min-height:42px;padding:.5rem .95rem;border-radius:28px;background:#060c17db;color:#fff1d9;font-size:.94rem}
+    body.light .top.frame nav a.news-nav{background:#fffaedec;color:#162338}
+  }
+</style>
+<meta name="zd-publication" content="dce1d3c3e4a2ee17871c" data-page="/"><script defer src="/free-games/catalog-live.js?v=1"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -589,7 +602,7 @@ html.theme-reveal::view-transition-new(root){animation:none;mix-blend-mode:norma
 <a class="skip" href="#games">К списку игр</a>
 <header class="top frame">
   <a class="brand" href="#home"><svg aria-hidden="true"><use href="#logo"/></svg>Zero Drop</a>
-  <nav aria-label="Разделы сайта"><a href="#games" data-jump="free">Раздачи</a><a href="#calendar">Календарь</a><a href="#games" data-jump="deals">Скидки</a><a href="#games" data-jump="taken">Забрано</a></nav>
+  <nav aria-label="Разделы сайта"><a href="#games" data-jump="free">Раздачи</a><a href="#calendar">Календарь</a><a href="#games" data-jump="deals">Скидки</a><a href="/free-games/news/" class="news-nav">Новости</a><a href="#games" data-jump="taken">Забрано</a></nav>
   <!--zd:account-header-->
   <div class="top-tools">
 <!--zd:home-only-->
@@ -2179,6 +2192,8 @@ library=window.ZDLibrary?.({get:()=>taken,guest:guestList,isTaken:isTk,valid:sav
   replace:list=>{taken=list;updC();renF()}});
 renderSavings(visibleTaken());
 showPublishedOffers();initDealsBadge();
+var requestedTab=new URLSearchParams(location.search).get('tab');
+if(requestedTab==='deals'||requestedTab==='taken')openTab(requestedTab);
 updTm();
 setInterval(function(){if(!document.hidden)updTm()},1000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)updTm()});
