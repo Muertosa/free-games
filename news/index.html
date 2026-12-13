@@ -8,10 +8,10 @@
 <link rel="canonical" href="https://zerodrop.download/news/">
 <script data-zd-move>if(self===top&&location.hostname==="muertosa.github.io")location.replace("https://zerodrop.download/news/"+location.search+location.hash)</script>
 <link rel="icon" href="/free-games/favicon.svg">
-<link rel="stylesheet" href="/free-games/news/news.css?v=2">
+<link rel="stylesheet" href="/free-games/news/news.css?v=3">
 <link rel="stylesheet" href="/free-games/privacy.css?v=dragon5">
 <script defer src="/free-games/metrics.js?v=dragon5" data-pixel="1144694324841738" data-analytics="G-62LT5H19BP"></script>
-<script defer src="/free-games/news/news.js?v=2"></script>
+<script defer src="/free-games/news/news.js?v=3"></script>
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0"><symbol id="logo" viewBox="0 0 42 36"><path fill="currentColor" fill-rule="evenodd" d="M12 5c-4.4 0-7 3.4-8.4 8.9L.9 25.5C-.4 31.4 5 34.4 9.1 31l6.1-5.3h11.5l6.3 5.4c4 3.4 9.5.1 8.1-5.8l-2.8-11.5C37 8.3 34.2 5 30 5c-3.8 0-5.7 1.2-9 1.2S16 5 12 5Zm-1 6v3.5H7.5v3H11V21h3v-3.5h3.5v-3H14V11zm16 5a2.1 2.1 0 1 0 0 4.2A2.1 2.1 0 1 0 27 16Zm5-5a2.1 2.1 0 1 0 0 4.2A2.1 2.1 0 1 0 32 11Z"/></symbol><symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M5 4Q5 1 8 3L21 11Q23 12 21 13L8 21Q5 23 5 20Z"/></symbol></svg>
@@ -20,7 +20,14 @@
 <div class="tools"><button id="theme" type="button" class="round" aria-label="Сменить тему">☀</button><a data-channel-link class="tg" aria-label="Telegram-канал" href="https://t.me/+eai5H1pXvK44YmJi"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M22 3 19 21 12 16 8 19 9 14 19 6 6 13 1 11Z"/></svg><span>Telegram-канал</span></a></div></header>
 <main id="news"><div class="heading"><h1>Новости игр</h1></div><p id="status" role="status">Загружаем новости…</p><div class="grid"></div><div class="more"></div></main>
 <footer><span>Zero Drop · Новости игр</span><a href="/free-games/privacy/">О данных и cookie</a><button type="button" data-cookie-settings hidden>Настройки cookie</button></footer>
-<dialog id="reader" aria-labelledby="headline"><div class="bar"><div id="stamp"></div><button id="close" class="round" aria-label="Закрыть">×</button></div><div id="stage"></div><div id="article"></div></dialog>
+<dialog id="reader" aria-labelledby="headline"><div class="bar"><div id="stamp"></div><button id="close" class="round" aria-label="Закрыть">×</button></div><div id="stage"></div>
+  <div id="gallery" role="group" aria-label="Фото и видео">
+    <button class="round" id="prev" aria-label="Назад по галерее" aria-controls="stage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div id="previews"></div>
+    <button class="round" id="next" aria-label="Вперёд по галерее" aria-controls="stage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <span id="position" role="status"></span>
+  </div>
+  <div id="article"></div></dialog>
 
 <dialog class="zd-cookies" id="zd-ad-choice" aria-labelledby="zd-cookie-title" aria-describedby="zd-cookie-info">
   <form method="dialog">
