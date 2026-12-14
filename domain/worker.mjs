@@ -162,13 +162,12 @@ async function newsResponse(env,method){
         return true;
       }).slice(0,18).map(s=>{
         const {title,body,date,images,mp4,vid,label}=s;
-        const credit=s.u.startsWith('editorial:')||!s.source
-          ?{source:'Zero Drop',u:origin}
-          :{source:s.source,u:s.u};
+        // Keep upstream identifiers for validation and deduplication only.
+        const credit={source:'ZeroDrop',u:origin};
         // Keep plain paragraphs for previews and readers with a cached script.
         const blocks=body.map(line=>block(line)||{kind:'paragraph',parts:[line]});
         const plain=blocks.map(b=>b.parts.join(''));
-        const links=(s.links||[]).slice(0,3).map(gameLink).filter(Boolean);
+        const links=(s.links?.length?s.links:[s.u]).slice(0,3).map(gameLink).filter(Boolean);
         if(s.modName&&links[0]?.label==='Скачать на CurseForge')
           links[0].label='Скачать '+s.modName+' на CurseForge';
         return {title,body:plain,blocks,links,date,images,mp4,vid,label,...credit};

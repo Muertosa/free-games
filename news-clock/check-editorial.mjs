@@ -55,11 +55,12 @@ try{
   assert(published);
   assert.equal(published.date,now);
   assert(!('sourceDate' in published));
-  assert.equal(published.source,'Zero Drop');
+  assert.equal(published.source,'ZeroDrop');
   assert.equal(published.u,'https://zerodrop.download/');
   assert.deepEqual(published.links,[{url:modUrl,label:'Скачать на CurseForge'}]);
   assert(output.every(s=>s.source&&s.u&&!('ai' in s)));
-  assert(output.some(s=>s.source!=='Zero Drop'&&s.u.startsWith('https://store.steampowered.com/')));
+  assert(output.every(s=>s.source==='ZeroDrop'&&s.u==='https://zerodrop.download/'));
+  assert(output.some(s=>s.links.some(l=>l.url==='https://store.steampowered.com/app/5639770/PESTBOUND/')));
   assert.doesNotMatch(JSON.stringify(published),/cybers|телеграм|кибертопор|telesco|t\.me\/|editorial|123456/iu);
   assert.equal((await get(published.images[0])).headers.get('Content-Type'),'image/jpeg');
   const range=await get(published.mp4[0],{Range:'bytes=1-3'});

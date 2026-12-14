@@ -75,8 +75,11 @@ try{
   assert(!requests.some(s=>/steampowered|news\.xbox|blog\.playstation/.test(s)));
   state.stories.push({...state.stories[0],u:u+'-evil',images:['https://example.com/image.jpg']});
   const result=await (await site.fetch(new Request('https://zerodrop.download/news.json'),env)).json();
-  const dtf=result.filter(s=>s.source==='DTF');
-  assert.equal(dtf.length,1);assert.equal(dtf[0].u,u);assert.equal(dtf[0].images[0],img);
+  assert.equal(state.stories[0].source,'DTF');
+  const dtf=result.filter(s=>s.title===reviewed.title);
+  assert.equal(dtf.length,1);assert.equal(dtf[0].images[0],img);
+  assert(result.every(s=>s.source==='ZeroDrop'&&s.u==='https://zerodrop.download/'));
+  assert(!JSON.stringify(result).includes(u));
   assert(!('originalTitle' in dtf[0]));assert.equal(dtf[0].links[0].url,link);
   console.log('OK: DTF newsroom, media, links, price, queue, UTC reset, deduplication and feed isolation');
 }finally{globalThis.fetch=original}
