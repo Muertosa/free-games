@@ -27,12 +27,30 @@ q(i<3?'.grid':'.more').append(el)
 });
 }
 function stop(){const v=stage.querySelector('video');if(v){v.pause();v.removeAttribute('src');v.load()}stage.replaceChildren()}
+function articleBody(d){
+  const blocks=d.blocks||d.body.map(text=>({kind:'paragraph',parts:[text]}));
+  let html='',list=false;
+  for(const {kind,parts} of blocks){
+    const tag=kind==='item'?'li':kind==='heading'?'h3':'p';
+    if(list&&tag!=='li')html+='</ul>';
+    if(!list&&tag==='li')html+='<ul>';
+    list=tag==='li';
+    const text=parts.map((part,i)=>i%2?'<strong>'+escape(part)+'</strong>':escape(part)).join('');
+    html+='<'+tag+'>'+text+'</'+tag+'>';
+  }
+  if(list)html+='</ul>';
+  const links=(d.links||[]).filter(l=>/^https:\/\//i.test(l.url));
+  if(links.length){
+    html+='<div class="game-links">'+links.map(l=>'<a class="act" href="'+escape(l.url)+'" target="_blank" rel="noopener noreferrer"><span>'+escape(l.label)+'&nbsp;↗</span></a>').join('')+'</div>';
+  }
+  return html;
+}
 function openStory(d,playing){
 const a=q('#article');
 q('#stamp').innerHTML=meta(d);
 const {source,u}=credit(d);
 const link='<a href="'+escape(u)+'" target="_blank" rel="noopener">Источник · '+escape(source)+' ↗</a>';
-a.innerHTML='<h2 id="headline">'+escape(d.title)+'</h2>'+d.body.map(p=>'<p>'+escape(p)+'</p>').join('')+link;
+a.innerHTML='<h2 id="headline">'+escape(d.title)+'</h2>'+articleBody(d)+link;
 gallery(d,playing);
 }
 // Build previews only for the open article. A video player exists only for the selected item.

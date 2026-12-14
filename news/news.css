@@ -115,3 +115,12 @@ footer a,footer button{text-decoration:underline;text-underline-offset:3px}
   #stage{width:100%;height:clamp(200px,calc(92dvh - 148px),428px);aspect-ratio:auto}
   #gallery:not([hidden]){padding-block:8px}
 }
+#article{overflow-wrap:anywhere;line-height:1.55}
+#article h3{margin:8px 0 -6px;font-size:1.17em;line-height:1.25}
+#article ul{display:grid;gap:10px;padding-inline-start:1.25em;margin:0}
+#article li{padding-inline-start:4px}
+#article li::marker{color:var(--acc)}
+#article strong{font-weight:700;color:var(--acc)}
+.game-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.game-links .act{min-height:44px;text-align:center;line-height:1.35;text-wrap:balance;padding-inline:14px}
+@media(max-width:540px){.game-links .act{width:100%}}

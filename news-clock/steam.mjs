@@ -1,5 +1,6 @@
 // Track announcements from the developers of games selected for the news desk.
 // No community reposts, external links or scraped social-media text go to inference.
+import {gameLinks} from './game-links.mjs';
 export const watch=[
   [5639770,'PESTBOUND'],[2694490,'Path of Exile 2'],[1030300,'Hollow Knight: Silksong'],
   [108600,'Project Zomboid'],[3058630,'Assetto Corsa EVO'],[1643320,'S.T.A.L.K.E.R. 2'],
@@ -19,13 +20,15 @@ export function steamItems(xml,game,now){
     if(!title||/giveaway|sweepstakes|mystery box|supporter pack|merchandise|refer a friend|weekend sale|livestream schedule|twitch drops/i.test(title))continue;
     const html=(entry.match(/<description>([\s\S]*?)<\/description>/)?.[1]||'')
       .replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&quot;','"').replaceAll('&amp;','&');
-    const text=html.replace(/<[^>]*>/g,' ').replace(/https?:\/\/\S+/g,' ').replace(/\s+/g,' ').trim().slice(0,3200);
+    const text=html.replace(/<li\b[^>]*>/gi,'\n• ').replace(/<[^>]*>/g,' ').replace(/https?:\/\/\S+/g,' ').replace(/[^\S\n]+/g,' ').trim().slice(0,6000);
     const video=html.match(/(?:youtube(?:-nocookie)?\.com\/embed\/|data-youtube=")(?:&quot;)?([\w-]{11})(?![\w-])/i)?.[1];
     const cover=entry.match(/<enclosure url="([^"]+)"/)?.[1];
     if(!video||!image.test(cover)||text.length<90)continue;
     const shots=[...html.matchAll(/<img\b[^>]*?\bsrc="([^"]+)"/ig)].map(m=>m[1]).filter(x=>image.test(x));
     const images=[...new Set([cover,...shots])].slice(0,3);
-    items.push({u,date,title:name+' — '+title,text,assets:{images,vid:[video],mp4:[]}})
+    const store='https://store.steampowered.com/app/'+id+'/';
+    const links=[store,...gameLinks(html).filter(link=>!link.startsWith(store))].slice(0,3);
+    items.push({u,date,title:name+' — '+title,text,links,assets:{images,vid:[video],mp4:[]}})
   }
   return items
 }

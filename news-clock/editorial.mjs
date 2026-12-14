@@ -1,5 +1,6 @@
 // Approved scope is limited to original posts in this channel. No profiles,
 // comments, quoted posts or forwarded content are used for inference.
+import {gameLinks} from './game-links.mjs';
 export const editorial={id:'editorial',limit:5};
 const mention=/(?:кибер[\s_-]*топор|cyber[\s_-]*topor|@cybers\b|(?:t\.me|telegram\.me|telegram\.org)\/|телеграм|telegram|подписывай|наш\s+канал)/iu;
 export const cleanDraft=story=>!mention.test([story.title,...story.body].join(' ').normalize('NFKC').replace(/[\u200B-\u200F\uFEFF]/gu,''));
@@ -26,14 +27,14 @@ export function channelItems(html,now){
     if(!Number.isFinite(date)||date>now||now-date>30*3600000)continue;
     const body=post.match(/class="tgme_widget_message_text\b[^"]*"[^>]*>([\s\S]*?)<\/div>/)?.[1];
     if(!body)continue;
-    const text=content(body);
-    if(text.length<90||text.length>3200||!games.test(text)||excluded.test(text)||mention.test(text)||/@\w+|https?:\/\//i.test(text))continue;
+    const text=content(body).replace(/https?:\/\/\S+/gi,'').trim();
+    if(text.length<90||text.length>6000||!games.test(text)||excluded.test(text)||mention.test(text)||/@\w+/i.test(text))continue;
     const title=text.split(/\n/)[0].slice(0,200);
     const images=[...new Set([...post.matchAll(/class="tgme_widget_message_(?:video_thumb|photo_wrap)\b[^"]*"[^>]*?background-image:url\('([^']+)'\)/g)].map(m=>m[1]).filter(x=>cdn.test(x)))].slice(0,3);
     if(!images.length)continue;
     const mp4=[...post.matchAll(/<video\b[^>]*\bsrc="([^"]+)"/gi)].map(m=>m[1]).filter(x=>cdn.test(x)).slice(0,1);
     const ref=body.match(/href="(https:\/\/store\.steampowered\.com\/(?:app\/\d+|news\/app\/\d+\/view\/\d+))\b/i)?.[1];
-    found.push({date,title,text,u:'editorial:'+id,ref,assets:{images,vid:[],mp4}});
+    found.push({date,title,text,u:'editorial:'+id,ref,links:gameLinks(body),assets:{images,vid:[],mp4}});
   }
   return found.sort((a,b)=>b.date-a.date);
 }

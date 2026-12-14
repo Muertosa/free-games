@@ -1,4 +1,6 @@
 import {picks} from '../news-clock/picks.mjs';
+import {block} from '../news-clock/article.mjs';
+import {gameLink} from '../news-clock/game-links.mjs';
 // GitHub Pages remains the auto-updating origin. Never forward browser credentials.
 import {sourceOf} from './network.mjs';
 import {pushApi} from './push.mjs';
@@ -21,7 +23,7 @@ const assets=new Set([
   'art/flags-more.svg','art/flags.svg','art/share.jpg','art/telegram.png','art/telegram.svg',
   'art/golostext-cyrillic.woff2','art/golostext-latin.woff2','art/sourceserif4-cyrillic.woff2','art/sourceserif4-latin.woff2'
 ].map(file=>'/'+file));
-const versions=new Set(['1','2','3','4','5','6','zd2','controls3','regions1','dragon5','push1','push2','account5']);
+const versions=new Set(['1','2','3','4','5','6','7','zd2','controls3','regions1','dragon5','push1','push2','account5']);
 const security={
   'Strict-Transport-Security':'max-age=31536000',
   'Cross-Origin-Opener-Policy':'same-origin-allow-popups',
@@ -159,7 +161,13 @@ async function newsResponse(env,method){
         const credit=s.u.startsWith('editorial:')||!s.source
           ?{source:'Zero Drop',u:origin}
           :{source:s.source,u:s.u};
-        return {title,body,date,images,mp4,vid,label,...credit};
+        // Keep plain paragraphs for previews and readers with a cached script.
+        const blocks=body.map(line=>block(line)||{kind:'paragraph',parts:[line]});
+        const plain=blocks.map(b=>b.parts.join(''));
+        const links=(s.links||[]).slice(0,3).map(gameLink).filter(Boolean);
+        if(s.modName&&links[0]?.label==='Скачать на CurseForge')
+          links[0].label='Скачать '+s.modName+' на CurseForge';
+        return {title,body:plain,blocks,links,date,images,mp4,vid,label,...credit};
       });
       if(stories.length)latest={until:Date.now()+120000,json:JSON.stringify(stories)};
     }catch{ /* Keep the last complete response on transient KV errors. */ }

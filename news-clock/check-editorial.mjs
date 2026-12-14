@@ -7,9 +7,12 @@ const now=Date.now(),date=new Date(now-15*3600000).toISOString();
 const cdn='https://cdn4.telesco.pe/file/';
 const text='В Race Example добавили две трассы для гонок по льду. На озере нужно обгонять соперников, объезжая полыньи. Обновление доступно всем игрокам.';
 const post='<div data-post="cybers/123456"><i class="tgme_widget_message_video_thumb" style="background-image:url(\''+cdn+'thumb\')"></i><video src="'+cdn+'clip.mp4?abc"></video><div class="tgme_widget_message_text js-message_text">'+text+'<br/><br/><tg-emoji><b>🎮</b></tg-emoji><a href="https://t.me/+aaa">КиберТопор — Подписаться</a></div><time datetime="'+date+'"></time></div>';
-const items=channelItems(post,now);
+const modUrl='https://www.curseforge.com/minecraft/mc-mods/race-example';
+const linked=post.replace(text,'<a href="'+modUrl+'?utm_source=news">'+text+'</a>');
+const items=channelItems(linked,now);
 assert.equal(items.length,1);
 assert.equal(items[0].text,text);
+assert.deepEqual(items[0].links,[modUrl]);
 assert.equal(items[0].assets.mp4.length,1);
 for(const bad of [post.replace(cdn,'https://cdn4.telesco.pe.example.com/'),post.replace(text,'Инсайдер сообщил, что '+text),post.replace('tgme_widget_message_text','tgme_widget_message_forwarded'),post.replace(text,'Реклама '+text),post.replace(date,'2000-01-01')])assert.equal(channelItems(bad,now).length,0);
 assert.throws(()=>channelItems(post.replace('cybers/','other/'),now));
@@ -30,7 +33,7 @@ try{
   globalThis.fetch=async(url,opts)=>{
     assert.equal(opts.redirect,'manual');
     requests.push(url);
-    if(url==='https://t.me/s/cybers')return new Response(post);
+    if(url==='https://t.me/s/cybers')return new Response(linked);
     if(url.startsWith(cdn))return new Response('123456',{headers:{'content-type':url.endsWith('thumb')?'image/jpeg':'video/mp4','content-length':'6'}});
     if(url.endsWith('/feed/'))return new Response('<rss/>');
     if(url.startsWith('https://store.steampowered.com/feeds/'))return new Response('<rss/>');
@@ -53,6 +56,7 @@ try{
   assert(!('sourceDate' in published));
   assert.equal(published.source,'Zero Drop');
   assert.equal(published.u,'https://zerodrop.download/');
+  assert.deepEqual(published.links,[{url:modUrl,label:'Скачать на CurseForge'}]);
   assert(output.every(s=>s.source&&s.u&&!('ai' in s)));
   assert(output.some(s=>s.source!=='Zero Drop'&&s.u.startsWith('https://store.steampowered.com/')));
   assert.doesNotMatch(JSON.stringify(published),/cybers|телеграм|кибертопор|telesco|t\.me\/|editorial|123456/iu);
