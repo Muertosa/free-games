@@ -1,11 +1,11 @@
 // Approved scope is limited to original posts in this channel. No profiles,
 // comments, quoted posts or forwarded content are used for inference.
 import {gameLinks} from './game-links.mjs';
-export const editorial={id:'editorial',limit:5};
+export const editorial={id:'editorial'};
 const mention=/(?:кибер[\s_-]*топор|cyber[\s_-]*topor|@cybers\b|(?:t\.me|telegram\.me|telegram\.org)\/|телеграм|telegram|подписывай|наш\s+канал)/iu;
 export const cleanDraft=story=>!mention.test([story.title,...story.body].join(' ').normalize('NFKC').replace(/[\u200B-\u200F\uFEFF]/gu,''));
 const excluded=/инсайдер|по слухам|предположительно|возможно,|неподтвержд|слили|утечк|спойлер|розыгрыш|промокод|партн[её]рск|реклама|erid\b|казино|букмекер|ставки на|хентай|манг[ауи]\b|аним[еэ]|геншин|хонкай|наруто|покемон/iu;
-const games=/игр[а-яё]*|геймпле|геймер|геймдев|релиз|патч|киберспорт|трейлер|турнир|платформер|шутер|выживач|симулятор|хоррор|стратегия|гонк[аи]|рогалик|\b(?:dlc|rpg|fps|steam|xbox|playstation|nintendo|ps[45]|minecraft|dota|cs2|gta|counter-strike|fortnite|battlefield|cyberpunk)\b/iu;
+const games=/игр[а-яё]*|геймпле|геймер|геймдев|релиз|патч|киберспорт|турнир|платформер|шутер|выживач|симулятор|хоррор|стратегия|гонк[аи]|рогалик|\b(?:dlc|rpg|fps|steam|xbox|playstation|nintendo|ps[45]|minecraft|dota|cs2|gta|counter-strike|fortnite|battlefield|cyberpunk)\b/iu;
 const cdn=/^https:\/\/cdn\d+\.telesco\.pe\/file\/[a-zA-Z0-9_=-]+(?:\.[a-z0-9]+)?(?:\?[a-zA-Z0-9_=-]+)?$/;
 function content(html){
   return html.replace(/<tg-emoji\b[^>]*>[\s\S]*?<\/tg-emoji>/gi,' ')
@@ -28,6 +28,7 @@ export function channelItems(html,now){
     const body=post.match(/class="tgme_widget_message_text\b[^"]*"[^>]*>([\s\S]*?)<\/div>/)?.[1];
     if(!body)continue;
     const text=content(body).replace(/https?:\/\/\S+/gi,'').trim();
+    if(/(?:фильм[ауе]?|сериал[ауе]?|кинотрейлер|режисс[её]р|в кинотеатрах)/iu.test(text)&&!/(?:игрок|в игре|геймпле|steam|игровой процесс)/iu.test(text))continue;
     if(text.length<90||text.length>6000||!games.test(text)||excluded.test(text)||mention.test(text)||/@\w+/i.test(text))continue;
     const title=text.split(/\n/)[0].slice(0,200);
     const images=[...new Set([...post.matchAll(/class="tgme_widget_message_(?:video_thumb|photo_wrap)\b[^"]*"[^>]*?background-image:url\('([^']+)'\)/g)].map(m=>m[1]).filter(x=>cdn.test(x)))].slice(0,3);

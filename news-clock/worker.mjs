@@ -1,55 +1,14 @@
 import {block,sizeGuide,inventory,writer,writingBrief,reviewBrief,completeDraft} from './article.mjs';
-import {steam,collectSteam,isNewAnnouncement} from './steam.mjs';
-import {editorial,collectEditorial,cleanDraft,saveMedia} from './editorial.mjs';
-import {picks} from './picks.mjs';
-import {gameLinks} from './game-links.mjs';
+import {editorial,cleanDraft} from './editorial.mjs';
+import {runDesk} from './desk.mjs';
 // This Worker has no public URL and no user data.
-export const sources=[
-  {id:'xbox',limit:2,name:'Xbox Wire',base:'https://news.xbox.com/en-us/',images:'xboxwire.thesourcemediaassets.com'},
-  {id:'ps',limit:1,name:'PlayStation.Blog',base:'https://blog.playstation.com/',images:'blog.playstation.com'}
-];
 const model='@cf/meta/llama-3.3-70b-instruct-fp8-fast';
-const skip=/\b(anime|manga|hentai|TMNT|turtles|gacha|genshin|honkai|naruto|one piece|dragon ball|bleach|persona|zenless zone|wuthering waves|pokemon|pokémon|yugioh|demon slayer|sword art online|my hero academia|jujutsu kaisen|final fantasy|blue archive|sailor moon|digimon|next week on xbox|share of the week|top downloads|giveaway|roundup|new xbox announcements|highlights|playstation plus|game pass|sweepstakes)\b|аниме|манга|гача|^\[Asia\]/i;
-function plain(s){
-  return s.replace(/<!\[CDATA\[|\]\]>/g,'').replace(/<[^>]*>/g,' ')
-    .replace(/&#(x[\da-f]+|\d+);/gi,(_,n)=>String.fromCodePoint(Math.min(0x10ffff,parseInt(n.replace(/^x/i,'0x')))))
-    .replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim()
-}
-async function request(url){
+const newsroomModel='@cf/openai/gpt-oss-120b';
+export const skip=/\b(anime|manga|hentai|TMNT|turtles|gacha|genshin|honkai|naruto|one piece|dragon ball|bleach|persona|zenless zone|wuthering waves|pokemon|pokémon|yugioh|demon slayer|sword art online|my hero academia|jujutsu kaisen|final fantasy|blue archive|sailor moon|digimon|next week on xbox|share of the week|top downloads|giveaway|roundup|new xbox announcements|highlights|playstation plus|game pass|sweepstakes)\b|аниме|манга|гача|^\[Asia\]/i;
+export async function request(url){
   const res=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(12000),headers:{Accept:url.endsWith('/feed/')?'application/rss+xml, application/xml, text/xml':'*/*','User-Agent':'ZeroDrop NewsReader/1.0 (+https://zerodrop.download/news/)'}});
   if(!res.ok)throw Error('HTTP '+res.status+' '+new URL(url).hostname+' '+(url.endsWith('feed/')?'feed':'media'));
   return res
-}
-export function candidates(xml,src,now){
-  const found=[];
-  for(const item of xml.split('<item>').slice(1,16)){
-    const u=item.match(/<link>([^<]+)<\/link>/)?.[1];
-    if(!u?.startsWith(src.base)||!/^20\d\d\/\d\d\/\d\d\/[a-z0-9-]+\/$/i.test(u.slice(src.base.length)))continue;
-    const date=Date.parse(item.match(/<pubDate>([^<]+)/)?.[1]);
-    if(!Number.isFinite(date)||date>now||now-date>7*86400000)continue;
-    const title=plain(item.match(/<title>(.*?)<\/title>/s)?.[1]||'');
-    const body=item.split('<content:encoded>')[1]?.split('</content:encoded>')[0]||'';
-    const text=plain(body.slice(0,64000).replace(/<li\b[^>]*>/gi,' • ')).replace(/https?:\/\/\S+/g,' ').slice(0,6000);
-    if(!title||text.length<140||skip.test(title+' '+text))continue;
-    found.push({u,date,title,text,links:gameLinks(body)})
-  }
-  return found.sort((a,b)=>b.date-a.date)
-}
-export function media(html,src){
-  const cover=html.match(/<meta[^>]+property="og:image"[^>]+content="([^"]+)/i)?.[1]?.replaceAll('&amp;','&');
-  const valid=s=>s?.startsWith('https://'+src.images+'/')&&/\.(?:png|webp|jpe?g)(?:\?|$)/i.test(s);
-  if(!valid(cover))return null;
-  const article=(html.split('<article')[1]||html).split('</article>')[0];
-  const id=article.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?v=|embed\/))([\w-]{11})(?![\w-])/)?.[1];
-  const mp4=[...new Set(article.match(/https:\/\/blog\.playstation\.com\/uploads\/[\w/-]+\.mp4\b/g)||[])].slice(0,2);
-  if(!id&&!mp4.length)return null;
-  const images=[cover];
-  for(const m of article.matchAll(/<img[^>]*?\bsrc="(https:[^"]+)"/g)){
-    const s=m[1].replaceAll('&amp;','&');
-    if(valid(s)&&!/-\d{2,3}x\d+\./.test(s)&&!images.some(t=>t.split('?')[0]===s.split('?')[0]))images.push(s);
-    if(images.length===3)break;
-  }
-  return {images,mp4,vid:id?[id]:[]}
 }
 export function parse(text,item){
   if(typeof text!=='string')return null;
@@ -95,101 +54,97 @@ export function parse(text,item){
   if((text.match(/\d+/g)||[]).some(n=>!numbers.has(n)))return null;
   return {title:lines[0],body}
 }
-export async function refresh(env,src,now){
-  const day=new Date(now).toISOString().slice(0,10);
-  // Share one bucket, including attempts already spent before a feed switch.
-  const bucket=src===editorial?steam.id:src.id;
-  const state=await env.NEWS.get(bucket,'json')||{stories:[]};
-  if(state.day!==day)Object.assign(state,{day,calls:0,attempted:[],editorialCalls:0});
-  // Count any earlier spending above a publisher’s allocation after changing the split.
-  let budget=src.limit;
-  if(src===steam||src===editorial){
-    const usage=await Promise.all(sources.map(s=>env.NEWS.get(s.id,'json')));
-    usage.forEach((v,i)=>{if(v?.day===day)budget-=Math.max(0,v.calls-sources[i].limit)});
-  }
-  // Keep four attempts for late-breaking editorial stories until 20:00 UTC.
-  if(src===steam&&env.EDITORIAL_CHANNEL==='cybers'&&new Date(now).getUTCHours()<20)
-    budget=Math.min(budget,1+(state.editorialCalls||0));
-  if(state.calls>=budget)return 'daily-limit';
-  const entries=src===editorial?await collectEditorial(request,now).catch(()=>null)
-    :src===steam?await collectSteam(request,now):candidates(await (await request(src.base+'feed/')).text(),src,now);
-  if(!entries)return 'feed-unavailable';
-  const known=[...picks,...state.stories];
-  const available=entries.filter(c=>(src!==steam||isNewAnnouncement(c,known))
-    &&!skip.test((c.title+' '+c.text).normalize('NFKC'))&&!state.attempted.includes(c.u)
-    &&!known.some(s=>s.u===c.u||(c.ref&&s.u.replace(/\/$/,'')===c.ref&&Math.abs(c.date-s.date)<36*3600000)));
-  for(const item of available.slice(0,4)){
-    state.attempted.push(item.u);
-    let assets;
-    try{
-      assets=item.assets||media(await (await request(item.u)).text(),src);
-      if(!assets||assets.vid.length&&known.some(s=>s.vid?.includes(assets.vid[0])))continue;
-      if(assets.vid.length){
-        const oembed=await (await request('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+assets.vid[0]))).json();
-        if(oembed.type!=='video'||skip.test(oembed.title))continue;
-      }
-      const cover=await request(assets.images[0]);
-      await cover.body?.cancel();
-      if(!cover.headers.get('Content-Type')?.startsWith('image/'))continue;
-    }catch(error){console.warn('media unavailable',src.id,error.name);continue}
-    state.calls++;
-    if(src===editorial)state.editorialCalls=(state.editorialCalls||0)+1;
-    // Persist the attempt even if inference fails. At most one extraction, one draft and one review per invocation.
-    await env.NEWS.put(bucket,JSON.stringify(state));
-    const channel=src===editorial;
+function newsBrief(item){
+  return [
+    'По фактам из исходника напиши самостоятельную статью для игрового издания. Сохрани ключевые подробности и сроки. Пиши от третьего лица. Не переноси целые фразы из источника. Никаких ссылок, призывов подписаться, общих похвал или авторских домыслов.',
+    'Исходник начинается здесь.',item.title,item.text,'Конец исходника.',
+    'В первой строке напиши новый заголовок без точки. Дай название игры, глагол и конкретное событие или срок. Субъект действия — разработчики. Для открытого теста укажи в заголовке, до какого числа можно сыграть, если это известно.',
+    'Затем три-четыре абзаца связного текста, каждый с новой строки. Объясни, что изменилось для игрока. Сохрани действия, цели сторон, имена, названия, все цены и даты. Выдели через **жирный текст** две важные детали. Без вымышленных фактов и повторов. Объём '+sizeGuide(item.text).guide+' слов. Ничего кроме статьи.'
+  ].join('\n');
+}
+async function approved(env,item,story){
+  const review=await env.AI.run(model,{temperature:0,max_tokens:10,messages:[
+    {role:'system',content:reviewBrief+' Compare each feature in the source list, including capabilities inside each point. A list of nouns without the described interactions is incomplete. If the player can trade, craft, record, or interact in a specific way in the source and the draft skips this, return NO.'},
+    {role:'user',content:JSON.stringify({source:item.title+' '+item.text,draft:story})+'\nReturn a single word, YES or NO. No explanation.'}
+  ]});
+  return /^YES[.!]?$/.test(review.response?.trim()||'');
+}
+export async function draft(env,src,item){
+  let prompt;
+  if(src.id==='dtf')prompt=newsBrief(item);
+  else{
     const notes=await env.AI.run(model,{temperature:0.1,max_tokens:650,messages:[
       {role:'system',content:inventory},
-      {role:'user',content:channel?item.text:item.title+'\n'+item.text}
+      {role:'user',content:src===editorial?item.text:item.title+'\n'+item.text}
     ]});
     if(typeof notes.response!=='string'||!notes.response||notes.response.includes('SKIP'))return 'filtered-topic';
-    const result=await env.AI.run(model,{temperature:0.25,max_tokens:1400,messages:[
-      {role:'system',content:writer},{role:'user',content:writingBrief(item,notes.response)}
-    ]});
-    const story=parse(result.response,item);
-    if(!story)return 'filtered-format';
-    if(!cleanDraft(story))return 'filtered-signature';
-    if(!completeDraft(item.text,story))return 'filtered-details';
-    const words=src===editorial?/[a-zа-яё][a-zа-яё\d-]{2,}/ig:/[a-z][a-z]+/ig;
-    if(!story.title.match(words)?.some(w=>(channel?item.text:item.title).toLowerCase().includes(w.toLowerCase())))return 'filtered-title';
-    if(/можно пройти (?:хоррор-)?сюжет|предстоит исследовать и|уникальный игровой опыт/i.test(result.response))return 'filtered-wording';
-    const game=story.title.match(/^(.+?) выпус(?:тил[аи]?|кает) (?:\S+ )?(?:мод|сборк)/i)?.[1];
-    if(game&&item.text.toLowerCase().includes('для '+game.toLowerCase()))return 'filtered-attribution';
-    story.body=story.body.map(s=>s.startsWith('## ')||/[.!?…»]$/.test(s)?s:s+'.');
-    const review=await env.AI.run(model,{temperature:0,max_tokens:10,messages:[
-      {role:'system',content:reviewBrief+' Compare each feature in the source list, including capabilities inside each point. A list of nouns without the described interactions is incomplete. If the player can trade, craft, record, or interact in a specific way in the source and the draft skips this, return NO.'},
-      {role:'user',content:JSON.stringify({source:item.title+' '+item.text,draft:story})}
-    ]});
-    if(review.response?.trim()!=='YES')return 'rejected';
-    if(src===editorial)assets=await saveMedia(env.NEWS,request,assets);
-    const label=src===sources[0]&&/podcast/i.test(item.title)?'Подкаст Xbox':'Смотреть видео';
-    const dates=channel?{sourceDate:item.date,date:now}:{date:item.date};
-    state.stories=[{...story,...assets,...dates,links:item.links||[],u:item.u,source:src.name,label,ai:true},...state.stories]
-      .sort((a,b)=>b.date-a.date).slice(0,12);
-    await env.NEWS.put(bucket,JSON.stringify(state));
-    return story.title;
+    prompt=writingBrief(item,notes.response);
   }
-  if(available.length){
-    await env.NEWS.put(bucket,JSON.stringify(state));
-    if(src===editorial)return 'media-skipped';
+  for(let pass=0;pass<2;pass++){
+    const messages=[{role:'system',content:writer},{role:'user',content:prompt}];
+    const output=src.id==='dtf'
+      ?await env.AI.run(newsroomModel,{messages,max_tokens:1700,reasoning_effort:'low'})
+      :await env.AI.run(model,{messages,temperature:0.25,max_tokens:1400});
+    const text=output.choices?.[0]?.message?.content??output.response;
+    const result={response:src.id==='dtf'&&typeof text==='string'?formatNews(text):text};
+    if(result.response?.trim()==='SKIP')return 'filtered-topic';
+    const story=validate(result,item,src);
+    if(typeof story!=='string'){
+      if(await approved(env,item,story))return story;
+      if(pass||src.id!=='dtf')return 'rejected';
+      prompt+='\nНапиши заново. Сверь каждое утверждение с оригиналом, особенно кому принадлежат слова и к чему относятся числа. Убери оценки. Не сокращай важные условия или игровые возможности.';
+    }else{
+      if(pass||!['filtered-format','filtered-price','filtered-factions','filtered-details','filtered-wording'].includes(story))return story;
+      prompt+='\nИсправь предыдущую ошибку. '+(story==='filtered-format'?
+        'В первой строке напиши заголовок с глаголом действия, затем с новой строки пиши полными предложениями. Не используй разметку и служебные подписи.':
+        'Передай факты своими словами. Сохрани существенные детали, точные цены и названия сторон. Проверь каждую особенность оригинала.');
+    }
   }
-  return 'no-match'
 }
-async function primary(env,now){
-  if(env.EDITORIAL_CHANNEL==='cybers'){
-    const result=await refresh(env,editorial,now);
-    if(result==='feed-unavailable')console.warn('Editorial feed unavailable');
-    else if(result!=='no-match')return 'editorial '+result;
+export function formatNews(raw){
+  const [title,...lines]=raw.replace(/[\u202f\u00a0]/g,' ').trim().split(/\n+/);
+  const paragraphs=lines.flatMap(line=>{
+    const text=line.trim().replace(/(?:официальное )?выходное окно запланировано на /giu,
+      phrase=>(/^[А-ЯЁ]/u.test(phrase)?'Релиз':'релиз')+' запланирован на ');
+    if(text.length<290||/^(?:## |[-•] )/.test(text))return [text];
+    const chunks=[];
+    for(const sentence of text.split(/(?<=[.!?…])\s+(?=[А-ЯЁ«*])/u)){
+      const last=chunks.at(-1);
+      if(!last||last.length>=120&&last.split('**').length%2===1)chunks.push(sentence);
+      else chunks[chunks.length-1]+=' '+sentence;
+    }
+    return chunks;
+  });
+  return [title,...paragraphs].join('\n');
+}
+function validate(result,item,src){
+  const channel=src===editorial;
+  const story=parse(result.response,item);
+  if(!story)return 'filtered-format';
+  if(src.id==='dtf'){
+    if(/фанаты с нетерпением|высококачественн|можно с уверенностью|обещает стать|\p{Script=Han}/iu.test(result.response))return 'filtered-wording';
+    const numbers=new Set(result.response.match(/\d+/g));
+    const prices=item.text.matchAll(/(\d+)\s*(?:рубл|доллар|евро|₽|€|\$)/giu);
+    if([...prices].some(m=>!numbers.has(m[1])))return 'filtered-price';
+    const factions=item.text.split('\n').filter(line=>/фракци|группировк/i.test(line)).join(' ');
+    const names=[...factions.matchAll(/«([А-ЯЁ][а-яё]{3,})»/gu)].map(m=>m[1].slice(0,-1));
+    if(names.length>=2&&names.some(n=>!result.response.includes(n)))return 'filtered-factions';
+    story.title=story.title.replace(/\.$/,'');
   }
-  return 'steam '+await refresh(env,steam,now);
+  if(!cleanDraft(story)||/\bdtf\b/iu.test(result.response))return 'filtered-signature';
+  if(!completeDraft(item.text,story))return 'filtered-details';
+  const words=channel||src.id==='dtf'?/[a-zа-яё][a-zа-яё\d-]{2,}/ig:/[a-z][a-z]+/ig;
+  if(!story.title.match(words)?.some(w=>(channel?item.text:item.title).toLowerCase().includes(w.toLowerCase())))return 'filtered-title';
+  if(/можно пройти (?:хоррор-)?сюжет|предстоит исследовать и|уникальный игровой опыт/i.test(result.response))return 'filtered-wording';
+  const game=story.title.match(/^(.+?) выпус(?:тил[аи]?|кает) (?:\S+ )?(?:мод|сборк)/i)?.[1];
+  if(game&&item.text.toLowerCase().includes('для '+game.toLowerCase()))return 'filtered-attribution';
+  story.body=story.body.map(s=>s.startsWith('## ')||/[.!?…»]$/.test(s)?s:s+'.');
+  return story;
 }
 export default {
-  async scheduled(event,env){
-    const src=sources[new Date(event.scheduledTime).getUTCMinutes()>=30?1:0];
-    // Independent budgets shared by the same clock, up to 5 + 2 + 1 drafts per UTC day.
-    const results=await Promise.allSettled([primary(env,event.scheduledTime),refresh(env,src,event.scheduledTime)]);
-    const status=results.map((r,i)=>(i?src.id+' ':'')+(r.status==='fulfilled'?r.value:(i?'unavailable':'primary unavailable')));
-    console.log(...status);
-    if(results.every(r=>r.status==='rejected'))throw Error('Both news sources failed');
-    return status
+  async scheduled({scheduledTime},env){
+    const result=await runDesk(env,scheduledTime,{request,skip,draft});
+    console.log(...result);
+    return result;
   }
 };

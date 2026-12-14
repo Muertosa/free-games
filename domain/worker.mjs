@@ -1,3 +1,4 @@
+import {dtfURL,dtfImage} from '../news-clock/dtf.mjs';
 import {picks} from '../news-clock/picks.mjs';
 import {block} from '../news-clock/article.mjs';
 import {gameLink} from '../news-clock/game-links.mjs';
@@ -151,6 +152,9 @@ async function newsResponse(env,method){
         if(/^editorial:\d+$/.test(s.u)){
           if(Date.now()-s.date>15*86400000||!s.images?.length||!s.mp4||s.vid?.length||
             ![...s.images,...s.mp4].every(u=>/^\/news\/media\/[a-f0-9]{32}\.(jpg|mp4)$/.test(u)))return false;
+        }else if(dtfURL.test(s.u)){
+          if(s.source!=='DTF'||!s.images?.length||!s.images.every(u=>dtfImage.test(u))||s.mp4?.length||
+            !Array.isArray(s.vid)||s.vid.some(id=>!/^[\w-]{11}$/.test(id)))return false;
         }else if(!picks.includes(s)&&!/^https:\/\/store\.steampowered\.com\/news\/app\/\d+\/view\/\d+$/.test(s.u)&&!/^https:\/\/(?:news\.xbox\.com\/en-us|blog\.playstation\.com)\/20\d\d\//.test(s.u))return false;
         const key=s.vid[0]||s.u;
         if(seen.has(key)||seen.has(s.u))return false;

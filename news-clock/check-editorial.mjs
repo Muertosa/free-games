@@ -42,7 +42,8 @@ try{
   const event={scheduledTime:now};
   const status=await clock.scheduled(event,env);
   assert.match(status[0],/^editorial В Race/);
-  assert(!requests.some(s=>s.includes('steampowered')));
+  assert(requests.includes('https://dtf.ru/games'));
+  assert(!requests.some(s=>/steampowered|news\.xbox|blog\.playstation/.test(s)));
   assert.equal(assets.size,2);
   await clock.scheduled(event,env);
   assert.equal(calls,3);
@@ -65,7 +66,7 @@ try{
   assert.equal(range.status,206);assert.equal(await range.text(),'234');
   assert.equal((await get(published.mp4[0],{Range:'bytes=10-11'})).status,416);
   assert.equal((await get('/news/media/steam')).status,404);
-  data.get('steam').calls=5;
+  data.get('steam').calls=12;
   assert.equal((await clock.scheduled(event,env))[0],'editorial daily-limit');
   console.log('OK: channel scope, filters, priority, media, daily budget, AI input, public response, deduplication and playback');
 }finally{globalThis.fetch=original}
