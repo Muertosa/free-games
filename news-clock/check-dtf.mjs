@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import site from '../domain/worker.mjs';
 import clock,{draft,formatNews} from './worker.mjs';
-import {article,headlines,gamesPage} from './dtf.mjs';
+import {article,headlines,gamesPage,nativeVideos,playableVideos} from './dtf.mjs';
 import {channelItems} from './editorial.mjs';
 import {daily} from './desk.mjs';
 
@@ -17,6 +17,21 @@ const html='<link rel="canonical" href="'+u+'"><article class="content__blocks">
   '<figure><div class="block-text"><p>Пополнить Steam можно на DTF.</p></div></figure>'+
   '<figure><div class="block-osnova-embed"><div class="block-text"><p>Нежелательная цитата.</p></div></div></figure></article>';
 const [card]=headlines(page,now);
+const uuid='00002222-6666-aabb-9999-000022221111';
+const video='https://leonardo.osnova.io/'+uuid+'/-/format/mp4/';
+const data={uuid,isVideo:true,has_audio:true};
+const entry={id:1234567,isPublished:true,isEditorial:true,blocks:[
+  {type:'media',data:{items:[{image:{data}},{image:{data}}]}}
+]};
+const markup='<script>window.__INITIAL_STATE__ = '+JSON.stringify({'entry@1234567':entry})+';</script>';
+const withMovie=html.replace('</article>','<figure><a href="https://youtu.be/0123456789A">Video</a></figure></article>')+markup;
+assert.deepEqual(nativeVideos(markup,u),[video]);
+assert.deepEqual(nativeVideos(markup,u.replace('1234567','7654321')),[]);
+for(const bad of [markup.replaceAll(uuid,'../other'),markup.replaceAll('has_audio":true','has_audio":false'),
+  markup.replace('"isEditorial":true','"isEditorial":false'),markup.replace('"media"','"media","hidden":true'),markup.replace('{','!')])
+  assert.deepEqual(nativeVideos(bad,u),[]);
+assert.deepEqual(await playableVideos([video],async()=>new Response('error page')),[]);
+assert.deepEqual(await playableVideos([video],async()=>{throw Error('offline')}),[]);
 assert.equal(card.title,heading);
 assert.equal(headlines(page.replace('Материал редакции','Блог'),now).length,0);
 assert.equal(headlines(page.replaceAll('/games/','/cinema/'),now).length,0);
@@ -53,7 +68,11 @@ try{
   globalThis.fetch=async(url,opts)=>{
     assert.equal(opts.redirect,'manual');requests.push(url);
     if(url===gamesPage&&!off)return new Response(page);
-    if(url===u)return new Response(html);
+    if(url===u)return new Response(withMovie);
+    if(url===video){
+      assert.equal(opts.headers.Range,'bytes=0-63');
+      return new Response(new Uint8Array(64),{status:206,headers:{'Content-Type':'video/mp4','Content-Range':'bytes 0-63/120000'}});
+    }
     if(url===img)return new Response(null,{headers:{'Content-Type':'image/png'}});
     throw Error('offline');
   };
@@ -69,15 +88,19 @@ try{
   await poll(midnight);
   assert.equal(calls,2);assert.equal(state.stories.length,1);
   assert.equal(state.stories[0].u,u);assert.equal(state.calls,1);
+  assert.deepEqual(state.stories[0].vid,['0123456789A']);
+  assert(!requests.some(s=>s.includes('youtube.com')));
   assert.equal(state.history.at(-1).status,'published');
   off=false;await poll(midnight+3*3600000);
   assert.equal(state.queue.length,0);assert.equal(calls,2);
   assert(!requests.some(s=>/steampowered|news\.xbox|blog\.playstation/.test(s)));
   state.stories.push({...state.stories[0],u:u+'-evil',images:['https://example.com/image.jpg']});
+  state.stories.push({...state.stories[0],u:u+'-invalid',vid:[],mp4:['https://example.org/file.mp4']});
   const result=await (await site.fetch(new Request('https://zerodrop.download/news.json'),env)).json();
   assert.equal(state.stories[0].source,'DTF');
   const dtf=result.filter(s=>s.title===reviewed.title);
   assert.equal(dtf.length,1);assert.equal(dtf[0].images[0],img);
+  assert.deepEqual(dtf[0].mp4,[video]);assert.deepEqual(dtf[0].vid,[]);
   assert(result.every(s=>s.source==='ZeroDrop'&&s.u==='https://zerodrop.download/'));
   assert(!JSON.stringify(result).includes(u));
   assert(!('originalTitle' in dtf[0]));assert.equal(dtf[0].links[0].url,link);

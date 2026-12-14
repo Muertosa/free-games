@@ -1,4 +1,4 @@
-import {dtfURL,dtfImage} from '../news-clock/dtf.mjs';
+import {dtfURL,dtfImage,dtfVideo} from '../news-clock/dtf.mjs';
 import {picks} from '../news-clock/picks.mjs';
 import {block} from '../news-clock/article.mjs';
 import {gameLink} from '../news-clock/game-links.mjs';
@@ -153,7 +153,8 @@ async function newsResponse(env,method){
           if(Date.now()-s.date>15*86400000||!s.images?.length||!s.mp4||s.vid?.length||
             ![...s.images,...s.mp4].every(u=>/^\/news\/media\/[a-f0-9]{32}\.(jpg|mp4)$/.test(u)))return false;
         }else if(dtfURL.test(s.u)){
-          if(s.source!=='DTF'||!s.images?.length||!s.images.every(u=>dtfImage.test(u))||s.mp4?.length||
+          if(s.source!=='DTF'||!s.images?.length||!s.images.every(u=>dtfImage.test(u))||
+            !Array.isArray(s.mp4)||s.mp4.length>2||!s.mp4.every(u=>dtfVideo.test(u))||
             !Array.isArray(s.vid)||s.vid.some(id=>!/^[\w-]{11}$/.test(id)))return false;
         }else if(!picks.includes(s)&&!/^https:\/\/store\.steampowered\.com\/news\/app\/\d+\/view\/\d+$/.test(s.u)&&!/^https:\/\/(?:news\.xbox\.com\/en-us|blog\.playstation\.com)\/20\d\d\//.test(s.u))return false;
         const key=s.vid[0]||s.u;
@@ -161,7 +162,9 @@ async function newsResponse(env,method){
         seen.add(key);seen.add(s.u);
         return true;
       }).slice(0,18).map(s=>{
-        const {title,body,date,images,mp4,vid,label}=s;
+        const {title,body,date,images,mp4,label}=s;
+        // Keep the YouTube id for internal deduplication, not a second play button.
+        const vid=dtfURL.test(s.u)&&mp4.length?[]:s.vid;
         // Keep upstream identifiers for validation and deduplication only.
         const credit={source:'ZeroDrop',u:origin};
         // Keep plain paragraphs for previews and readers with a cached script.

@@ -3,6 +3,43 @@ import {gameLink} from './game-links.mjs';
 export const gamesPage='https://dtf.ru/games';
 export const dtfURL=/^https:\/\/dtf\.ru\/games\/\d{4,12}-[a-z0-9-]{1,220}$/;
 export const dtfImage=/^https:\/\/leonardo\.osnova\.io\/[a-f0-9-]{36}\/-\/scale_crop\/(?:592|1184)x\/$/;
+export const dtfVideo=/^https:\/\/leonardo\.osnova\.io\/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\/-\/format\/mp4\/$/;
+// Public DTF video blocks share a page with recommendations and comments.
+// Only inspect the published entry matching this article. Never execute page scripts.
+export function nativeVideos(html,url){
+  if(!dtfURL.test(url))return [];
+  const id=url.match(/\/games\/(\d+)-/)[1];
+  const data=html.match(/<script[^>]*>\s*window\.__INITIAL_STATE__\s*=\s*(\{[\s\S]*?\})\s*;?\s*<\/script>/)?.[1];
+  if(!data)return [];
+  let entry;
+  try{entry=JSON.parse(data)['entry@'+id]}catch{return []}
+  if(String(entry?.id)!==id||!entry.isPublished||!entry.isEditorial||!Array.isArray(entry.blocks))return [];
+  const videos=new Set();
+  for(const block of entry.blocks){
+    if(block?.type!=='media'||block.hidden||!Array.isArray(block.data?.items))continue;
+    for(const item of block.data.items){
+      const m=item?.image?.data;
+      if(m?.isVideo!==true||m.has_audio!==true||typeof m.uuid!=='string')continue;
+      const src='https://leonardo.osnova.io/'+m.uuid+'/-/format/mp4/';
+      if(dtfVideo.test(src))videos.add(src);
+      if(videos.size===2)return [...videos];
+    }
+  }
+  return [...videos];
+}
+export async function playableVideos(urls,request){
+  const valid=[];
+  for(const url of urls){
+    if(!dtfVideo.test(url))continue;
+    try{
+      const res=await request(url,{probe:true});
+      await res.body?.cancel();
+      if(res.status===206&&/^video\/mp4(?:;|$)/i.test(res.headers.get('content-type')||'')&&
+        /^bytes 0-\d+\/[1-9]\d*$/.test(res.headers.get('content-range')||''))valid.push(url);
+    }catch{ /* Keep the article even if this media host is unavailable. */ }
+  }
+  return valid;
+}
 const omit=/реклам|промокод|продвижени|партн[её]рск|ставки на|казино|букмекер|слух[иа]?[: ]|утечк|инсайдер|предположительно|спойлер|по неподтвержд|подборк|розыгрыш|erid\b|хентай|гача|манг[ауи](?:\s|$)/iu;
 const event=/выпуст|выш(?:ла|ло|ел|ли)|выйд|запуст|показ|обновле|патч|представ|анонс|добав|перенес|доступ|геймпле|релиз|плейтест|дополнени|трейлер|демо|старт|открыли|состоится|появ|дат[ау] выхода|закроют|начал[аиось]|режим|продаж|рекорд|онлайн|игрово[йе]|прохождени|кампани[яию]|сюжет|длительност|продолжительност|DLC/iu;
 function plain(s){
@@ -61,5 +98,5 @@ export function article(html,card){
   }
   const text=[...new Set(lines)].join('\n');
   if(!images.size||text.length<140||text.length>4400||/реклама|erid\b|букмекер|казино|по данным инсайдера|неподтвержд|утечк/iu.test(text))return null;
-  return {...card,text,links:[...links].slice(0,3),assets:{images:[...images].slice(0,4),mp4:[],vid:[...vid].slice(0,1)}};
+  return {...card,text,links:[...links].slice(0,3),assets:{images:[...images].slice(0,4),mp4:nativeVideos(html,card.u),vid:[...vid].slice(0,1)}};
 }

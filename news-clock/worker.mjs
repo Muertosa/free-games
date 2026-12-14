@@ -5,8 +5,10 @@ import {runDesk} from './desk.mjs';
 const model='@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 const newsroomModel='@cf/openai/gpt-oss-120b';
 export const skip=/\b(anime|manga|hentai|TMNT|turtles|gacha|genshin|honkai|naruto|one piece|dragon ball|bleach|persona|zenless zone|wuthering waves|pokemon|pokémon|yugioh|demon slayer|sword art online|my hero academia|jujutsu kaisen|final fantasy|blue archive|sailor moon|digimon|next week on xbox|share of the week|top downloads|giveaway|roundup|new xbox announcements|highlights|playstation plus|game pass|sweepstakes)\b|аниме|манга|гача|^\[Asia\]/i;
-export async function request(url){
-  const res=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(12000),headers:{Accept:url.endsWith('/feed/')?'application/rss+xml, application/xml, text/xml':'*/*','User-Agent':'ZeroDrop NewsReader/1.0 (+https://zerodrop.download/news/)'}});
+export async function request(url,{probe=false}={}){
+  const headers={Accept:url.endsWith('/feed/')?'application/rss+xml, application/xml, text/xml':'*/*','User-Agent':'ZeroDrop NewsReader/1.0 (+https://zerodrop.download/news/)'};
+  if(probe)headers.Range='bytes=0-63';
+  const res=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(12000),headers});
   if(!res.ok)throw Error('HTTP '+res.status+' '+new URL(url).hostname+' '+(url.endsWith('feed/')?'feed':'media'));
   return res
 }

@@ -1,5 +1,5 @@
 import {editorial,collectEditorial,saveMedia} from './editorial.mjs';
-import {gamesPage,headlines,article,dtfURL} from './dtf.mjs';
+import {gamesPage,headlines,article,dtfURL,playableVideos} from './dtf.mjs';
 import {picks} from './picks.mjs';
 
 const hour=3600000,dtf={id:'dtf',name:'DTF'};
@@ -23,7 +23,8 @@ function duplicate(item,known){
 }
 async function checkMedia(item,request,skip){
   const assets=item.assets;
-  if(assets.vid.length){
+  if(source(item)===dtf)assets.mp4=await playableVideos(assets.mp4,request);
+  if(assets.vid.length&&!assets.mp4.length){
     const id=assets.vid[0];
     try{
       const data=await (await request('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id))).json();
