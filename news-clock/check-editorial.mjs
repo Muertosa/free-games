@@ -3,7 +3,7 @@ import site from '../domain/worker.mjs';
 import clock from './worker.mjs';
 import {channelItems,cleanDraft} from './editorial.mjs';
 
-const now=Date.now(),date=new Date(now).toISOString();
+const now=Date.now(),date=new Date(now-15*3600000).toISOString();
 const cdn='https://cdn4.telesco.pe/file/';
 const text='В Race Example добавили две трассы для гонок по льду. На озере нужно обгонять соперников, объезжая полыньи. Обновление доступно всем игрокам.';
 const post='<div data-post="cybers/123456"><i class="tgme_widget_message_video_thumb" style="background-image:url(\''+cdn+'thumb\')"></i><video src="'+cdn+'clip.mp4?abc"></video><div class="tgme_widget_message_text js-message_text">'+text+'<br/><br/><tg-emoji><b>🎮</b></tg-emoji><a href="https://t.me/+aaa">КиберТопор — Подписаться</a></div><time datetime="'+date+'"></time></div>';
@@ -44,10 +44,13 @@ try{
   await clock.scheduled(event,env);
   assert.equal(calls,3);
   assert.equal(data.get('steam').stories.length,1);
+  assert.equal(data.get('steam').stories[0].sourceDate,Date.parse(date));
   const get=(path,headers)=>site.fetch(new Request('https://zerodrop.download'+path,{headers}),env);
   const output=await (await get('/news.json')).json();
   const published=output.find(s=>s.title===draft.split('\n')[0]);
   assert(published);
+  assert.equal(published.date,now);
+  assert(!('sourceDate' in published));
   assert(!published.source&&!published.u);
   assert.doesNotMatch(JSON.stringify(published),/cybers|телеграм|кибертопор|telesco|t\.me\/|editorial|123456/iu);
   assert.equal((await get(published.images[0])).headers.get('Content-Type'),'image/jpeg');
