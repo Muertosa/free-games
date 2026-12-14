@@ -21,7 +21,7 @@ const assets=new Set([
   'art/flags-more.svg','art/flags.svg','art/share.jpg','art/telegram.png','art/telegram.svg',
   'art/golostext-cyrillic.woff2','art/golostext-latin.woff2','art/sourceserif4-cyrillic.woff2','art/sourceserif4-latin.woff2'
 ].map(file=>'/'+file));
-const versions=new Set(['1','2','3','4','zd2','controls3','regions1','dragon5','push1','push2','account5']);
+const versions=new Set(['1','2','3','4','5','zd2','controls3','regions1','dragon5','push1','push2','account5']);
 const security={
   'Strict-Transport-Security':'max-age=31536000',
   'Cross-Origin-Opener-Policy':'same-origin-allow-popups',
@@ -57,7 +57,8 @@ export default {
     const page=path==='/'||path.endsWith('/')&&folder.test(path.slice(0,-1));
     const moderation=path==='/api/rules';
     const sharedFeed=path==='/catalog-revisions.json'||path==='/deals.json';
-    if(!page&&!moderation&&!assets.has(path))return missing();
+    const newsFile=path.match(/^\/news\/media\/([a-f0-9]{32}\.(?:mp4|jpg))$/)?.[1];
+    if(!page&&!moderation&&!newsFile&&!assets.has(path))return missing();
     const kind=moderation?'rules':page?'page':'asset';
     const limit=page||moderation?env.READ_LIMIT:env.ASSET_LIMIT;
     if(!(await limit.limit({key:kind+':'+sourceOf(request)})).success){
@@ -68,6 +69,7 @@ export default {
       return Response.redirect(site+path+url.search,301);
     }
     if(path==='/news.json')return newsResponse(env,request.method);
+    if(newsFile)return newsMedia(env,request,newsFile);
     const upstream=new URL(moderation?rules:source+path.slice(1));
     const version=path==='/giveaways-sw.js'?'push2':url.searchParams.get('v');
     if(!sharedFeed&&!moderation&&!page&&versions.has(version))upstream.searchParams.set('v',version);
@@ -116,6 +118,27 @@ export default {
 };
 
 // Cache only public stories, never the processing state or reader credentials.
+async function newsMedia(env,request,file){
+  const cache=globalThis.caches?.default;
+  const key=new Request(site+'/news/media/'+file);
+  const hit=await cache?.match(new Request(key,{headers:request.headers.has('Range')?{Range:request.headers.get('Range')}:{}}));
+  if(hit)return request.method==='HEAD'?new Response(null,hit):hit;
+  const bytes=await env.NEWS.get('media:'+file,{type:'arrayBuffer',cacheTtl:3600});
+  if(!bytes)return missing();
+  const size=bytes.byteLength;
+  const headers={...security,'Content-Type':file.endsWith('.mp4')?'video/mp4':'image/jpeg',
+    'Content-Length':String(size),'Accept-Ranges':'bytes','Cache-Control':'public, max-age=86400, immutable'};
+  if(request.method==='HEAD')return new Response(null,{headers});
+  const full=new Response(bytes,{headers});
+  if(cache)await cache.put(key,full.clone()).catch(()=>{});
+  const range=request.headers.get('Range')?.match(/^bytes=(\d*)-(\d*)$/);
+  if(!range||!(range[1]||range[2]))return full;
+  const start=range[1]?Number(range[1]):Math.max(0,size-Number(range[2]));
+  const end=range[1]&&range[2]?Math.min(size-1,Number(range[2])):size-1;
+  if(start>end)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size}});
+  return new Response(bytes.slice(start,end+1),{status:206,headers:{...headers,
+    'Content-Length':String(end-start+1),'Content-Range':'bytes '+start+'-'+end+'/'+size}});
+}
 let latest;
 async function newsResponse(env,method){
   if(!latest||latest.until<Date.now()){
@@ -123,12 +146,19 @@ async function newsResponse(env,method){
       const feeds=await Promise.all(['steam','xbox','ps'].map(k=>env.NEWS.get(k,{type:'json',cacheTtl:120})));
       const seen=new Set();
       const stories=[...picks,...feeds.flatMap(f=>f?.stories||[])].sort((a,b)=>b.date-a.date).filter(s=>{
-        if(!picks.includes(s)&&!/^https:\/\/store\.steampowered\.com\/news\/app\/\d+\/view\/\d+$/.test(s.u)&&!/^https:\/\/(?:news\.xbox\.com\/en-us|blog\.playstation\.com)\/20\d\d\//.test(s.u))return false;
+        if(/^editorial:\d+$/.test(s.u)){
+          if(Date.now()-s.date>15*86400000||!s.images?.length||!s.mp4||s.vid?.length||
+            ![...s.images,...s.mp4].every(u=>/^\/news\/media\/[a-f0-9]{32}\.(jpg|mp4)$/.test(u)))return false;
+        }else if(!picks.includes(s)&&!/^https:\/\/store\.steampowered\.com\/news\/app\/\d+\/view\/\d+$/.test(s.u)&&!/^https:\/\/(?:news\.xbox\.com\/en-us|blog\.playstation\.com)\/20\d\d\//.test(s.u))return false;
         const key=s.vid[0]||s.u;
         if(seen.has(key)||seen.has(s.u))return false;
         seen.add(key);seen.add(s.u);
         return true;
-      }).slice(0,18);
+      }).slice(0,18).map(s=>{
+        if(!s.u.startsWith('editorial:'))return s;
+        const {title,body,date,images,mp4,vid,label,ai}=s;
+        return {title,body,date,images,mp4,vid,label,ai};
+      });
       if(stories.length)latest={until:Date.now()+120000,json:JSON.stringify(stories)};
     }catch{ /* Keep the last complete response on transient KV errors. */ }
   }

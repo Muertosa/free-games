@@ -3,6 +3,7 @@
   "main": "entry.mjs",
   "compatibility_date": "2026-01-15",
   "workers_dev": false,
+  "vars": {"EDITORIAL_CHANNEL": "cybers"},
   "preview_urls": false,
   "ai": {
     "binding": "AI"

@@ -1,7 +1,7 @@
 const q=s=>document.querySelector(s),play='<svg aria-hidden="true"><use href="#play"/></svg>',modal=q('#reader'),stage=q('#stage');
 const fmt=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const meta=d=>'<div class="meta"><span class="tag">'+escape(d.source)+'</span>'+fmt.format(d.date)+'</div>';
+const meta=d=>'<div class="meta">'+(d.source?'<span class="tag">'+escape(d.source)+'</span>':'')+fmt.format(d.date)+'</div>';
 const pic=(d,n=0,lazy=false)=>'<img '+(lazy?'loading="lazy" ':'')+'src="'+escape(d.images[n])+'" alt="">';
 function theme(light){
   document.documentElement.classList.toggle('light',light);
@@ -17,7 +17,9 @@ function render(data){
 q('.grid').replaceChildren();q('.more').replaceChildren();
 data.forEach((d,i)=>{
 const el=document.createElement('article');el.className='story'+(i?'':' lead');
-el.innerHTML='<div class="photo">'+pic(d,0,i>=3)+(i?'<button class="play" title="'+escape(d.label)+'" aria-label="Смотреть · '+escape(d.label)+'">'+play+'</button>':'')+'</div><div class="copy">'+meta(d)+'<h2><button>'+escape(d.title)+'</button></h2>'+(!i?'<p>'+escape(d.body[0].split(/(?<=[.!?])\s+/)[0])+'</p><div class="links"><button class="act">'+play+'Смотреть</button><button>Подробнее →</button></div>':'')+'</div>';
+const video=d.vid.length||d.mp4.length;
+const watch=video?'<button class="act">'+play+'Смотреть</button>':'';
+el.innerHTML='<div class="photo">'+pic(d,0,i>=3)+(i&&video?'<button class="play" title="'+escape(d.label)+'" aria-label="Смотреть · '+escape(d.label)+'">'+play+'</button>':'')+'</div><div class="copy">'+meta(d)+'<h2><button>'+escape(d.title)+'</button></h2>'+(!i?'<p>'+escape(d.body[0].split(/(?<=[.!?])\s+/)[0])+'</p><div class="links">'+watch+'<button>Подробнее →</button></div>':'')+'</div>';
 el.querySelectorAll('button').forEach(b=>b.onclick=()=>openStory(d,b.matches('.act,.play')));
 q(i<3?'.grid':'.more').append(el)
 });
@@ -26,7 +28,8 @@ function stop(){const v=stage.querySelector('video');if(v){v.pause();v.removeAtt
 function openStory(d,playing){
 const a=q('#article');
 q('#stamp').innerHTML=meta(d);
-a.innerHTML='<h2 id="headline">'+escape(d.title)+'</h2>'+d.body.map(p=>'<p>'+escape(p)+'</p>').join('')+(d.ai?'<small>Краткий пересказ подготовлен с помощью ИИ</small>':'')+'<a href="'+escape(d.u)+'" target="_blank" rel="noopener">Источник · '+escape(d.source)+' ↗</a>';
+const source=d.source&&d.u?'<a href="'+escape(d.u)+'" target="_blank" rel="noopener">Источник · '+escape(d.source)+' ↗</a>':'';
+a.innerHTML='<h2 id="headline">'+escape(d.title)+'</h2>'+d.body.map(p=>'<p>'+escape(p)+'</p>').join('')+(d.ai?'<small>Краткий пересказ подготовлен с помощью ИИ</small>':'')+source;
 gallery(d,playing);
 }
 // Build previews only for the open article. A video player exists only for the selected item.
