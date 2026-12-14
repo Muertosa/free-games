@@ -21,7 +21,7 @@ const assets=new Set([
   'art/flags-more.svg','art/flags.svg','art/share.jpg','art/telegram.png','art/telegram.svg',
   'art/golostext-cyrillic.woff2','art/golostext-latin.woff2','art/sourceserif4-cyrillic.woff2','art/sourceserif4-latin.woff2'
 ].map(file=>'/'+file));
-const versions=new Set(['1','2','3','4','5','zd2','controls3','regions1','dragon5','push1','push2','account5']);
+const versions=new Set(['1','2','3','4','5','6','zd2','controls3','regions1','dragon5','push1','push2','account5']);
 const security={
   'Strict-Transport-Security':'max-age=31536000',
   'Cross-Origin-Opener-Policy':'same-origin-allow-popups',
@@ -155,9 +155,11 @@ async function newsResponse(env,method){
         seen.add(key);seen.add(s.u);
         return true;
       }).slice(0,18).map(s=>{
-        if(!s.u.startsWith('editorial:'))return s;
-        const {title,body,date,images,mp4,vid,label,ai}=s;
-        return {title,body,date,images,mp4,vid,label,ai};
+        const {title,body,date,images,mp4,vid,label}=s;
+        const credit=s.u.startsWith('editorial:')||!s.source
+          ?{source:'Zero Drop',u:origin}
+          :{source:s.source,u:s.u};
+        return {title,body,date,images,mp4,vid,label,...credit};
       });
       if(stories.length)latest={until:Date.now()+120000,json:JSON.stringify(stories)};
     }catch{ /* Keep the last complete response on transient KV errors. */ }
