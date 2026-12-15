@@ -1410,7 +1410,7 @@
       ],
       "slug": "letter-quest-grimms-journey-remastered-steam",
       "missing": null,
-      "expired": false,
+      "expired": true,
       "checked": "2026-12-15",
       "claim": {
         "provider": "Fanatical",
