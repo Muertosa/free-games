@@ -242,6 +242,12 @@ for(const g of games){
   }
   assert.equal(keys.includes('/games/'+g.slug+'/'),!!(g.store==='Steam'&&g.keys&&!g.expired),g.slug);
   const html=read(`games/${g.slug}/index.html`);
+  if(g.keys&&!g.expired){
+    assert(g.claim?.provider&&g.claim.steps.length>=2,g.slug);
+    const host=new URL(g.url).hostname;
+    assert(host===g.claim.domain||host.endsWith('.'+g.claim.domain),g.slug);
+    assert(html.includes('class="zd-key-steps"')&&html.includes(g.claim.cta)&&html.includes(g.claim.domain),g.slug);
+  }
   if(g.steamFacts?.ram)assert(html.includes(g.steamFacts.ram+' оперативной памяти'),g.title);
   if(g.expired)assert(!html.includes('class="zd-explain zd-claim"'),g.title);
   assert(html.includes(`class="zd-shot" data-gallery="${g.slug}"`));
@@ -394,6 +400,35 @@ try{
   globalThis.fetch=async url=>url.includes('catalog.gog')?{ok:true,json:async()=>({products})}:mock([],0)(url);
   const gogOffers=(await collect({}, {},now)).games;
   assert.deepEqual(gogOffers.map(g=>[g.title,g.url,g.worth]),[['Gift 0',gogGame.storeLink,20]]);
+  const keyFixture={...fixture,title:'Sample Steam Key Giveaway',instructions:'Subscribe to the newsletter. Link a valid Steam account.',end_date:'N/A'};
+  const keyFeed=mock([keyFixture],0);
+  let landing='https://www.fanatical.com/en/game/sample?ref=test';
+  globalThis.fetch=async (url,options)=>{
+    if(url!==fixture.open_giveaway_url)return keyFeed(url);
+    assert.equal(options.redirect,'manual');
+    return Response.redirect(landing,302);
+  };
+  const keyGames=await collect({}, {},now);
+  const keyed=keyGames.games[0];
+  assert.equal(keyed.title,'Sample');
+  assert.equal(keyed.store,'Steam');
+  assert.equal(keyed.url,'https://www.fanatical.com/en/game/sample');
+  assert.equal(keyed.claim.provider,'Fanatical');
+  assert.match(keyed.claim.steps.join(' '),/рассылку.*Привяжи.*Активировать/);
+  assert(!keyed.claim.steps.join(' ').includes('$5'));
+  keyFixture.instructions='Unlock the key (25 ARP required).';
+  landing='https://na.alienwarearena.com/ucf/show/12345/boards/contest-and-giveaways-global/Giveaway/sample';
+  const arena=(await collect(keyGames,{},now)).games[0];
+  assert.equal(arena.claim.cost,'25 ARP');
+  assert.equal(arena.slug,keyed.slug);
+  landing='https://fanatical.com.example.org/en/game/sample';
+  const unknown=(await collect(keyGames,{},now)).games[0];
+  assert(unknown.claim.indirect);
+  assert.equal(unknown.url,'https://www.gamerpower.com/test');
+  globalThis.fetch=mock([{...fixture,title:'Sample (Steam) Giveaway'}],0);
+  const ordinary=(await collect(keyGames,{},now)).games[0];
+  assert(!ordinary.claim&&!ordinary.keys);
+  console.log('OK: key issuer, activation platform, ARP, fallback and direct giveaway');
   globalThis.fetch=mock([fixture],0);
   const first=await collect({}, {}, now);
   assert.equal(first.games.length,1);assert.equal(first.upcoming.length,1);

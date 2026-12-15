@@ -452,8 +452,8 @@
       "end": null,
       "day": "",
       "appid": 2015240,
-      "summary": "Пробивайся сквозь толпы противников, собирай добычу и сочетай способности героя. Для получения ключа через Alienware Arena нужны 10 ARP. Количество ключей ограничено.",
-      "url": "https://www.gamerpower.com/open/dwarven-realms-steam-key-giveaway",
+      "summary": "Пробивайся сквозь толпы противников, собирай добычу и сочетай способности героя.",
+      "url": "https://na.alienwarearena.com/ucf/show/2175676/boards/contest-and-giveaways-global/Giveaway/dwarven-realms-steam-game-key-giveaway",
       "cover": "https://www.gamerpower.com/offers/1b/6a59119a8eb8d.jpg",
       "keys": true,
       "published": "2026-07-16",
@@ -506,7 +506,18 @@
         "votes": 38
       },
       "ratingsChecked": "2026-12-15",
-      "backloggdChecked": "2026-12-15"
+      "backloggdChecked": "2026-12-15",
+      "claim": {
+        "provider": "Alienware Arena",
+        "domain": "alienwarearena.com",
+        "cta": "На Alienware Arena",
+        "cost": "10 ARP",
+        "steps": [
+          "Войди в Alienware Arena.",
+          "Нажми Get Key и подтверди списание 10 ARP (баллов сайта).",
+          "В Steam открой «Игры» → «Активировать в Steam» и введи ключ."
+        ]
+      }
     },
     {
       "title": "Julai",
@@ -1382,16 +1393,16 @@
       }
     },
     {
-      "title": "Letter Quest: Grimm's Journey Remastered Steam",
+      "title": "Letter Quest: Grimm's Journey Remastered",
       "store": "Steam",
       "id": "gp-3843",
       "source": "gp",
       "worth": 6.99,
-      "end": null,
+      "end": "2026-12-15T14:00:00.000Z",
       "day": "2026-12-15",
       "appid": 0,
-      "summary": "",
-      "url": "https://www.gamerpower.com/open/letter-quest-grimm-s-journey-remastered-steam-key-giveaway",
+      "summary": "Составляй слова из букв, чтобы атаковать монстров. Чем удачнее слово, тем сильнее удар.",
+      "url": "https://www.fanatical.com/en/game/letter-quest-grimms-journey-remastered",
       "cover": "https://www.gamerpower.com/offers/1b/6aeb27dbc0e38.jpg",
       "keys": true,
       "published": "2026-12-14",
@@ -1401,7 +1412,18 @@
       "slug": "letter-quest-grimms-journey-remastered-steam",
       "missing": null,
       "expired": false,
-      "checked": "2026-12-15"
+      "checked": "2026-12-15",
+      "claim": {
+        "provider": "Fanatical",
+        "domain": "fanatical.com",
+        "cta": "На Fanatical",
+        "steps": [
+          "Войди на Fanatical и подпишись на рассылку.",
+          "Привяжи аккаунт Steam, в котором уже была покупка от $5.",
+          "Добавь игру в корзину, оформи бесплатный заказ и скопируй ключ.",
+          "В Steam открой «Игры» → «Активировать в Steam» и введи ключ."
+        ]
+      }
     },
     {
       "title": "Bunnyhop",

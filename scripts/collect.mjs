@@ -1,3 +1,4 @@
+import {isKeyOffer,keyOffer} from './key-offers.mjs';
 import {storefronts} from './storefronts.mjs';
 import {steamFacts} from './game-facts.mjs';
 import {lookupTitle,baseEditionTitle} from './game-title.mjs';
@@ -24,19 +25,23 @@ export async function collect(previous,editorial,now=Date.now()){
       rows.set(k,{...old,ids,end:o.end||old.end});
       return;
     }
+    if(old&&!old.keys&&o.keys){old.ids=ids;return}
     rows.set(k,{...old,...o,ids,cover:web(o.cover)||old?.cover||'',title:o.title.trim(),url:web(o.url)});
   }
   const okGP=Array.isArray(gp)&&gp.length>0;
   for(const g of okGP?gp:[]){
     if(!/pc|steam|epic|gog|itch|drm/i.test(g.platforms)||g.status!=='Active'||g.type!=='Game'||!Number.isInteger(g.id))continue;
     if(/\b(dlc|beta|trial|demo|weekend|playtest|soundtrack|starter pack|season pass|expansion|free to play)\b/i.test(g.title))continue;
-    const title=g.title.replace(/\s*\((?:steam|epic games(?: store)?|stove|indiegala|itch\.io|gog|pc|humble bundle)(?: key)?\).*$/i,'').replace(/\s+(?:key )?giveaway$/i,'').trim();
+    const keys=isKeyOffer(g);
+    let title=g.title.replace(/\s*\((?:steam|epic games(?: store)?|stove|indiegala|itch\.io|gog|pc|humble bundle)(?: key)?\).*$/i,'').replace(/\s+(?:key )?giveaway$/i,'').trim();
     const stores=[['epic','Epic Games'],['steam','Steam'],['indiegala','IndieGala'],['stove','STOVE'],['itch.io','itch.io'],['gog','GOG']];
     const store=stores.find(([s])=>(g.platforms+' '+g.title).toLowerCase().includes(s))?.[1]||'PC';
-    const [app,summary,link,until]=editorial[g.id]||[];
+    if(keys)title=title.replace(/\s+(?:Steam|GOG|Epic Games)$/i,'');
+    const [app,summary,link,until,terms]=editorial[g.id]||[];
+    const offer=keys?await keyOffer(g,store,link,terms):{url:link||g.open_giveaway_url};
     const endDay=/^\d{4}-\d\d-\d\d /.test(g.end_date||'')?g.end_date.slice(0,10):'';
     const end=until?.startsWith(endDay)&&endDay?iso(until):null;
-    add({title,store,id:'gp-'+g.id,source:'gp',worth:parseFloat(String(g.worth).replace(/[^\d.]/g,'')),end,day:endDay,appid:app||0,summary:summary||'',url:link||g.open_giveaway_url,cover:g.image||g.thumbnail,keys:/key giveaway/i.test(g.title),published:String(g.published_date||'').slice(0,10)});
+    add({title,store,id:'gp-'+g.id,source:'gp',worth:parseFloat(String(g.worth).replace(/[^\d.]/g,'')),end,day:endDay,appid:app||0,summary:summary||'',...offer,cover:g.image||g.thumbnail,keys,published:String(g.published_date||'').slice(0,10)});
   }
   for(const g of Array.isArray(eg)?eg:[]){
     const p=g.price?.totalPrice;
@@ -95,6 +100,8 @@ export async function collect(previous,editorial,now=Date.now()){
       row.published=old.published||row.published;
     }
     const record={...old,...row,slug,summary:row.summary||old?.summary||'',appid:row.appid||old?.appid||0,ids:[...new Set([...(old?.ids||[]),...row.ids])],missing:null};
+    if(row.source!=='gp')delete record.keys;
+    if(!record.keys)delete record.claim;
     // A verified app ID can arrive after an unsuccessful title search.
     if(row.appid&&row.appid!==old?.appid){
       for(const name of ['checked','ratingsChecked','archiveAppid','archiveChecked','criticChecked','releaseYear','developer','backloggd','backloggdChecked','metacritic','reviews','posPct','video','videoAudio','epicChecked','poster','shots','steamFacts'])delete record[name];

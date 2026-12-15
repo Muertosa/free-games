@@ -125,7 +125,7 @@ function syncDialog(){
     sale:'STOVE показывает скидку 100%. Проверь итоговую цену в корзине своего аккаунта.',
     claim:'На itch.io доступна кнопка «Download or claim». Войди в аккаунт, чтобы добавить игру в библиотеку.',
     download:'На itch.io игру можно скачать бесплатно через «Download Now». Добавление в библиотеку не подтверждено.',
-    key:'Условия получения ключа задаёт Alienware Arena. Регион активации проверяется отдельно в Steam.'
+    key:'Ключ выдаёт '+(game.claim?.provider||'организатор акции')+'. Регион активации проверяется отдельно в '+game.store+'.'
   };
   const time=data?new Date(data.checked).toLocaleString('ru-RU',{timeZone:'Europe/Minsk',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+' МСК':'';
   let note=details[data?.kind]||'';
@@ -143,6 +143,7 @@ function syncDialog(){
   const go=dialog.querySelector('footer a');
   const url=game.url||source.closest('.gc')?.querySelector('.gc-actions a')?.href;
   go.hidden=!/^https:\/\//i.test(url||'');
+  go.textContent=game.claim?game.claim.cta+' ↗':'Проверить в магазине ↗';
   if(!go.hidden)go.href=url;else go.removeAttribute('href');
   dialog.querySelector('.region-reset').hidden=!preferred;
   fill(dialog.querySelector('input').value);
