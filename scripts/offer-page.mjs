@@ -20,6 +20,10 @@ export async function offerPage(game){
       url=new URL(response.headers.get('location'),url);
       continue;
     }
+    if(!referral&&[404,410].includes(response.status)&&game.regions?.kind){
+      await response.body?.cancel();
+      return {closed:true};
+    }
     if(!response.ok||referral||!response.headers.get('content-type')?.includes('text/html'))return;
     return inspectOffer(game,await response.text(),url);
   }
@@ -34,11 +38,17 @@ export function inspectOffer(game,html,url){
   if(game.store==='IndieGala'&&/loginBeforeAddToLibrary[^>]*>\s*add to library\s*<\/a>/i.test(html))kind='library';
   if(game.store==='STOVE'&&/Discount\s*\|\s*100% Off\s*\|\s*STOVE/i.test(pageTitle))kind='sale';
   if(game.store==='itch.io'&&/"actual_price":0(?:\.0+)?(?=\s*[,}])/.test(html)){
-    if(/class="button buy_btn">Download or claim<\/a>/i.test(html))kind='claim';
-    else if(/class="button buy_btn">Download Now<\/a>/i.test(html))kind='download';
+    if(/class="button buy_btn"[^>]*>\s*Download or claim<\/a>/i.test(html))kind='claim';
+    else if(/class="button buy_btn"[^>]*>\s*Download Now<\/a>/i.test(html))kind='download';
   }
   if(game.keys&&game.store==='Steam'&&/steam (?:game )?key giveaway/i.test(pageTitle))kind='key';
-  if(!kind)return;
+  // Absence of a button alone could be a layout change or a login wall.
+  if(!kind){
+    if(game.store==='IndieGala'&&/>\s*(?:this )?(?:giveaway|promotion|offer) (?:has )?(?:ended|expired)[.!]?\s*</i.test(html))return {closed:true};
+    if(game.store==='STOVE'&&/Discount\s*\|\s*(?:[1-9]?\d)% Off\s*\|\s*STOVE/i.test(pageTitle))return {closed:true};
+    if(game.store==='itch.io'&&/"actual_price":\s*[1-9]\d*(?:\.\d+)?(?=\s*[,}])/.test(html)&&/class="button buy_btn"[^>]*>Buy Now/i.test(html))return {closed:true};
+    return;
+  }
   const yes=new Set(),no=new Set();
   if(kind==='key')return {kind,yes,no};
   // Only accept explicit territories of this free product, never the seller's address.

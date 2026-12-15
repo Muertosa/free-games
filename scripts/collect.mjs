@@ -29,9 +29,11 @@ export async function collect(previous,editorial,now=Date.now()){
     rows.set(k,{...old,...o,ids,cover:web(o.cover)||old?.cover||'',title:o.title.trim(),url:web(o.url)});
   }
   const okGP=Array.isArray(gp)&&gp.length>0;
+  const descriptions=new Map();
   for(const g of okGP?gp:[]){
     if(!/pc|steam|epic|gog|itch|drm/i.test(g.platforms)||g.status!=='Active'||g.type!=='Game'||!Number.isInteger(g.id))continue;
     if(/\b(dlc|beta|trial|demo|weekend|playtest|soundtrack|starter pack|season pass|expansion|free to play)\b/i.test(g.title))continue;
+    if(g.description)descriptions.set('gp-'+g.id,g.description);
     const keys=isKeyOffer(g);
     let title=g.title.replace(/\s*\((?:steam|epic games(?: store)?|stove|indiegala|itch\.io|gog|pc|humble bundle)(?: key)?\).*$/i,'').replace(/\s+(?:key )?giveaway$/i,'').trim();
     const stores=[['epic','Epic Games'],['steam','Steam'],['indiegala','IndieGala'],['stove','STOVE'],['itch.io','itch.io'],['gog','GOG']];
@@ -44,6 +46,7 @@ export async function collect(previous,editorial,now=Date.now()){
     add({title,store,id:'gp-'+g.id,source:'gp',worth:parseFloat(String(g.worth).replace(/[^\d.]/g,'')),end,day:endDay,appid:app||0,summary:summary||'',...offer,cover:g.image||g.thumbnail,keys,published:String(g.published_date||'').slice(0,10)});
   }
   for(const g of Array.isArray(eg)?eg:[]){
+    if(g.description)descriptions.set('ep-'+g.id,g.description);
     const p=g.price?.totalPrice;
     if(!p||!g.title||!g.id)continue;
     const slug=(g.offerMappings?.[0]?.pageSlug||g.catalogNs?.mappings?.[0]?.pageSlug||g.productSlug||'').replace(/\/home$/,'');
@@ -100,6 +103,10 @@ export async function collect(previous,editorial,now=Date.now()){
       row.published=old.published||row.published;
     }
     const record={...old,...row,slug,summary:row.summary||old?.summary||'',appid:row.appid||old?.appid||0,ids:[...new Set([...(old?.ids||[]),...row.ids])],missing:null};
+    if(!record.published&&!row.day&&!row.end)record.firstListed??=new Date(now).toISOString().slice(0,10);
+    if(!record.summary)record.descriptionSource=record.ids.map(id=>descriptions.get(id)).find(Boolean);
+    if(row.store==='Epic Games'&&old?.url?.startsWith('https://store.epicgames.com/p/')&&
+       row.url.startsWith('https://www.gamerpower.com/open/')&&row.id===old.id)record.url=old.url;
     delete record.freeSince;
     delete record.showUntil;
     if(row.source!=='gp')delete record.keys;
@@ -164,6 +171,7 @@ export async function enrichCatalog(games,now=Date.now(),force=false){
       g.poster=base!==title&&g.cover?g.cover:web(d.header_image);
       g.genre=(d.genres||[]).map(t=>t.description).slice(0,3);
       g.developer=d.developers?.[0]||'';
+      if(!g.summary&&d.short_description)g.descriptionSource=d.short_description;
       if(!g.summary&&/[а-яё]{3}/i.test(d.short_description||''))g.summary=normalize(d.short_description);
     }
     g.checked=new Date(now).toISOString().slice(0,10);

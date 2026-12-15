@@ -68,10 +68,14 @@ export async function updateRegions(games,now=Date.now(),feed=regionalJSON,inspe
       g.store==='GOG'&&/^gog-\d+$/.test(g.id));
     const external=g.url&&(['IndieGala','STOVE','itch.io'].includes(g.store)||g.keys&&g.store==='Steam');
     const campaign=['v2',g.id,g.appid||'',g.published||'',g.end||g.day||'',epicSlug(g)||'',g.store,g.url].join('|');
-    if((!direct&&!external)||g.expired||g.end&&Date.parse(g.end)<=now){delete g.regions;continue}
+    const undated=external&&!g.end&&!g.day&&!g.freeSince;
+    if(g.storeCheck?.campaign!==campaign||!undated)delete g.storeCheck;
+    if((!direct&&!external)||(g.expired&&!g.storeCheck?.closed)||g.end&&Date.parse(g.end)<=now){delete g.regions;continue}
     if(g.regions?.campaign!==campaign||!Number.isFinite(g.regions.checked)||g.regions.checked>now||now-g.regions.checked>=24*HOUR)delete g.regions;
-    if(g.regions?.checked>now-6*HOUR)continue;
-    pending.push({g,campaign,external,status:new Map()});
+    // Check open-ended offers on every hourly run. Other region data has a six-hour TTL.
+    if(!undated&&g.regions?.checked>now-6*HOUR)continue;
+    if(g.storeCheck?.closed)g.expired=true;
+    pending.push({g,campaign,external,undated,status:new Map()});
   }
   const steam=pending.filter(x=>!x.external&&x.g.store==='Steam');
   const epic=pending.filter(x=>x.g.store==='Epic Games');
@@ -122,6 +126,21 @@ export async function updateRegions(games,now=Date.now(),feed=regionalJSON,inspe
       let page;
       try{page=await inspect(g)}catch{failures++;return}
       if(!page)return;
+      if(page.closed){
+        if(!row.undated)return;
+        // Two separate hourly observations prevent a transient removal from hiding a game.
+        g.storeCheck??={campaign:row.campaign,first:now};
+        if(now-g.storeCheck.first>=30*60000){
+          g.storeCheck.closed=true;
+          g.expired=true;
+          delete g.regions;
+        }
+        return;
+      }
+      if(g.storeCheck){
+        if(!g.missing)g.expired=false;
+        delete g.storeCheck;
+      }
       row.kind=page.kind;
       for(const cc of countries){
         if(page.no.has(cc))status.set(cc,'no');

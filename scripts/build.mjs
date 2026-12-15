@@ -2,12 +2,13 @@ import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {withMove} from './public-site.mjs';
 import {dirname} from 'node:path';
+import {fillDescriptions} from './descriptions.mjs';
 import {syncTransitions,expireTransitions} from './transitions.mjs';
 import {collect,enrichCatalog} from './collect.mjs';
 import {countries,updateRegions} from './regions.mjs';
 import '../visibility.js';
 const {origin:moderator,validate,testFor}=globalThis.ZDVisibility;
-import {telegramPage,latestNews,spotlight,hub,detail,json,hubLinks,origin,listing,steamKeys,epicCalendar,collection,ratingHtml} from './templates.mjs';
+import {longRunning,telegramPage,latestNews,spotlight,hub,detail,json,hubLinks,origin,listing,steamKeys,epicCalendar,collection,ratingHtml} from './templates.mjs';
 
 const now=Date.now();
 const read=f=>fs.readFileSync(f,'utf8').replace(/\r\n/g,'\n');
@@ -33,6 +34,7 @@ if(refresh||process.argv.includes('--transitions')){
   if(added.length)await enrichCatalog(added,now);
 }
 expireTransitions(data.games,now);
+if(refresh)fillDescriptions(data.games);
 // Keep the source records for restores. Only public pages and notifications are filtered.
 let moderation=validate(old.moderation||{revision:0,rules:[]});
 if(refresh||process.argv.includes('--sync-visibility')){
@@ -50,6 +52,10 @@ if(!data.games.length||new Set(data.games.map(g=>g.slug)).size!==data.games.leng
 for(const g of data.games)if(!/^[a-z0-9-]+$/.test(g.slug)||!g.title||!g.url.startsWith('https://'))throw Error('Invalid game');
 if(refresh||process.argv.includes('--regions'))await updateRegions(games,now);
 const controls='<script defer src="/free-games/regions.js?v=controls6" data-countries="'+countries.join(' ')+'"></script><script id="zd-visibility" type="application/json">'+json(moderation)+'</script><script src="/free-games/visibility.js?v=1"></script><script src="/free-games/moderate.js?v=4"></script>';
+for(const g of games){
+  if(longRunning(g,now))g.longRunning=true;
+  else delete g.longRunning;
+}
 const stamp=spotlight(games,upcoming,now);
 let root=source;
 // Only link to published articles. Catalog refreshes must work during a news outage.

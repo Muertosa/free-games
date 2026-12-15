@@ -5,13 +5,59 @@ import {refreshDealMedia} from './deal-media.mjs';
 import {publicText} from './public-site.mjs';
 import '../visibility.js';
 import assert from 'node:assert/strict';
-import {latestNews,origin,detail,steamKeys,epicCalendar,spotlight,ratingHtml} from './templates.mjs';
+import {fillDescriptions,gameplay} from './descriptions.mjs';
+import {latestNews,longRunning,origin,detail,steamKeys,epicCalendar,spotlight,ratingHtml} from './templates.mjs';
 import {steamTrailer,updateStoreData,updateSteamArchive} from './store-data.mjs';
 import {collect} from './collect.mjs';
 import {readBackloggd,updateBackloggd} from './backloggd.mjs';
 import {steamFacts} from './game-facts.mjs';
 import {inspectOffer} from './offer-page.mjs';
 import {countries,updateRegions,steamStatus,territoryStatus,freePrice} from './regions.mjs';
+
+{
+  const time=Date.UTC(2026,11,15),published='2026-11-15';
+  assert(!longRunning({published},time-1));
+  assert(longRunning({published},time));
+  assert(!longRunning({published,freeSince:published},time));
+  assert(!longRunning({published,day:'2027-01-02'},time));
+  assert(!longRunning({published,end:'2027-01-02T00:00Z'},time));
+  const game={store:'itch.io',title:'Sea Quest',url:'https://test.itch.io/sea-quest',published};
+  const page=body=>inspectOffer(game,'<title>Sea Quest by Developer</title>'+body,new URL(game.url));
+  const live=page('<a class="button buy_btn" href="/purchase">Download Now</a>{"actual_price":0}');
+  const closed=page('<a class="button buy_btn" href="/purchase">Buy Now</a>{"actual_price":1200}');
+  assert.equal(live.kind,'download');
+  assert.equal(closed.closed,true);
+  assert(!page('<p>Maintenance</p>'));
+  const check=(delta,outcome)=>updateRegions([game],time+delta*3600000,async()=>null,async()=>outcome);
+  await check(0,live);
+  await check(1,closed);
+  assert(!game.expired&&game.storeCheck);
+  await check(2,undefined);
+  assert(!game.expired);
+  await check(3,live);
+  assert(!game.storeCheck);
+  await check(4,closed);
+  await check(5,closed);
+  assert(game.expired&&!game.regions);
+  await check(6,undefined);
+  assert(game.expired);
+  await check(7,live);
+  assert(!game.expired&&game.regions.kind==='download');
+  const story='Sail between islands and search for hidden treasure.';
+  const source=story+' Grab your free copy now!';
+  assert.equal(gameplay(source),story);
+  const a={descriptionSource:source},b={descriptionSource:source,summary:'Авторское описание игры.'},c={descriptionSource:'Click here to download now!'};
+  fillDescriptions([a,b,c],texts=>{
+    assert.deepEqual(texts,[story]);
+    return ['Путешествуй между островами и ищи сокровища.'];
+  });
+  assert.match(a.summary,/сокровища/);
+  assert(!('descriptionSource' in a));
+  assert.equal(b.summary,'Авторское описание игры.');
+  assert(!c.summary);
+  fillDescriptions([a,b],()=>assert.fail('Cached description translated twice'));
+  console.log('OK: undated offers, expiry confirmation, recovery, description filtering and caching.');
+}
 
 const read=path=>fs.readFileSync(path,'utf8');
 const {validate,testFor}=globalThis.ZDVisibility;
@@ -29,7 +75,7 @@ assert(checkHide({title:'Different name',id:'gp-13'}));
 assert(checkHide({title:'Different name',aliases:['st-42']}));
 assert(!checkHide({title:'Test One Deluxe Edition'}));
 assert(!checkHide({title:'Test One',mystery:true}));
-const priority=g=>g.store==='Steam'?0:g.store==='Epic Games'?1:2;
+const priority=g=>(g.longRunning?3:0)+(g.store==='Steam'?0:g.store==='Epic Games'?1:2);
 const active=games.filter(g=>!g.expired).sort((a,b)=>priority(a)-priority(b)||b.worth-a.worth);
 const paths=['','games/','games/telegram/','steam/','epic-games/','steam/keys/','epic-games/calendar/',...games.map(g=>'games/'+g.slug+'/')];
 const actual=Array.from(read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]).sort();
@@ -282,7 +328,9 @@ for(const g of games){
     assert(g.reviews&&g.posPct!=null&&!g.appid&&g.store==='Epic Games');
     assert(html.includes('href="https://steamspy.com/app/'+g.archiveAppid+'"')&&html.includes('Архив '),g.title);
   }
-  if(!ratingHtml(g))assert(html.includes('Пока нет подтверждённых оценок'),g.title);
+  assert(!/Пока нет подтверждённых оценок|уточняй время в магазине|время уточняй в магазине|Описание игры появится скоро|Среднего балла пока нет/.test(html),g.title);
+  if(!ratingHtml(g))assert(!html.includes('class="gc-ratings"'),g.title);
+  if(!g.expired&&!g.day&&!g.end&&!g.freeSince)assert(html.includes('Срок окончания не указан'),g.title);
   if(g.reviews||g.metacritic||g.backloggd){
     assert(ratingHtml(g)&&html.includes(ratingHtml(g)),g.title+' missing ratings');
     if(!g.expired)assert(snapshot.includes(ratingHtml(g,false)));
@@ -291,7 +339,7 @@ for(const g of games){
     const {slug,score,votes}=g.backloggd;
     assert(/^[a-z0-9-]+$/.test(slug)&&(score===null||Number.isFinite(score)&&score>=.5&&score<=5));
     assert(Number.isSafeInteger(votes)&&votes>0);
-    if(score===null)assert(html.includes('Среднего балла пока нет'),g.title);
+    if(score===null)assert(!ratingHtml(g).includes('из 5')&&ratingHtml(g).includes(votes.toLocaleString('ru-RU')),g.title);
     assert(html.includes('href="https://backloggd.com/games/'+slug+'/"'));
     assert(!ratingHtml(g,false).includes('<a '),'Nested link inside a tile');
   }
@@ -323,7 +371,9 @@ assert.deepEqual(readBackloggd(communityPage(29),sample),{id:820,slug:'sea-quest
 assert.deepEqual(readBackloggd(communityPage(7,'2.9'),sample),{id:820,slug:'sea-quest',score:2.9,votes:7});
 const countOnly=readBackloggd(communityPage(2,'N/A'),sample);
 assert.deepEqual(countOnly,{id:820,slug:'sea-quest',score:null,votes:2});
-assert.match(ratingHtml({backloggd:countOnly}),/2 оценки.*Среднего балла пока нет/);
+assert.match(ratingHtml({backloggd:countOnly}),/2 оценки/);
+assert.equal(ratingHtml({},true,true),'');
+assert(!ratingHtml({backloggd:countOnly}).includes('Среднего балла пока нет'));
 assert(!ratingHtml({backloggd:countOnly}).includes('из 5'));
 assert.equal(readBackloggd(communityPage(0,'N/A'),sample),null);
 assert.throws(()=>readBackloggd(communityPage(0),sample),/without votes/);

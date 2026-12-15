@@ -45,8 +45,18 @@ export function steamHighlights(item){
 async function epicGallery(g,day,feed){
   let url;
   try{url=new URL(g.url)}catch{return}
-  if(url.hostname!=='store.epicgames.com')return;
-  const slug=url.pathname.match(/\/p\/([\w-]+)\/?$/)?.[1];
+  // GamerPower usually supplies a referral URL, not the Epic product slug.
+  const referral=url.origin==='https://www.gamerpower.com'&&url.pathname.startsWith('/open/');
+  if(referral){
+    try{
+      const response=await fetch(url.href,{redirect:'manual',signal:AbortSignal.timeout(6000)});
+      await response.body?.cancel();
+      if(response.status<300||response.status>=400||!response.headers.get('location'))return;
+      url=new URL(response.headers.get('location'),url);
+    }catch{return}
+  }
+  if(url.origin!=='https://store.epicgames.com'||url.username||url.password)return;
+  const slug=url.pathname.match(/^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?p\/([\w-]+)\/?$/i)?.[1];
   if(!slug)return;
   // Use an exact Epic offer ID, or resolve the store URL for non-Epic feeds.
   const direct=g.ids?.find(id=>/^ep-[a-f0-9]{32}$/i.test(id));
@@ -54,13 +64,15 @@ async function epicGallery(g,day,feed){
   const id=direct?.slice(3)||(await feed(api+'/offer-by-slug/'+slug,'Epic offer'))?.id;
   if(!/^[a-f0-9]{32}$/i.test(id))return;
   // Epic exclusives have no Steam release to disambiguate a title.
-  if(!g.appid&&!g.releaseYear&&!g.developer){
+  if(referral||!g.summary||!g.appid&&!g.releaseYear&&!g.developer){
     const offer=await feed(api+'/offers/'+id,'Epic game identity');
     if(offer?.id===id&&typeof offer.title==='string'&&offer.title.trim().toLowerCase()===g.title?.trim().toLowerCase()){
+      if(referral)g.url='https://store.epicgames.com/p/'+slug;
+      if(!g.summary&&offer.description)g.descriptionSource=offer.description;
       const year=new Date(offer.pcReleaseDate||offer.releaseDate||'').getUTCFullYear();
       if(year>=1970)g.releaseYear=year;
       if(typeof offer.developerDisplayName==='string')g.developer=offer.developerDisplayName.trim();
-    }
+    }else if(referral)return;
   }
   if(g.video){g.epicChecked=day;return}
   const media=await feed(api+'/offers/'+id+'/media','Epic gallery');
@@ -133,7 +145,7 @@ export async function updateStoreData(games,now=Date.now(),feed=storeJSON){
       g.ratingsChecked=day;
     }
   }
-  const epic=active.filter(g=>g.store==='Epic Games'&&(!g.video||(!g.appid&&!g.releaseYear&&!g.developer))&&g.epicChecked!==day).slice(0,12);
+  const epic=active.filter(g=>g.store==='Epic Games'&&(!g.summary||!g.video||(!g.appid&&!g.releaseYear&&!g.developer))&&g.epicChecked!==day).slice(0,12);
   for(let i=0;i<epic.length;i+=3)await Promise.all(epic.slice(i,i+3).map(g=>epicGallery(g,day,feed)));
   // Some PC scores are only listed by the deals provider. Match the app ID,
   // never the first similarly named game or an unrelated edition.
