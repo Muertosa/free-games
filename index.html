@@ -588,7 +588,7 @@ html.theme-reveal::view-transition-new(root){animation:none;mix-blend-mode:norma
     body.light .top.frame nav a.news-nav{background:#fffaedec;color:#162338}
   }
 </style>
-<meta name="zd-publication" content="d1daad688b8b92bb1918" data-page="/"><script defer src="/free-games/catalog-live.js?v=1"></script>
+<meta name="zd-publication" content="14d28624dceb0fa59cae" data-page="/"><script defer src="/free-games/catalog-live.js?v=1"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -1947,7 +1947,13 @@ function syncCatalog(){
     b.setAttribute('aria-pressed',String(b.classList.contains('on')));
   });
 }
-function openTab(tab){
+// Keep discounts in the URL. A link to the collection is a one-time request.
+function openTab(tab,fromCatalog){
+  var url=new URL(location.href);
+  if(tab==='deals')url.searchParams.set('tab','deals');
+  else url.searchParams.delete('tab');
+  if(fromCatalog)url.hash='games';
+  if(url.href!==location.href)history.replaceState(history.state,'',url);
   if(tab==='deals'){switchS('deals');return}
   switchS('free');
   var selected=tab==='taken'?'taken':'active';
@@ -1968,7 +1974,7 @@ $('find-games').onclick=function(){
 $('filter-games').onclick=function(){
   if(fTab==='taken')showPanel('filter-games','settings',$('settings').hidden);
 };
-$('go-saved').onclick=function(){openTab('taken')};
+$('go-saved').onclick=function(){openTab('taken',true)};
 document.querySelectorAll('[data-jump]').forEach(function(link){
   link.addEventListener('click',function(){openTab(link.dataset.jump)});
 });
@@ -2023,7 +2029,7 @@ document.addEventListener('click',function(e){
     }
     return;
   }
-  var n=e.target.closest('[data-nav]');if(n){openTab(n.getAttribute('data-nav'));return}
+  var n=e.target.closest('[data-nav]');if(n){openTab(n.getAttribute('data-nav'),true);return}
   var sp=e.target.closest('[data-shop]');if(sp){selectStore(sp.dataset.shop);savePr();resetDeals();return}
   var ff=e.target.closest('[data-ff]');if(ff){fFl=ff.getAttribute('data-ff');renF();return}
   var fs=e.target.closest('[data-fs]');if(fs){fSo=fs.getAttribute('data-fs');savePr();renF();return}
@@ -2142,7 +2148,12 @@ library=window.ZDLibrary?.({get:()=>taken,guest:guestList,isTaken:isTk,valid:sav
 renderSavings(visibleTaken());
 showPublishedOffers();initDealsBadge();
 var requestedTab=new URLSearchParams(location.search).get('tab');
-if(requestedTab==='deals'||requestedTab==='taken')openTab(requestedTab);
+if(requestedTab==='deals')openTab('deals');
+if(requestedTab==='taken'){
+  // Older tabs can still have ?tab=taken after the user switched sections.
+  var reloading=performance.getEntriesByType?.('navigation')[0]?.type==='reload';
+  openTab(reloading?'free':'taken');
+}
 updTm();
 setInterval(function(){if(!document.hidden)updTm()},1000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)updTm()});
