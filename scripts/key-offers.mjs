@@ -31,17 +31,17 @@ export async function keyOffer(g,store,link,terms={},request=fetch){
     const steps=[newsletter?'Войди на Fanatical и подпишись на рассылку.':'Войди на Fanatical и проверь условия акции.'];
     if(steam)steps.push(terms.minimum?'Привяжи аккаунт Steam, в котором уже была покупка от $'+terms.minimum+'.':'Привяжи аккаунт Steam.');
     steps.push('Добавь игру в корзину, оформи бесплатный заказ и скопируй ключ.',last);
-    return {url,claim:{provider:'Fanatical',domain:'fanatical.com',cta:'На Fanatical',steps}};
+    return {url,claim:{provider:'Fanatical',domain:'fanatical.com',steps}};
   }
   if(arena.test(url)){
     const points=hints.match(/\b(\d{1,5})\s*ARP\b/i)?.[1];
     const cost=points?points+' ARP':'';
-    return {url,claim:{provider:'Alienware Arena',domain:'alienwarearena.com',cta:'На Alienware Arena',cost,
+    return {url,claim:{provider:'Alienware Arena',domain:'alienwarearena.com',cost,
       steps:['Войди в Alienware Arena.',cost?'Нажми Get Key и подтверди списание '+cost+' (баллов сайта).':'Проверь условия и нажми Get Key.',last]}};
   }
   // An unrecognized redirect must not look like a direct store link.
   const page=/^https:\/\/www\.gamerpower\.com\/[a-z0-9-]+\/?$/i.test(g.gamerpower_url)?g.gamerpower_url:
     slug?'https://www.gamerpower.com/'+slug:'';
-  return {url:page,claim:{provider:'GamerPower',domain:'gamerpower.com',cta:'Условия на GamerPower',indirect:true,
+  return {url:page,claim:{provider:'GamerPower',domain:'gamerpower.com',indirect:true,
     steps:['На GamerPower проверь, кто проводит акцию и какие у неё условия.','Перейди к организатору и получи ключ.',last]}};
 }

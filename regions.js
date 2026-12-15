@@ -143,7 +143,7 @@ function syncDialog(){
   const go=dialog.querySelector('footer a');
   const url=game.url||source.closest('.gc')?.querySelector('.gc-actions a')?.href;
   go.hidden=!/^https:\/\//i.test(url||'');
-  go.textContent=game.claim?game.claim.cta+' ↗':'Проверить в магазине ↗';
+  go.textContent=game.claim?'Забрать':'Проверить в магазине ↗';
   if(!go.hidden)go.href=url;else go.removeAttribute('href');
   dialog.querySelector('.region-reset').hidden=!preferred;
   fill(dialog.querySelector('input').value);

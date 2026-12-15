@@ -246,7 +246,8 @@ for(const g of games){
     assert(g.claim?.provider&&g.claim.steps.length>=2,g.slug);
     const host=new URL(g.url).hostname;
     assert(host===g.claim.domain||host.endsWith('.'+g.claim.domain),g.slug);
-    assert(html.includes('class="zd-key-steps"')&&html.includes(g.claim.cta)&&html.includes(g.claim.domain),g.slug);
+    assert(html.includes('class="zd-key-steps"')&&html.includes(g.claim.domain),g.slug);
+    assert.match(html,/<a class="zd-btn grab" [^>]+>Забрать <span/,g.slug);
   }
   if(g.steamFacts?.ram)assert(html.includes(g.steamFacts.ram+' оперативной памяти'),g.title);
   if(g.expired)assert(!html.includes('class="zd-explain zd-claim"'),g.title);

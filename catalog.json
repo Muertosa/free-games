@@ -510,7 +510,6 @@
       "claim": {
         "provider": "Alienware Arena",
         "domain": "alienwarearena.com",
-        "cta": "На Alienware Arena",
         "cost": "10 ARP",
         "steps": [
           "Войди в Alienware Arena.",
@@ -1416,7 +1415,6 @@
       "claim": {
         "provider": "Fanatical",
         "domain": "fanatical.com",
-        "cta": "На Fanatical",
         "steps": [
           "Войди на Fanatical и подпишись на рассылку.",
           "Привяжи аккаунт Steam, в котором уже была покупка от $5.",
