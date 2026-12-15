@@ -103,7 +103,6 @@ export async function collect(previous,editorial,now=Date.now()){
       row.published=old.published||row.published;
     }
     const record={...old,...row,slug,summary:row.summary||old?.summary||'',appid:row.appid||old?.appid||0,ids:[...new Set([...(old?.ids||[]),...row.ids])],missing:null};
-    if(!record.published&&!row.day&&!row.end)record.firstListed??=new Date(now).toISOString().slice(0,10);
     if(!record.summary)record.descriptionSource=record.ids.map(id=>descriptions.get(id)).find(Boolean);
     if(row.store==='Epic Games'&&old?.url?.startsWith('https://store.epicgames.com/p/')&&
        row.url.startsWith('https://www.gamerpower.com/open/')&&row.id===old.id)record.url=old.url;

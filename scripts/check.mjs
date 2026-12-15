@@ -6,7 +6,7 @@ import {publicText} from './public-site.mjs';
 import '../visibility.js';
 import assert from 'node:assert/strict';
 import {fillDescriptions,gameplay} from './descriptions.mjs';
-import {latestNews,longRunning,origin,detail,steamKeys,epicCalendar,spotlight,ratingHtml} from './templates.mjs';
+import {latestNews,hasOfferWindow,origin,detail,steamKeys,epicCalendar,spotlight,ratingHtml} from './templates.mjs';
 import {steamTrailer,updateStoreData,updateSteamArchive} from './store-data.mjs';
 import {collect} from './collect.mjs';
 import {readBackloggd,updateBackloggd} from './backloggd.mjs';
@@ -16,11 +16,14 @@ import {countries,updateRegions,steamStatus,territoryStatus,freePrice} from './r
 
 {
   const time=Date.UTC(2026,11,15),published='2026-11-15';
-  assert(!longRunning({published},time-1));
-  assert(longRunning({published},time));
-  assert(!longRunning({published,freeSince:published},time));
-  assert(!longRunning({published,day:'2027-01-02'},time));
-  assert(!longRunning({published,end:'2027-01-02T00:00Z'},time));
+  assert(!hasOfferWindow({published}));
+  assert(!hasOfferWindow({published,day:'N/A'}));
+  assert(!hasOfferWindow({published,day:'2027-02-31'}));
+  assert(!hasOfferWindow({published,end:'unknown'}));
+  assert(hasOfferWindow({published,day:'2027-01-02'}));
+  assert(hasOfferWindow({published,end:'2027-01-02T00:00Z'}));
+  assert(!hasOfferWindow({freeSince:published}));
+  assert(hasOfferWindow({source:'f2p',freeSince:published,showUntil:'2026-11-22'}));
   const game={store:'itch.io',title:'Sea Quest',url:'https://test.itch.io/sea-quest',published};
   const page=body=>inspectOffer(game,'<title>Sea Quest by Developer</title>'+body,new URL(game.url));
   const live=page('<a class="button buy_btn" href="/purchase">Download Now</a>{"actual_price":0}');
@@ -65,7 +68,11 @@ const raw=JSON.parse(read('catalog.json'));
 const policy=validate(raw.moderation||{revision:0,rules:[]});
 const hidden=testFor(policy.rules);
 const games=raw.games.filter(g=>!hidden(g)),upcoming=raw.upcoming.filter(g=>!hidden(g));
-for(const item of raw.games.filter(hidden)){
+const undated=JSON.parse(read('games/_undated.json'));
+assert(raw.games.every(hasOfferWindow));
+assert(undated.every(g=>!hasOfferWindow(g)));
+assert.equal(new Set([...raw.games,...undated].map(g=>g.slug)).size,raw.games.length+undated.length);
+for(const item of [...undated,...raw.games.filter(hidden)]){
   const stub=read('games/'+item.slug+'/index.html');
   assert(stub.includes('noindex')&&!stub.includes('data-gallery=')&&!stub.includes('class="grab"'),item.slug);
 }
@@ -75,7 +82,7 @@ assert(checkHide({title:'Different name',id:'gp-13'}));
 assert(checkHide({title:'Different name',aliases:['st-42']}));
 assert(!checkHide({title:'Test One Deluxe Edition'}));
 assert(!checkHide({title:'Test One',mystery:true}));
-const priority=g=>(g.longRunning?3:0)+(g.store==='Steam'?0:g.store==='Epic Games'?1:2);
+const priority=g=>g.store==='Steam'?0:g.store==='Epic Games'?1:2;
 const active=games.filter(g=>!g.expired).sort((a,b)=>priority(a)-priority(b)||b.worth-a.worth);
 const paths=['','games/','games/telegram/','steam/','epic-games/','steam/keys/','epic-games/calendar/',...games.map(g=>'games/'+g.slug+'/')];
 const actual=Array.from(read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]).sort();
@@ -145,6 +152,7 @@ for(const p of paths){
     assert.equal(links.length,1,'Direct Telegram channel link '+p);
   }
   assert(!html.includes('data-video=')&&!html.includes('data-shot='),'Stale separate media control '+p);
+  for(const g of undated)assert(!html.includes('/games/'+g.slug+'/'),p+' links to an undated giveaway');
   const payload=JSON.parse(html.match(/<script id="zd-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
   assert.deepEqual(JSON.parse(html.match(/<script id="zd-visibility" type="application\/json">([\s\S]*?)<\/script>/)[1]),policy);
   assert.equal((html.match(/src="\/free-games\/moderate\.js\?v=/g)||[]).length,1,p);
@@ -330,7 +338,7 @@ for(const g of games){
   }
   assert(!/Пока нет подтверждённых оценок|уточняй время в магазине|время уточняй в магазине|Описание игры появится скоро|Среднего балла пока нет/.test(html),g.title);
   if(!ratingHtml(g))assert(!html.includes('class="gc-ratings"'),g.title);
-  if(!g.expired&&!g.day&&!g.end&&!g.freeSince)assert(html.includes('Срок окончания не указан'),g.title);
+  assert(!html.includes('Срок окончания не указан'),g.title);
   if(g.reviews||g.metacritic||g.backloggd){
     assert(ratingHtml(g)&&html.includes(ratingHtml(g)),g.title+' missing ratings');
     if(!g.expired)assert(snapshot.includes(ratingHtml(g,false)));
@@ -442,6 +450,14 @@ const mock=(items,discount,broken=false,revealed=false)=>async url=>{
 };
 const fetchBefore=globalThis.fetch;
 try{
+  globalThis.fetch=mock([{...fixture,end_date:'N/A'}],20);
+  const awaiting=await collect({}, {},now);
+  const waiting=awaiting.games.find(g=>g.id==='gp-'+fixture.id);
+  assert(waiting&&!hasOfferWindow(waiting));
+  globalThis.fetch=mock([{...fixture,end_date:'2027-01-19 23:59:00'}],20);
+  const restored=(await collect(awaiting,{},now)).games.filter(g=>g.id===waiting.id);
+  assert.equal(restored.length,1);
+  assert(hasOfferWindow(restored[0])&&!restored[0].expired&&restored[0].slug===waiting.slug);
   const start=new Date(now-day).toISOString(),finish=new Date(now+day).toISOString();
   const offer={id:'a'.repeat(32),title:'Vault release',productSlug:'vault-release',offerType:'OTHERS',
     price:{totalPrice:{originalPrice:0,discountPrice:0}},categories:[{path:'freegames/vaulted'}],

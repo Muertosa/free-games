@@ -8,7 +8,7 @@ import {collect,enrichCatalog} from './collect.mjs';
 import {countries,updateRegions} from './regions.mjs';
 import '../visibility.js';
 const {origin:moderator,validate,testFor}=globalThis.ZDVisibility;
-import {longRunning,telegramPage,latestNews,spotlight,hub,detail,json,hubLinks,origin,listing,steamKeys,epicCalendar,collection,ratingHtml} from './templates.mjs';
+import {hasOfferWindow,telegramPage,latestNews,spotlight,hub,detail,json,hubLinks,origin,listing,steamKeys,epicCalendar,collection,ratingHtml} from './templates.mjs';
 
 const now=Date.now();
 const read=f=>fs.readFileSync(f,'utf8').replace(/\r\n/g,'\n');
@@ -27,6 +27,10 @@ const shared=html=>html.replace('<!--zd:account-slot-->',()=>sharedPart(accountH
 const symbols=source.match(/<svg[^>]+class="symbols"[\s\S]*?<\/svg>/)?.[0];
 if(!symbols)throw Error('Brand symbols missing');
 const old=JSON.parse(read('catalog.json'));
+// This file is tracked by the hourly job alongside the generated game pages.
+// Keep these records out of the public feed, including push and moderation restores.
+const pendingPath='games/_undated.json';
+if(fs.existsSync(pendingPath))old.games.push(...JSON.parse(read(pendingPath)));
 const refresh=process.argv.includes('--refresh');
 const data=refresh?await collect(old,JSON.parse(read('scripts/editorial.json')),now):old;
 if(refresh||process.argv.includes('--transitions')){
@@ -47,15 +51,15 @@ if(refresh||process.argv.includes('--sync-visibility')){
 }
 if(moderation.revision)data.moderation=moderation;
 const blocked=testFor(moderation.rules);
-const games=data.games.filter(g=>!blocked(g)),upcoming=data.upcoming.filter(g=>!blocked(g));
+const upcoming=data.upcoming.filter(g=>!blocked(g));
 if(!data.games.length||new Set(data.games.map(g=>g.slug)).size!==data.games.length)throw Error('Empty or duplicate catalog');
 for(const g of data.games)if(!/^[a-z0-9-]+$/.test(g.slug)||!g.title||!g.url.startsWith('https://'))throw Error('Invalid game');
-if(refresh||process.argv.includes('--regions'))await updateRegions(games,now);
+if(refresh||process.argv.includes('--regions'))await updateRegions(data.games.filter(g=>!blocked(g)),now);
+for(const g of data.games)delete g.longRunning;
+const undated=data.games.filter(g=>!hasOfferWindow(g));
+data.games=data.games.filter(hasOfferWindow);
+const games=data.games.filter(g=>!blocked(g));
 const controls='<script defer src="/free-games/regions.js?v=controls6" data-countries="'+countries.join(' ')+'"></script><script id="zd-visibility" type="application/json">'+json(moderation)+'</script><script src="/free-games/visibility.js?v=1"></script><script src="/free-games/moderate.js?v=4"></script>';
-for(const g of games){
-  if(longRunning(g,now))g.longRunning=true;
-  else delete g.longRunning;
-}
 const stamp=spotlight(games,upcoming,now);
 let root=source;
 // Only link to published articles. Catalog refreshes must work during a news outage.
@@ -125,9 +129,10 @@ ${read('scripts/privacy.html').trim()}
 `);
 out('privacy/index.html',withMove(legal,'privacy/'));
 // Replace any previous public copy, including the direct URL, without deleting source records.
-for(const g of data.games.filter(blocked))out('games/'+g.slug+'/index.html',
+for(const g of [...undated,...data.games.filter(blocked)])out('games/'+g.slug+'/index.html',
   '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=/free-games/#games"><title>Раздачи Zero Drop</title></head><body><a href="/free-games/#games">К раздачам</a></body></html>\n');
 out('catalog-revisions.json',JSON.stringify(revisions)+'\n');
+out(pendingPath,JSON.stringify(undated,null,2)+'\n');
 out('catalog.json',JSON.stringify(data,null,2)+'\n');
 out('sitemap.txt',[...pages.keys()].map(path=>origin+path).join('\n')+'\n');
 out('sitemap.xml',sitemap.join('\n')+'\n</urlset>\n');

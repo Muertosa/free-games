@@ -71,14 +71,20 @@ function listing(games){
 const navCalendar='<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4m-9 7h1m3 0h1m3 0h1m-9 3h1m3 0h1"/></svg>';
 const info=(g)=>`<a class="zd-game-link" href="${href(g)}">${esc(g.title)}</a>`;
 const storeRank=g=>g.store==='Steam'?0:g.store==='Epic Games'?1:2;
-export const longRunning=(g,now)=>!g.freeSince&&!g.end&&!g.day&&Date.parse(g.published||g.firstListed)<=now-30*86400000;
-const byStore=(a,b)=>Number(!!a.longRunning)-Number(!!b.longRunning)||storeRank(a)-storeRank(b)||b.worth-a.worth;
+// Calendar dates without a time are valid. A confirmed switch to free-to-play
+// has its own seven-day publication window, never a fictional sale deadline.
+export function hasOfferWindow(g){
+  if(g.source==='f2p')return Number.isFinite(Date.parse(g.freeSince))&&Date.parse(g.showUntil)>Date.parse(g.freeSince);
+  if(g.end)return Number.isFinite(Date.parse(g.end));
+  return /^\d{4}-\d{2}-\d{2}$/.test(g.day)&&Number.isFinite(Date.parse(g.day))&&new Date(g.day).toISOString().slice(0,10)===g.day;
+}
+const byStore=(a,b)=>storeRank(a)-storeRank(b)||b.worth-a.worth;
 function spotlight(games,upcoming,now){
   const active=games.filter(g=>!g.expired).sort(byStore);
   const ending=active.filter(g=>g.end&&Date.parse(g.end)>now).sort((a,b)=>a.end.localeCompare(b.end));
   const last=ending.filter(g=>Date.parse(g.end)-now<=86400000);
   // Rotate within the highest-priority store that has a suitable gallery.
-  const candidates=active.filter(g=>!g.longRunning&&g.video&&g.shots?.length&&(!g.end||Date.parse(g.end)>now+3600000));
+  const candidates=active.filter(g=>g.video&&g.shots?.length&&(!g.end||Date.parse(g.end)>now+3600000));
   const pool=candidates.filter(g=>storeRank(g)===storeRank(candidates[0])).sort((a,b)=>Number(!!b.end)-Number(!!a.end)||b.worth-a.worth||a.slug.localeCompare(b.slug));
   const short=pool.filter(g=>g.end).length||Math.min(pool.length,5);
   const chosen=pool[Math.floor((now+10800000)/86400000)%short]||active[0];
@@ -253,7 +259,7 @@ function currentOffers(games){
 }
 function hub(store,games,symbols,upcoming=[]){
   const entries=games.filter(g=>!store||g.store===store);
-  const active=entries.filter(g=>!g.expired).sort(store?(a,b)=>Number(!!a.longRunning)-Number(!!b.longRunning)||(a.end||a.day||'z').localeCompare(b.end||b.day||'z'):byStore);
+  const active=entries.filter(g=>!g.expired).sort(store?(a,b)=>(a.end||a.day||'z').localeCompare(b.end||b.day||'z'):byStore);
   const past=entries.filter(g=>g.expired).sort((a,b)=>(b.end||b.day||'').localeCompare(a.end||a.day||''));
   const path=store==='Steam'?'steam/':store?'epic-games/':'games/';
   let title,desc,body;
@@ -284,7 +290,7 @@ function hub(store,games,symbols,upcoming=[]){
   }else{
     title='Каталог игр на ПК и архив раздач';
     desc='Найди игру по названию, проверь, действует ли раздача, и открой её страницу со сроками, условиями и скриншотами. Завершённые акции собраны отдельно.';
-    body=`<p>Раздачи без срока окончания старше 30 дней идут в конце списка. Прошедшие акции собраны внизу. Для поиска по названию открой <a href="${base}#games">поиск игр на главной</a>.</p></div>${listing(active)}`;
+    body=`<p>Прошедшие акции собраны внизу. Для поиска по названию открой <a href="${base}#games">поиск игр на главной</a>.</p></div>${listing(active)}`;
   }
   const older=past.filter(g=>g.freeSince),ended=past.filter(g=>!g.freeSince);
   const archive=(ended.length?`<h2 class="zd-archive">Прошедшие раздачи</h2>${listing(ended)}`:'')+(older.length?`<h2 class="zd-archive">Стали бесплатными ранее</h2>${listing(older)}`:'');
