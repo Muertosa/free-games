@@ -240,6 +240,12 @@ const epic=read('epic-games/calendar/index.html');
 assert.equal((epic.match(/data-kind="start"/g)||[]).length,upcoming.filter(e=>e.store==='Epic Games').length);
 assert(steamKeys([],'').includes('Сейчас нет подтверждённых раздач ключей'));
 assert(epicCalendar([],[],'').includes('Новых анонсов пока нет'));
+const dateSample={store:'Epic Games',url:'https://store.epicgames.com/free-games',title:'Тест <&>',start:'2027-01-03T22:00:00.000Z'};
+const timed=epicCalendar([],[{...dateSample,start:'2027-01-10T00:00:00Z'},dateSample],'');
+assert(timed.includes('datetime="'+dateSample.start+'" data-reader-time>4 января, 01:00 МСК'));
+assert(timed.includes('Бесплатной станет «Тест &lt;&amp;&gt;».'));
+assert(!epicCalendar([],[],'').includes('data-reader-time'));
+assert(epicCalendar([],[{...dateSample,mystery:true}],'').includes('Название игры пока скрыто.'));
 for(const g of games){
   assert.equal(snapshot.includes('/games/'+g.slug+'/'),!g.expired,g.slug);
   assert.equal(snapshot.includes('data-zd-regions="'+g.slug+'"'),!g.expired,'Region bar '+g.slug);

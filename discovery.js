@@ -294,6 +294,21 @@ window.ZD.renderGrid=(container,html)=>{
   window.ZDRegions?.(container);
 };
 const format=t=>new Date(t).toLocaleString('ru-RU',{timeZone:'Europe/Minsk',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+' МСК';
+function localizeTimes(){
+  const nodes=document.querySelectorAll('time[data-reader-time]');
+  if(!nodes.length)return;
+  const local=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+  for(const node of nodes){
+    const instant=new Date(node.dateTime);
+    if(!Number.isFinite(+instant)||instant.getTimezoneOffset()===-180)continue;
+    const hint=document.createElement('span');
+    hint.textContent=' ('+local.format(instant)+' по твоему времени)';
+    node.removeAttribute('data-reader-time');
+    node.parentElement.after(hint);
+  }
+}
+localizeTimes();
+window.addEventListener('zd-catalog-updated',localizeTimes);
 let filter='all';
 function hide(el,value){if(el.hidden!==value)el.hidden=value}
 function refresh(){
@@ -320,6 +335,9 @@ function refresh(){
   document.querySelectorAll('[data-feature-end],[data-list-end]').forEach(el=>{
     if(Date.parse(el.dataset.featureEnd||el.dataset.listEnd)<=now)hide(el,true);
   });
+  for(const empty of document.querySelectorAll('[data-empty-list]')){
+    hide(empty,!!empty.previousElementSibling.querySelector('.zd-tile:not([hidden]):not([data-zd-omit])'));
+  }
   const detail=document.querySelector('[data-expiry]');
   if(detail&&Date.parse(detail.dataset.expiry)<=now){
     hide(detail.querySelector('.zd-ended'),false);
