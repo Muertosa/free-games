@@ -6,9 +6,10 @@ const epicHost='https://api.egdata.app';
 const title=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[®™©]/g,'').replace(/\s+/g,' ').trim();
 const epicSlug=g=>g.url?.match(/^https:\/\/store\.epicgames\.com\/(?:[\w-]+\/)?p\/([\w-]+)\/?$/)?.[1];
 
-export function steamStatus(item,now){
+export function steamStatus(item,now,permanent=false){
   if(item?.unavailable_for_country_restriction===true)return 'no';
   if(item?.success!==1||!item.visible||item.type!==0)return;
+  if(permanent)return item.is_free===true&&!item.is_free_temporarily?'yes':undefined;
   const offers=[item.best_purchase_option,...rowsOf(item.purchase_options)];
   if(offers.some(o=>o?.is_free_to_keep===true&&o.free_to_keep_ends*1000>now&&!o.bundleid&&
     (o.final_price_in_cents==='0'||o.final_price_in_cents===0)))return 'yes';
@@ -94,7 +95,7 @@ export async function updateRegions(games,now=Date.now(),feed=regionalJSON,inspe
     const request={ids:steam.map(({g})=>({appid:g.appid})),context:{language:'english',country_code:cc},data_request:{include_all_purchase_options:true}};
     const data=await read('https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json='+encodeURIComponent(JSON.stringify(request)));
     for(const item of rowsOf(data?.response?.store_items)){
-      const row=steam.find(r=>r.g.appid===item.appid),state=steamStatus(item,now);
+      const row=steam.find(r=>r.g.appid===item.appid),state=steamStatus(item,now,!!row?.g.freeSince);
       if(row&&state)row.status.set(cc,state);
     }
   });

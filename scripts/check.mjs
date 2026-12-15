@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import './check-transitions.mjs';
 import {recommended,coverOptions,curate} from './deal-quality.mjs';
 import {refreshDealMedia} from './deal-media.mjs';
 import {publicText} from './public-site.mjs';
@@ -226,7 +227,7 @@ assert.deepEqual(steamFacts({}),{modes:[],ram:undefined,disk:undefined,russian:u
 const specs=steamFacts({categories:[{id:2}],supported_languages:'English, русский',pc_requirements:{minimum:'<strong>Memory:</strong>2 GB RAM<br>Hard Drive: 5 GB'}});
 assert.deepEqual(specs,{modes:['одиночная игра'],ram:'2 ГБ',disk:'5 ГБ',russian:true});
 const snapshot=home.split('<!--zd:list-->')[1].split('<!--/zd:list-->')[0];
-for(const list of [snapshot,read('games/index.html').split('<h2 class="zd-archive">Прошедшие раздачи')[0]]){
+for(const list of [snapshot,read('games/index.html').split(/<h2 class="zd-archive">(?:Прошедшие раздачи|Стали бесплатными ранее)/)[0]]){
   assert.deepEqual(Array.from(list.matchAll(/class="zd-tile-media" data-gallery="([^"]+)"/g),m=>m[1]),active.map(g=>g.slug));
 }
 const offers=['Other','Epic Games','Steam'].map((store,i)=>({store,slug:'test-'+i,worth:99-i,video:'trailer',shots:[{}]}));
@@ -295,7 +296,12 @@ for(const g of games){
     assert(!ratingHtml(g,false).includes('<a '),'Nested link inside a tile');
   }
   assert.equal(html.includes('class="zd-btn grab"'),!g.expired,g.title);
-  if(g.expired)assert(html.includes('Раздача завершена.'));
+  if(g.freeSince){
+    assert(html.includes('Стала бесплатной навсегда')&&!html.includes('Раздача завершена.'));
+    assert.equal(Date.parse(g.showUntil)-Date.parse(g.freeSince),7*86400000);
+    assert(!g.end&&!g.day&&!g.worth&&!g.keys);
+    if(g.expired)assert(html.includes('Открыть Steam'));
+  }else if(g.expired)assert(html.includes('Раздача завершена.'));
   assert(read('games/index.html').includes('/games/'+g.slug+'/'));
 }
 assert.equal((home.match(/data-kind="start"/g)||[]).length,upcoming.length);

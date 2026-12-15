@@ -100,6 +100,8 @@ export async function collect(previous,editorial,now=Date.now()){
       row.published=old.published||row.published;
     }
     const record={...old,...row,slug,summary:row.summary||old?.summary||'',appid:row.appid||old?.appid||0,ids:[...new Set([...(old?.ids||[]),...row.ids])],missing:null};
+    delete record.freeSince;
+    delete record.showUntil;
     if(row.source!=='gp')delete record.keys;
     if(!record.keys)delete record.claim;
     // A verified app ID can arrive after an unsuccessful title search.

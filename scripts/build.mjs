@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {withMove} from './public-site.mjs';
 import {dirname} from 'node:path';
-import {collect} from './collect.mjs';
+import {syncTransitions,expireTransitions} from './transitions.mjs';
+import {collect,enrichCatalog} from './collect.mjs';
 import {countries,updateRegions} from './regions.mjs';
 import '../visibility.js';
 const {origin:moderator,validate,testFor}=globalThis.ZDVisibility;
@@ -27,6 +28,11 @@ if(!symbols)throw Error('Brand symbols missing');
 const old=JSON.parse(read('catalog.json'));
 const refresh=process.argv.includes('--refresh');
 const data=refresh?await collect(old,JSON.parse(read('scripts/editorial.json')),now):old;
+if(refresh||process.argv.includes('--transitions')){
+  const added=await syncTransitions(data,old,JSON.parse(read('deals.json')),now);
+  if(added.length)await enrichCatalog(added,now);
+}
+expireTransitions(data.games,now);
 // Keep the source records for restores. Only public pages and notifications are filtered.
 let moderation=validate(old.moderation||{revision:0,rules:[]});
 if(refresh||process.argv.includes('--sync-visibility')){
