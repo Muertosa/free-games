@@ -1573,29 +1573,6 @@
       "cover": ""
     }
   ],
-  "moderation": {
-    "revision": 9,
-    "rules": [
-      {
-        "key": "dwarvenrealms",
-        "ids": [
-          "gp-3716"
-        ]
-      },
-      {
-        "key": "pinlodymidnightgold",
-        "ids": [
-          "gp-3877"
-        ]
-      },
-      {
-        "key": "wonderingheart",
-        "ids": [
-          "gp-3876"
-        ]
-      }
-    ]
-  },
   "steamPaid": {
     "3170": "2026-12-15",
     "4520": "2026-12-15",
@@ -1728,5 +1705,28 @@
     "2221490": "2026-12-15",
     "2478970": "2026-12-15",
     "2825110": "2026-12-15"
+  },
+  "moderation": {
+    "revision": 9,
+    "rules": [
+      {
+        "key": "dwarvenrealms",
+        "ids": [
+          "gp-3716"
+        ]
+      },
+      {
+        "key": "pinlodymidnightgold",
+        "ids": [
+          "gp-3877"
+        ]
+      },
+      {
+        "key": "wonderingheart",
+        "ids": [
+          "gp-3876"
+        ]
+      }
+    ]
   }
 }
