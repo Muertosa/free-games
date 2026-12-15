@@ -59,14 +59,14 @@
       "posPct": 74,
       "criticChecked": "2026-12-10",
       "releaseYear": 2019,
-      "ratingsChecked": "2026-12-14",
+      "ratingsChecked": "2026-12-15",
       "backloggd": {
         "id": 125397,
         "slug": "best-plumber",
         "score": null,
         "votes": 2
       },
-      "backloggdChecked": "2026-12-14",
+      "backloggdChecked": "2026-12-15",
       "regions": {
         "campaign": "v2|gp-3328|1166580|2026-09-25|||IndieGala|https://www.gamerpower.com/open/best-plumber-pc-giveaway",
         "checked": 1797286684985,
@@ -130,18 +130,18 @@
         "disk": "5 МБ",
         "russian": true
       },
-      "reviews": 984,
+      "reviews": 982,
       "posPct": 74,
       "criticChecked": "2026-12-10",
       "releaseYear": 2021,
-      "ratingsChecked": "2026-12-14",
+      "ratingsChecked": "2026-12-15",
       "backloggd": {
         "id": 150804,
         "slug": "last-room",
         "score": null,
         "votes": 4
       },
-      "backloggdChecked": "2026-12-14",
+      "backloggdChecked": "2026-12-15",
       "regions": {
         "campaign": "v2|gp-3331|1334010|2026-10-19|||IndieGala|https://www.gamerpower.com/open/last-room-pc-giveaway",
         "checked": 1797286684985,
@@ -206,7 +206,7 @@
         "disk": "100 МБ",
         "russian": true
       },
-      "reviews": 2212,
+      "reviews": 2211,
       "posPct": 85,
       "criticChecked": "2026-12-10",
       "releaseYear": 2023,
@@ -216,8 +216,8 @@
         "score": 2.2,
         "votes": 69
       },
-      "ratingsChecked": "2026-12-14",
-      "backloggdChecked": "2026-12-14",
+      "ratingsChecked": "2026-12-15",
+      "backloggdChecked": "2026-12-15",
       "regions": {
         "campaign": "v2|gp-3324|1262060|2026-09-02|||IndieGala|https://www.gamerpower.com/open/battle-ram-pc-giveaway",
         "checked": 1797286684985,
@@ -284,7 +284,7 @@
         "disk": "15 ГБ",
         "russian": true
       },
-      "reviews": 2003,
+      "reviews": 2004,
       "posPct": 95,
       "criticChecked": "2026-12-10",
       "releaseYear": 2022,
@@ -294,8 +294,8 @@
         "score": 3.4,
         "votes": 411
       },
-      "ratingsChecked": "2026-12-14",
-      "backloggdChecked": "2026-12-14",
+      "ratingsChecked": "2026-12-15",
+      "backloggdChecked": "2026-12-15",
       "regions": {
         "campaign": "v2|gp-3446|1546400|2026-01-01|||STOVE|https://www.gamerpower.com/open/gigabash-pc-giveaway",
         "checked": 1797286684985,
@@ -505,8 +505,8 @@
         "score": 2.7,
         "votes": 38
       },
-      "ratingsChecked": "2026-12-14",
-      "backloggdChecked": "2026-12-14"
+      "ratingsChecked": "2026-12-15",
+      "backloggdChecked": "2026-12-15"
     },
     {
       "title": "Julai",
@@ -665,8 +665,8 @@
       "posPct": 100,
       "criticChecked": "2026-12-10",
       "releaseYear": 2026,
-      "ratingsChecked": "2026-12-14",
-      "backloggdChecked": "2026-12-14",
+      "ratingsChecked": "2026-12-15",
+      "backloggdChecked": "2026-12-15",
       "regions": {
         "campaign": "v2|gp-3861|5057050|2026-11-27|2026-12-31||itch.io|https://www.gamerpower.com/open/rulebound-itch-io-giveaway",
         "checked": 1797286684985,
@@ -733,8 +733,8 @@
       "posPct": 66,
       "criticChecked": "2026-12-10",
       "releaseYear": 2021,
-      "ratingsChecked": "2026-12-14",
-      "backloggdChecked": "2026-12-14",
+      "ratingsChecked": "2026-12-15",
+      "backloggdChecked": "2026-12-15",
       "regions": {
         "campaign": "v2|gp-3340|1341620|2026-10-26|||IndieGala|https://www.gamerpower.com/open/ancient-evil-pc-giveaway",
         "checked": 1797286684985,
@@ -786,7 +786,7 @@
         "Инди"
       ],
       "developer": "Fasu Studio",
-      "checked": "2026-12-14",
+      "checked": "2026-12-15",
       "steamFacts": {
         "modes": [
           "одиночная игра"
@@ -798,14 +798,14 @@
       "posPct": 68,
       "criticChecked": "2026-12-10",
       "releaseYear": 2022,
-      "ratingsChecked": "2026-12-14",
+      "ratingsChecked": "2026-12-15",
       "backloggd": {
         "id": 226038,
         "slug": "my-darkest-witch",
         "score": null,
         "votes": 1
       },
-      "backloggdChecked": "2026-12-14",
+      "backloggdChecked": "2026-12-15",
       "regions": {
         "campaign": "v2|gp-3346|2207120|2026-10-30|||IndieGala|https://www.gamerpower.com/open/my-darkest-witch-pc-giveaway",
         "checked": 1797286684985,
@@ -834,7 +834,7 @@
       "slug": "wondering-heart",
       "missing": null,
       "expired": false,
-      "checked": "2026-12-14",
+      "checked": "2026-12-15",
       "shots": [
         {
           "image": "https://cdn1.epicgames.com/spt-assets/4b4d027289464943a73640029c3a2423/wondering-heart-1jvo9.jpg",
@@ -853,10 +853,10 @@
           "thumb": "https://cdn1.epicgames.com/spt-assets/4b4d027289464943a73640029c3a2423/wondering-heart-1g0iv.png?h=338&w=600&resize=1"
         }
       ],
-      "epicChecked": "2026-12-14",
+      "epicChecked": "2026-12-15",
       "developer": "Amber Circuit",
       "releaseYear": 2026,
-      "backloggdChecked": "2026-12-14",
+      "backloggdChecked": "2026-12-15",
       "regions": {
         "campaign": "gp-3876||2026-12-09|2027-01-09T01:27:00.000Z|wondering-heart-411758",
         "checked": 1796941820329,
@@ -892,7 +892,7 @@
       "slug": "pinlody-midnight-gold",
       "missing": null,
       "expired": false,
-      "checked": "2026-12-14",
+      "checked": "2026-12-15",
       "shots": [
         {
           "image": "https://cdn1.epicgames.com/spt-assets/9659ffacb4dd49aa8b8a3c53be68a6fc/pinlody-midnight-gold-16u2o.jpg",
@@ -911,10 +911,10 @@
           "thumb": "https://cdn1.epicgames.com/spt-assets/9659ffacb4dd49aa8b8a3c53be68a6fc/pinlody-16n8q.jpg?h=338&w=600&resize=1"
         }
       ],
-      "epicChecked": "2026-12-14",
+      "epicChecked": "2026-12-15",
       "developer": "Amber Circuit",
       "releaseYear": 2026,
-      "backloggdChecked": "2026-12-14",
+      "backloggdChecked": "2026-12-15",
       "regions": {
         "campaign": "gp-3877||2026-12-09|2027-01-09T01:28:00.000Z|pinlody-midnight-gold-0befd9",
         "checked": 1796941820329,
@@ -972,7 +972,7 @@
         "Казуальные игры"
       ],
       "developer": "PixelLeap Games",
-      "checked": "2026-12-14",
+      "checked": "2026-12-15",
       "steamFacts": {
         "modes": [
           "одиночная игра"
@@ -985,8 +985,8 @@
       "posPct": 73,
       "criticChecked": "2026-12-10",
       "releaseYear": 2020,
-      "ratingsChecked": "2026-12-14",
-      "backloggdChecked": "2026-12-14",
+      "ratingsChecked": "2026-12-15",
+      "backloggdChecked": "2026-12-15",
       "regions": {
         "campaign": "v2|gp-3316|1495670|2026-08-26|||IndieGala|https://www.gamerpower.com/open/leaper-pc-giveaway",
         "checked": 1797286684985,
@@ -1015,7 +1015,7 @@
       "slug": "ttpk",
       "missing": null,
       "expired": false,
-      "checked": "2026-12-14",
+      "checked": "2026-12-15",
       "shots": [
         {
           "image": "https://d2x8kymwjom7h7.cloudfront.net/live/application_no/SGS0104044/studio/Screenshot1_ts_1796134976818.png",
@@ -1101,14 +1101,14 @@
       "posPct": 80,
       "criticChecked": "2026-12-10",
       "releaseYear": 2023,
-      "ratingsChecked": "2026-12-14",
+      "ratingsChecked": "2026-12-15",
       "backloggd": {
         "id": 238546,
         "slug": "dual-chroma-academy-carols",
         "score": 2.9,
         "votes": 7
       },
-      "backloggdChecked": "2026-12-14",
+      "backloggdChecked": "2026-12-15",
       "regions": {
         "campaign": "v2|gp-2204|2299730|2023-01-17|||itch.io|https://www.gamerpower.com/open/dual-chroma-academy-carols-itch-io-giveaway",
         "checked": 1797257882592,
@@ -1176,8 +1176,8 @@
       "posPct": 91,
       "criticChecked": "2026-12-10",
       "releaseYear": 2021,
-      "ratingsChecked": "2026-12-14",
-      "backloggdChecked": "2026-12-14",
+      "ratingsChecked": "2026-12-15",
+      "backloggdChecked": "2026-12-15",
       "regions": {
         "campaign": "v2|gp-3334|1848150|2026-11-27|||IndieGala|https://www.gamerpower.com/open/mysterious-house-pc-giveaway",
         "checked": 1797286684985,
@@ -1255,8 +1255,8 @@
         "score": 1.6,
         "votes": 555
       },
-      "ratingsChecked": "2026-12-14",
-      "backloggdChecked": "2026-12-14",
+      "ratingsChecked": "2026-12-15",
+      "backloggdChecked": "2026-12-15",
       "regions": {
         "campaign": "v2|gp-3879|2853730|2026-12-10|2026-12-17T16:00:00.000Z|skull-and-bones--deluxe-edition|Epic Games|https://store.epicgames.com/p/skull-and-bones--deluxe-edition",
         "checked": 1797286684985,
@@ -1349,15 +1349,15 @@
       "releaseYear": 2017,
       "reviews": 37,
       "posPct": 86,
-      "ratingsChecked": "2026-12-14",
+      "ratingsChecked": "2026-12-15",
       "criticChecked": "2026-12-11",
       "backloggd": {
         "id": 36978,
         "slug": "will-glow-the-wisp",
         "score": 1.8,
-        "votes": 89
+        "votes": 90
       },
-      "backloggdChecked": "2026-12-14",
+      "backloggdChecked": "2026-12-15",
       "steamFacts": {
         "modes": [
           "одиночная игра",
@@ -1401,7 +1401,29 @@
       "slug": "letter-quest-grimms-journey-remastered-steam",
       "missing": null,
       "expired": false,
-      "checked": "2026-12-14"
+      "checked": "2026-12-15"
+    },
+    {
+      "title": "Bunnyhop",
+      "store": "Epic Games",
+      "id": "gp-3886",
+      "source": "gp",
+      "worth": 4.99,
+      "end": null,
+      "day": "2026-12-31",
+      "appid": 0,
+      "summary": "",
+      "url": "https://www.gamerpower.com/open/bunnyhop-epic-games-giveaway",
+      "cover": "https://www.gamerpower.com/offers/1b/6b207153c5fa5.jpg",
+      "keys": false,
+      "published": "2026-12-14",
+      "ids": [
+        "gp-3886"
+      ],
+      "slug": "bunnyhop",
+      "missing": null,
+      "expired": false,
+      "checked": "2026-12-15"
     }
   ],
   "upcoming": [
