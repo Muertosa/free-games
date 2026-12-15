@@ -112,9 +112,6 @@ body.light .search-box{background:#fff;border-color:#d1d5db}
 @media(hover:hover){.library button:not(:disabled):hover{background:var(--gold);color:var(--ink)}}
 @media(max-width:540px){.library{padding-inline:0}.library-actions,.library button{width:100%}.library-copy{flex-basis:100%}}
 .saved-savings{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem 1.5rem;padding:1.2rem clamp(1rem,2vw,1.6rem);margin-bottom:1.4rem;border-radius:1rem;background:var(--card)}
-#transfer-claimed{border:0;background:none;color:var(--accent2);font:560 .91rem/1.35 Golos,Arial,sans-serif;padding:.65rem 0;min-height:44px;margin-bottom:-.55rem;text-align:left}
-#transfer-claimed:disabled{opacity:.6}
-@media(hover:hover){#transfer-claimed:hover{text-decoration:underline;text-underline-offset:.2em}}
 .saved-savings h2{font:700 clamp(1.12rem,1.6vw,1.35rem)/1.2 Golos,Arial,sans-serif;letter-spacing:-.025em}
 .saved-savings p{text-wrap:balance;margin-top:.3rem;color:var(--text2);font-size:.93rem;line-height:1.4}
 .saved-savings strong{max-width:100%;overflow-wrap:anywhere;font:700 clamp(2rem,3.6vw,3.25rem)/1.1 Golos,Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.04em;color:var(--accent2)}
@@ -361,7 +358,6 @@ body.light #dealSort{color-scheme:light}
   85%{opacity:0;transform:translate(7px,-21px)}
 }
 .showcase .dragon .intro{margin-bottom:0}
-.money-recover{display:block;background:none;border:0;color:var(--gold);padding:.65rem 0 0;font:550 .96rem Golos,Arial,sans-serif;text-decoration:underline;text-underline-offset:.2em}
 @media(min-width:2001px){.showcase .dragon-frame{mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent)}}
 @media(max-width:1050px) and (min-width:761px){
   .showcase{padding-top:7.5rem;min-height:480px}
@@ -514,7 +510,7 @@ body.light :is(.tease-icon,.zd-mystery){background-image:url(art/mimic-gold.webp
 }
 
 body.light .top.frame,body.light .home-money{color:var(--text)}
-body.light .top .brand svg,body.light .showcase .poster em,body.light .showcase :is(.money-title svg,.money-bookmark svg,.money-recover){color:#ae4509}
+body.light .top .brand svg,body.light .showcase .poster em,body.light .showcase :is(.money-title svg,.money-bookmark svg){color:#ae4509}
 body.light .showcase .intro,body.light #money-price{color:#344057}
 body.light .money-amount,body.light .money-amount .cur{color:#a44008}
 body.light .money-amount .number{background:none;color:inherit}
@@ -703,7 +699,6 @@ html.theme-reveal::view-transition-new(root){animation:none;mix-blend-mode:norma
         </div>
         <p class="poster">Ценник<br><em>сгорел</em></p>
         <p class="intro">Забирай игры бесплатно в Steam и Epic Games Store. О новых раздачах сообщим в Telegram.</p>
-        <button id="home-transfer" class="money-recover" type="button" hidden>Перенести игры со старого сайта</button>
       </div>
     </div>
     <div class="frame actions">
@@ -744,7 +739,7 @@ html.theme-reveal::view-transition-new(root){animation:none;mix-blend-mode:norma
   </div>
   <div id="secF">
     <div class="saved-savings" id="saved-savings" role="status" aria-atomic="true" hidden>
-      <div><h2>Всего сэкономлено</h2><p id="savings-note"></p><button id="transfer-claimed" type="button" hidden>Перенести игры со старого сайта</button></div>
+      <div><h2>Всего сэкономлено</h2><p id="savings-note"></p></div>
       <strong id="savings-amount"></strong>
     </div>
     <section class="library" id="library-box" aria-labelledby="library-title" hidden>
@@ -1249,8 +1244,6 @@ const homeCounter=(()=>{
       count===priced?'По ценам до раздачи':'Учтены цены '+priced+' из '+count;
     box.hidden=!count;
     scene.classList.toggle('has-savings',!!count);
-    // The original address redirects to the new site. Other visitors can import under «Забрано».
-    homeTransfer.hidden=!!count||transferButton.hidden||!document.referrer.startsWith('https://muertosa.github.io/');
     if(!count){
       previous=latest=null;
       amount.replaceChildren();
@@ -2075,44 +2068,6 @@ $('clearDeals').onclick=()=>{
   restoreDeals({deals:dealDefaults});
   editDeals();
 };
-// Transfer only on a user click, between the two exact origins. No URL payload or server storage.
-const transferButton=$('transfer-claimed');
-const homeTransfer=$('home-transfer');
-homeTransfer.addEventListener('click',()=>transferButton.click());
-if(location.origin==='https://zerodrop.download'){
-  transferButton.hidden=false;
-  transferButton.addEventListener('click',function(){
-    const previous='https://muertosa.github.io';
-    const popup=window.open(new URL('free-games/transfer.html',previous),'_blank','popup,width=480,height=240');
-    if(!popup){toast('Разреши всплывающее окно для переноса игр','info');return}
-    transferButton.disabled=homeTransfer.disabled=true;
-    const timeout=setTimeout(()=>finish('Не удалось открыть прежний сайт'),20000);
-    function finish(message){
-      clearTimeout(timeout);
-      window.removeEventListener('message',receive);
-      if(!popup.closed)popup.close();
-      transferButton.disabled=homeTransfer.disabled=false;
-      toast(message,'info');
-    }
-    function receive(event){
-      if(event.source!==popup||event.origin!==previous)return;
-      if(event.data==='zd-claimed-ready'){popup.postMessage('zd-request-claimed',previous);return}
-      if(event.data?.type!=='zd-claimed')return;
-      if(!Array.isArray(event.data.games)){finish('Не удалось прочитать прежние отметки');return}
-      const before=visibleTaken().length;
-      for(const item of event.data.games){
-        if(typeof item?.id!=='string'||isTk(item.id))continue;
-        const game=savedGame(item.id,item);
-        if(game)taken[item.id]=game;
-      }
-      if(!saveTk()){loadTk();finish('Браузер не смог сохранить отметки');return}
-      updC();renF();
-      const added=visibleTaken().length-before;
-      finish(added?'Перенесено игр — '+added:event.data.games.length?'Эти игры уже в списке':'В этом браузере прежних отметок нет');
-    }
-    window.addEventListener('message',receive);
-  });
-}
 $('dLM').addEventListener('click',fetchDealsMore);
 const backTop=$('scrollBtn'),touchScreen=matchMedia('(max-width:760px),(pointer:coarse)');
 let backTimer;

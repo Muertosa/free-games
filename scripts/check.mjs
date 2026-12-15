@@ -197,9 +197,10 @@ const homeHero=home.slice(home.indexOf('id="home"'),home.indexOf('<!--zd:feature
 assert.match(homeHero,/<a class="primary"[^>]+data-channel-link/);
 assert.match(homeHero,/<a class="secondary"[^>]+data-jump="free">Смотреть игры/);
 assert(!homeHero.includes('Открыть коллекцию')&&!homeHero.includes('Войти через Telegram'));
-for(const id of ['home-money','home-amount','home-money-label','home-transfer','savings-amount']){
+for(const id of ['home-money','home-amount','home-money-label','savings-note','savings-amount','library-box','library-title']){
   assert.equal(home.split('id="'+id+'"').length,2,'Missing or duplicate savings element '+id);
 }
+assert.doesNotMatch(home,/home-transfer|transfer-claimed|zd-request-claimed|Перенести игры со старого сайта/);
 assert.match(home, /id="home-money"[\s\S]*?class="money-link" href="#games" data-jump="taken"/);
 assert.match(home, /function renderSavings\(games\)\{[^]*?homeCounter\(games,cents,priced,noun,amount\)/);
 assert(!/data-remind|t\.me\/share\/url|BEGIN:VCALENDAR|\.ics\b/.test(read('discovery.js')));
