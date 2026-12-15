@@ -6,7 +6,7 @@ import {collect} from './collect.mjs';
 import {countries,updateRegions} from './regions.mjs';
 import '../visibility.js';
 const {origin:moderator,validate,testFor}=globalThis.ZDVisibility;
-import {spotlight,hub,detail,json,hubLinks,origin,listing,steamKeys,epicCalendar,collection,ratingHtml} from './templates.mjs';
+import {telegramPage,latestNews,spotlight,hub,detail,json,hubLinks,origin,listing,steamKeys,epicCalendar,collection,ratingHtml} from './templates.mjs';
 
 const now=Date.now();
 const read=f=>fs.readFileSync(f,'utf8').replace(/\r\n/g,'\n');
@@ -46,12 +46,23 @@ if(refresh||process.argv.includes('--regions'))await updateRegions(games,now);
 const controls='<script defer src="/free-games/regions.js?v=controls6" data-countries="'+countries.join(' ')+'"></script><script id="zd-visibility" type="application/json">'+json(moderation)+'</script><script src="/free-games/visibility.js?v=1"></script><script src="/free-games/moderate.js?v=4"></script>';
 const stamp=spotlight(games,upcoming,now);
 let root=source;
+// Only link to published articles. Catalog refreshes must work during a news outage.
+if(refresh||process.argv.includes('--headlines')){
+  try{
+    const response=await fetch(origin+'news/',{redirect:'error',signal:AbortSignal.timeout(9000)});
+    if(!response.ok)throw Error('HTTP '+response.status);
+    const headlines=latestNews(await response.text());
+    root=root.replace(/<!--zd:headlines-->[\s\S]*?<!--\/zd:headlines-->/,()=>'<!--zd:headlines-->'+headlines+'<!--/zd:headlines-->');
+  }catch(e){console.warn('Keeping previous headlines:',e.message)}
+}
 for(const [k,content] of Object.entries({collection:`<script type="application/ld+json">${json({'@context':'https://schema.org',...collection(stamp.data.games,origin,'Раздачи игр на ПК сегодня')})}</script>`,list:listing(stamp.data.games),feature:`<div class="frame zd-discover" id="today">${stamp.featured}</div>`,calendar:`<div class="frame zd-discover">${stamp.calendar}${hubLinks}</div>`,payload:`<script id="zd-data" type="application/json">${json(stamp.data)}</script><script src="discovery.js?v=dealmedia1"></script><script data-zd-code>${ratingHtml.toString()}</script>`})){
   const block=new RegExp('<!--zd:'+k+'-->[\\s\\S]*?<!--/zd:'+k+'-->');
   if(!block.test(root))throw Error('Missing slot '+k);
   root=root.replace(block,()=>`<!--zd:${k}-->\n${content}\n<!--/zd:${k}-->`);
 }
 const pages=new Map([['',root],['steam/',hub('Steam',games,symbols)],['epic-games/',hub('Epic Games',games,symbols,upcoming)],['games/',hub('',games,symbols)]]);
+if(data.games.some(g=>g.slug==='telegram'))throw Error('Reserved channel path');
+pages.set('games/telegram/',telegramPage(symbols));
 pages.set('steam/keys/',steamKeys(games,symbols));
 pages.set('epic-games/calendar/',epicCalendar(games,upcoming,symbols));
 for(const g of games)pages.set('games/'+g.slug+'/',detail(g,symbols,games));

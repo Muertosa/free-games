@@ -90,7 +90,7 @@ export async function collect(previous,editorial,now=Date.now()){
     let slug=old?.slug;
     if(!slug){
       slug=row.title.normalize('NFKD').toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,85)||'game';
-      if(seen.has(slug)||slug==='game')slug+='-'+row.id.replace(/[^a-z0-9-]/gi,'');
+      if(seen.has(slug)||slug==='game'||slug==='telegram')slug+='-'+row.id.replace(/[^a-z0-9-]/gi,'');
       seen.add(slug);
     }
     if(!row.end&&old?.end&&((!row.day&&old.published===row.published)||row.day===old.day||row.day===old.end.slice(0,10)))row.end=old.end;

@@ -57,7 +57,8 @@ export function ratingHtml(game,linkSource=true,showEmpty=false){
 
 const mediaOf=({slug,title,video,videoAudio,poster,cover,appid,shots,regions,store,end,day,url,keys,claim})=>({slug,title,video,videoAudio,poster,cover,appid,shots,regions,store,end,day,url,keys,claim});
 const regionSlot=g=>g.expired?'':'<div data-zd-regions="'+esc(g.slug)+'"></div>';
-const channel='<a class="zd-btn zd-channel" href="https://t.me/+eai5H1pXvK44YmJi" data-channel-link target="_blank" rel="noopener noreferrer" aria-label="Раздачи в Telegram — канал Zero Drop"><i class="tg-plane" aria-hidden="true"></i>Раздачи в Telegram</a>';
+const channelButton=label=>'<a class="zd-btn zd-channel" href="https://t.me/+eai5H1pXvK44YmJi" data-channel-link target="_blank" rel="noopener noreferrer" aria-label="'+label+' — канал Zero Drop"><i class="tg-plane" aria-hidden="true"></i>'+label+'</a>';
+const channel=channelButton('Раздачи в Telegram');
 const placeName=g=>g.claim?g.claim.provider+' · ключ для '+g.store+(g.claim.cost?' · '+g.claim.cost:''):g.store;
 const link=(g,label='Забрать игру')=>`<a class="zd-btn grab" href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">${g.keys?'Забрать':label} <span aria-hidden="true">↗</span></a>`;
 const hubLinks=`<div class="zd-hubs"><a href="${base}steam/">Раздачи Steam</a><a href="${base}steam/keys/">Ключи Steam</a><a href="${base}epic-games/">Раздачи Epic Games</a><a href="${base}epic-games/calendar/">Расписание Epic Games</a><a href="${base}games/">Все игры и архив</a></div>`;
@@ -198,6 +199,33 @@ function detail(g,symbols,games=[]){
     ${gameHelp(g)}${relatedGames(g,games)}`;
   return page({title,desc,path:'games/'+g.slug+'/',html,photo:g.poster||g.cover,game:g,symbols,schema:{mainEntity:{'@type':'VideoGame',name:g.title,gamePlatform:'PC',image:g.poster||g.cover,genre:g.genre,description:g.summary||undefined}}});
 }
+function telegramPage(symbols){
+  const title='Раздачи игр в Telegram';
+  const desc='Telegram-канал Zero Drop о бесплатных раздачах игр Steam и Epic Games на ПК. Сроки акций, ключи для Steam и отдельные отметки о бесплатных выходных.';
+  const html=`<div class="zd-heading"><h1>${title}</h1>
+    <p>В канале <strong>@ZeroDropGames</strong> мы пишем, какие платные игры для ПК можно забрать бесплатно в Steam и Epic Games Store. В каждом объявлении ищи срок акции и ссылку на игру.</p></div>
+    <div class="feature-actions">${channelButton('Открыть канал')}</div>
+    <section class="zd-explain"><h2>Что останется в библиотеке?</h2>
+    <p><strong>Раздача навсегда.</strong> Добавь игру на аккаунт до конца акции. Установить её можно позже.</p>
+    <p><strong>Ключ Steam.</strong> Код выдаёт организатор акции. На странице игры мы указываем, где его получить и как активировать. Ключи могут закончиться раньше срока.</p>
+    <p><strong>Бесплатные выходные.</strong> Мы отдельно отмечаем временный доступ. После окончания акции для продолжения игры понадобится покупка.</p>
+    </section><section class="zd-explain"><h2>Как не пропустить следующую раздачу?</h2>
+    <p>Открой канал, подпишись и включи уведомления. Вход на сайт для этого не нужен. Если хочешь посмотреть даты заранее, открой <a href="${base}epic-games/calendar/">календарь Epic Games</a>.</p>
+    <p><a href="${base}#games">Что можно забрать сегодня →</a></p></section>`;
+  return page({title,desc,html,symbols,path:'games/telegram/',schema:{about:{'@type':'Organization','@id':origin+'#publisher',name:'Zero Drop',url:origin,sameAs:'https://t.me/ZeroDropGames'}}});
+}
+
+function latestNews(feed){
+  const links=new Map();
+  for(const [,path,title] of feed.matchAll(/<li><a href="(\/news\/[a-z0-9-]{1,61}-[a-f0-9]{12}\/)">([^<]{1,480})<\/a>/g)){
+    links.set(path,title.replace(/&(?:amp|lt|gt|quot|#39);/g,m=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&#39;':"'"}[m])));
+    if(links.size===3)break;
+  }
+  if(!links.size)return '';
+  return `<section class="frame zd-more"><div class="zd-row"><h2>Новости игр</h2><a class="jump-date" href="${origin}news/">Все новости →</a></div>
+    <ul>${[...links].map(([path,title])=>`<li><a href="${origin}${path.slice(1)}">${esc(title)}</a></li>`).join('')}</ul></section>`;
+}
+
 function hub(store,games,symbols,upcoming=[]){
   const entries=games.filter(g=>!store||g.store===store);
   const active=entries.filter(g=>!g.expired).sort(store?(a,b)=>(a.end||a.day||'z').localeCompare(b.end||b.day||'z'):byStore);
@@ -208,9 +236,8 @@ function hub(store,games,symbols,upcoming=[]){
     title='Бесплатные игры в Steam — раздачи сегодня';
     desc='Какие игры сейчас раздают в Steam? Забери игру прямо в библиотеку или получи ключ у организатора. Условия, сроки акций и активация.';
     const direct=active.filter(g=>!g.keys),keys=active.filter(g=>g.keys);
-    body=`<p>Здесь собраны платные игры, которые временно можно получить бесплатно. Сначала идут акции самого Steam, затем предложения от организаторов с ключами.</p></div>
-    <h2 class="zd-archive">Что можно забрать в Steam без ключа</h2>
-    ${direct.length?listing(direct):'<p class="zd-muted">Сейчас нет подтверждённых акций с прямым добавлением игры в библиотеку.</p>'}
+    body=`<p>${direct.length?'Выбери игру и добавь её на аккаунт в Steam до конца акции.':'Сейчас в Steam нет подтверждённых раздач с прямым добавлением в библиотеку.'} ${keys.length?'Ключи для Steam выдают сторонние площадки. На странице каждой игры указаны организатор и порядок получения.':'Новые предложения появятся здесь после проверки.'}</p></div>
+    ${direct.length?'<h2 class="zd-archive">Что можно забрать в Steam без ключа</h2>'+listing(direct):''}
     <h2 class="zd-archive">Раздачи ключей Steam</h2>
     ${keys.length?listing(keys):'<p class="zd-muted">Раздач с доступными ключами пока нет.</p>'}
     <section class="zd-explain"><h2>Останется ли игра в библиотеке?</h2>
@@ -224,8 +251,8 @@ function hub(store,games,symbols,upcoming=[]){
     desc='Что сейчас раздают в Epic Games Store на ПК и до какого числа можно забрать игры. Следующая бесплатная игра, даты и время по Москве.';
     const next=upcoming.find(e=>e.store==='Epic Games');
     const teaser=next?`<p data-zd-title="${esc(next.title)}" data-deadline="${esc(next.start)}">${next.mystery?'Epic пока не раскрыла название игры. Начало раздачи':esc(next.title)+' можно будет забрать'} ${esc(when(next.start))} МСК.</p>`:'';
-    body=`<p>Выбери игру, чтобы посмотреть условия и срок получения. У каждой акции свой таймер. Если указан только день, проверь точное время в магазине.</p></div>
-    ${listing(active)}
+    body=`<p>Открой игру, проверь доступность в своей стране и нажми «Получить» в Epic Games Store. Перед подтверждением заказа проверь, что итоговая сумма равна нулю.</p></div>
+    <h2 class="zd-archive">Что можно забрать сейчас</h2>${listing(active)}
     <section class="zd-explain"><h2>Что раздадут в Epic Games дальше?</h2>${teaser}
     <p>В <a href="${base}epic-games/calendar/">календаре раздач Epic Games</a> собраны анонсы магазина. Если название игры пока скрыто, в календаре уже можно посмотреть дату и время начала акции.</p>
     <h2>Где найти игру после получения?</h2><p>Оформи заказ с нулевой суммой и открой библиотеку в Epic Games Launcher. Если игра не появилась, сверь аккаунт с адресом в чеке и открой <a href="https://www.epicgames.com/account/transactions" rel="noopener" target="_blank">историю транзакций Epic Games</a>. Скачивание можно отложить.</p></section>`;
@@ -235,7 +262,8 @@ function hub(store,games,symbols,upcoming=[]){
     body=`<p>Сначала идут раздачи Steam, затем Epic Games и других магазинов. Прошедшие акции собраны внизу. Для поиска по названию открой <a href="${base}#games">поиск игр на главной</a>.</p></div>${listing(active)}`;
   }
   const archive=past.length?`<h2 class="zd-archive">Прошедшие раздачи</h2>${listing(past)}`:'';
-  const html=`<div class="zd-heading"><h1>${title}</h1>${body}${archive}`;
+  const follow=store?`<p class="zd-follow">Узнавай о новых раздачах ${esc(store)} в <a href="${base}games/telegram/">Telegram-канале Zero Drop</a>.</p>`:'';
+  const html=`<div class="zd-heading"><h1>${title}</h1>${body}${follow}${archive}`;
   const order=store==='Steam'?[...active.filter(g=>!g.keys),...active.filter(g=>g.keys)]:active;
   return page({title,desc,path,html,symbols,media:entries,schema:collection([...order,...past],origin+path,title)});
 }
@@ -261,7 +289,7 @@ function epicCalendar(games,upcoming,symbols){
   const desc='Какая игра будет бесплатной в Epic Games следующей? Расписание анонсированных раздач, точное время начала и ближайшие сроки окончания по Москве.';
   const events=upcoming.filter(e=>e.store==='Epic Games');
   const ending=games.filter(g=>g.store==='Epic Games'&&!g.expired&&(g.end||g.day)).sort((a,b)=>(a.end||a.day).localeCompare(b.end||b.day));
-  const html=`<div class="zd-heading"><h1>${title}</h1><p>Здесь видно, какую игру можно будет забрать следующей и когда закончится текущая акция. Время московское (UTC+3).</p></div>
+  const html=`<div class="zd-heading"><h1>${title}</h1><p>Ближайшие анонсы и сроки текущих раздач по Москве (UTC+3). <a href="${base}epic-games/">Что можно забрать сейчас</a></p></div>
     <div class="zd-row zd-archive"><h2>Ближайшие раздачи</h2>${channel}</div>
     <div class="zd-agenda">${events.map(e=>`<div class="zd-event" data-kind="start" data-deadline="${esc(e.start)}">
       <time datetime="${esc(e.start)}"><b>${when(e.start,{day:'numeric',month:'short'})}</b> ${when(e.start,{hour:'2-digit',minute:'2-digit'})}</time>
@@ -273,4 +301,4 @@ function epicCalendar(games,upcoming,symbols){
     <h2>Как забрать бесплатную игру в Epic Games</h2><p>После начала раздачи открой <a href="https://store.epicgames.com/ru/free-games">бесплатные игры Epic Games Store</a>, выбери игру и нажми «Получить». Проверь, что итоговая цена равна нулю, подтверди заказ и найди игру в библиотеке. Установить её можно позже.</p></section>`;
   return page({title,desc,html,symbols,upcoming:events,media:ending,path:'epic-games/calendar/',photo:events[0]?.cover});
 }
-export {collection,spotlight,hub,detail,json,hubLinks,origin,listing,steamKeys,epicCalendar};
+export {telegramPage,latestNews,collection,spotlight,hub,detail,json,hubLinks,origin,listing,steamKeys,epicCalendar};
