@@ -271,3 +271,83 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden && choice && !blockedStorage) sync(); });
   sync();
 })();
+
+// First-party audience estimate. No cookies, storage, full URLs or click IDs.
+(() => {
+  'use strict';
+  if (self !== top || location.origin !== 'https://zerodrop.download' ||
+      document.body.hasAttribute('data-privacy-page') || navigator.webdriver ||
+      navigator.doNotTrack === '1' || navigator.globalPrivacyControl ||
+      typeof fetch !== 'function' || window.zdVisitStarted) return;
+  window.zdVisitStarted = true;
+  const endpoint = 'https://zd-visits-72f1.losemuertos1.workers.dev/';
+  const params = new URLSearchParams(location.search);
+  const check = params.get('zd-counter-test') === '1' ? '?check=1' : '';
+  let from = '';
+  try { from = new URL(document.referrer).hostname; } catch {}
+  const meta = !!params.get('fbclid') || /^(fb|ig|facebook|instagram|meta|facebook_ads|fb_ads)$/i.test(params.get('utm_source') || '') ||
+    /(^|\.)(facebook\.com|instagram\.com|fb\.com|messenger\.com)$/.test(from);
+  const send = (path, body) => fetch(endpoint + path + check, {
+    method:'POST', mode:'cors', body, keepalive:true, credentials:'omit', referrerPolicy:'no-referrer', redirect:'error'
+  });
+  const visible = () => document.visibilityState === 'visible' && !document.prerendering;
+  let token = '', issued = 0, pending = false, interacted = false, viewed = false;
+  let lastAction = -Infinity, timer, actionTimer, viewDue = 0;
+  function record(action) {
+    if (!token || !visible()) return;
+    if (action) {
+      if (performance.now() - lastAction < 55000) return;
+      lastAction = performance.now();
+    } else if (viewed) return;
+    viewed = true;
+    clearTimeout(timer);
+    send('visit', (action ? 'a.' : 'v.') + token).catch(() => {});
+  }
+  function schedule() {
+    if (!visible()) return;
+    const now = performance.now();
+    if (token && now - issued >= 1700000) token = '';
+    if (!token) {
+      if (pending) return;
+      pending = true;
+      send('open', meta ? '1' : '0').then(r => r.status === 200 ? r.text() : '').then(value => {
+        pending = false;
+        if (!/^\d{13}\.[01]\.[a-f0-9]{8}\.[a-f0-9]{32}$/.test(value)) return;
+        token = value;
+        issued = performance.now();
+        schedule();
+      }).catch(() => { pending = false; });
+      return;
+    }
+    if (interacted) {
+      clearTimeout(actionTimer);
+      if (now - issued >= 350) record(true);
+      else actionTimer = setTimeout(() => record(true), 360 - (now - issued));
+    } else if (!viewed) {
+      clearTimeout(timer);
+      timer = setTimeout(() => record(false), Math.max(0, viewDue - now, issued + 2500 - now));
+    }
+  }
+  function onInput(event) {
+    if (!event.isTrusted || !visible() || !document.hasFocus() ||
+        (event.type === 'keydown' && (event.repeat || event.isComposing)) ||
+        performance.now() - lastAction < 55000) return;
+    interacted = true;
+    schedule();
+  }
+  function change() {
+    clearTimeout(timer);
+    clearTimeout(actionTimer);
+    interacted = false;
+    if (!visible()) return;
+    viewDue = performance.now() + 3000;
+    if (!viewed) schedule();
+  }
+  for (const kind of ['pointerdown','touchstart','wheel','keydown','click']) {
+    document.addEventListener(kind,onInput,{capture:true, passive:true});
+  }
+  document.addEventListener('visibilitychange',change);
+  document.addEventListener('prerenderingchange',change);
+  window.addEventListener('pageshow',e => { if (e.persisted) change(); });
+  change();
+})();
