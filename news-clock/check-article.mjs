@@ -1,6 +1,7 @@
+import {parse} from './worker.mjs';
 import assert from 'node:assert/strict';
 import {block,sizeGuide,writingBrief,completeDraft} from './article.mjs';
-import {parse,candidates,sources} from './worker.mjs';
+import {candidates,sources} from './retired-feeds.mjs';
 import {gameLinks,gameLink} from './game-links.mjs';
 import {steamItems,watch} from './steam.mjs';
 

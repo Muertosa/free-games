@@ -42,7 +42,8 @@ try{
   const event={scheduledTime:now};
   const status=await clock.scheduled(event,env);
   assert.match(status[0],/^editorial В Race/);
-  assert(!requests.some(s=>s.includes('steampowered')));
+  assert(requests.includes('https://dtf.ru/games'));
+  assert(!requests.some(s=>/steampowered|news\.xbox|blog\.playstation/.test(s)));
   assert.equal(assets.size,2);
   await clock.scheduled(event,env);
   assert.equal(calls,3);
@@ -54,18 +55,19 @@ try{
   assert(published);
   assert.equal(published.date,now);
   assert(!('sourceDate' in published));
-  assert.equal(published.source,'Zero Drop');
+  assert.equal(published.source,'ZeroDrop');
   assert.equal(published.u,'https://zerodrop.download/');
   assert.deepEqual(published.links,[{url:modUrl,label:'Скачать на CurseForge'}]);
   assert(output.every(s=>s.source&&s.u&&!('ai' in s)));
-  assert(output.some(s=>s.source!=='Zero Drop'&&s.u.startsWith('https://store.steampowered.com/')));
+  assert(output.every(s=>s.source==='ZeroDrop'&&s.u==='https://zerodrop.download/'));
+  assert(output.some(s=>s.links.some(l=>l.url==='https://store.steampowered.com/app/5639770/PESTBOUND/')));
   assert.doesNotMatch(JSON.stringify(published),/cybers|телеграм|кибертопор|telesco|t\.me\/|editorial|123456/iu);
   assert.equal((await get(published.images[0])).headers.get('Content-Type'),'image/jpeg');
   const range=await get(published.mp4[0],{Range:'bytes=1-3'});
   assert.equal(range.status,206);assert.equal(await range.text(),'234');
   assert.equal((await get(published.mp4[0],{Range:'bytes=10-11'})).status,416);
   assert.equal((await get('/news/media/steam')).status,404);
-  data.get('steam').calls=5;
+  data.get('steam').calls=12;
   assert.equal((await clock.scheduled(event,env))[0],'editorial daily-limit');
   console.log('OK: channel scope, filters, priority, media, daily budget, AI input, public response, deduplication and playback');
 }finally{globalThis.fetch=original}

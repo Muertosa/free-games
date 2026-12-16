@@ -1,5 +1,6 @@
+import {parse} from './worker.mjs';
 import assert from 'node:assert/strict';
-import {refresh,candidates,media,parse,sources} from './worker.mjs';
+import {refresh,candidates,media,sources} from './retired-feeds.mjs';
 const date=Date.UTC(2026,11,12,16),src=sources[0],u=src.base+'2026/12/12/race-example/';
 const image='https://xboxwire.thesourcemediaassets.com/sites/2/cover.jpg';
 const xml='<item><title>Race Example launches</title><link>'+u+'</link><pubDate>'+new Date(date).toUTCString()+'</pubDate><content:encoded><![CDATA[<p>'+('Race Example gets 2 maps. '.repeat(9))+'</p>]]></content:encoded></item>';

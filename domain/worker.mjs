@@ -1,3 +1,4 @@
+import {dtfURL,dtfImage,dtfVideo} from '../news-clock/dtf.mjs';
 import {picks} from '../news-clock/picks.mjs';
 import {block} from '../news-clock/article.mjs';
 import {gameLink} from '../news-clock/game-links.mjs';
@@ -151,20 +152,25 @@ async function newsResponse(env,method){
         if(/^editorial:\d+$/.test(s.u)){
           if(Date.now()-s.date>15*86400000||!s.images?.length||!s.mp4||s.vid?.length||
             ![...s.images,...s.mp4].every(u=>/^\/news\/media\/[a-f0-9]{32}\.(jpg|mp4)$/.test(u)))return false;
+        }else if(dtfURL.test(s.u)){
+          if(s.source!=='DTF'||!s.images?.length||!s.images.every(u=>dtfImage.test(u))||
+            !Array.isArray(s.mp4)||s.mp4.length>2||!s.mp4.every(u=>dtfVideo.test(u))||
+            !Array.isArray(s.vid)||s.vid.some(id=>!/^[\w-]{11}$/.test(id)))return false;
         }else if(!picks.includes(s)&&!/^https:\/\/store\.steampowered\.com\/news\/app\/\d+\/view\/\d+$/.test(s.u)&&!/^https:\/\/(?:news\.xbox\.com\/en-us|blog\.playstation\.com)\/20\d\d\//.test(s.u))return false;
         const key=s.vid[0]||s.u;
         if(seen.has(key)||seen.has(s.u))return false;
         seen.add(key);seen.add(s.u);
         return true;
       }).slice(0,18).map(s=>{
-        const {title,body,date,images,mp4,vid,label}=s;
-        const credit=s.u.startsWith('editorial:')||!s.source
-          ?{source:'Zero Drop',u:origin}
-          :{source:s.source,u:s.u};
+        const {title,body,date,images,mp4,label}=s;
+        // Keep the YouTube id for internal deduplication, not a second play button.
+        const vid=dtfURL.test(s.u)&&mp4.length?[]:s.vid;
+        // Keep upstream identifiers for validation and deduplication only.
+        const credit={source:'ZeroDrop',u:origin};
         // Keep plain paragraphs for previews and readers with a cached script.
         const blocks=body.map(line=>block(line)||{kind:'paragraph',parts:[line]});
         const plain=blocks.map(b=>b.parts.join(''));
-        const links=(s.links||[]).slice(0,3).map(gameLink).filter(Boolean);
+        const links=(s.links?.length?s.links:[s.u]).slice(0,3).map(gameLink).filter(Boolean);
         if(s.modName&&links[0]?.label==='Скачать на CurseForge')
           links[0].label='Скачать '+s.modName+' на CurseForge';
         return {title,body:plain,blocks,links,date,images,mp4,vid,label,...credit};

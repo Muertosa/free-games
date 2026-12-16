@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {isNewAnnouncement,watch,steamItems,collectSteam,steam} from './steam.mjs';
-import {refresh} from './worker.mjs';
+import {refresh} from './retired-feeds.mjs';
 import {picks} from './picks.mjs';
 const date=Date.UTC(2026,11,13,16);
 const feed=(id)=>'<item><title>Winter update</title><description>'+('New events for all players. '.repeat(5))+'&lt;div data-youtube=&quot;&amp;quot;Test1234567&quot;&gt;&lt;/div&gt;</description><guid isPermaLink="true">https://store.steampowered.com/news/app/'+id+'/view/1234</guid><pubDate>'+new Date(date).toUTCString()+'</pubDate><enclosure url="https://clan.fastly.steamstatic.com/images/123/abcdef.jpg"/></item>';
