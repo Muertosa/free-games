@@ -487,7 +487,7 @@
       ],
       "slug": "skull-and-bones-deluxe-edition",
       "missing": null,
-      "expired": false,
+      "expired": true,
       "checked": "2026-12-17",
       "steamFacts": {
         "modes": [
@@ -537,55 +537,7 @@
         "votes": 559
       },
       "ratingsChecked": "2026-12-17",
-      "backloggdChecked": "2026-12-17",
-      "regions": {
-        "campaign": "v2|gp-3879|2853730|2026-12-10|2026-12-17T16:00:00.000Z|skull-and-bones--deluxe-edition|Epic Games|https://store.epicgames.com/p/skull-and-bones--deluxe-edition",
-        "checked": 1797502684026,
-        "yes": [
-          "KZ",
-          "UZ",
-          "AM",
-          "AZ",
-          "KG",
-          "TJ",
-          "MD",
-          "TM",
-          "UA",
-          "GE",
-          "LV",
-          "LT",
-          "EE",
-          "PL",
-          "DE",
-          "TR",
-          "CZ",
-          "FR",
-          "GB",
-          "IT",
-          "ES",
-          "NL",
-          "FI",
-          "RS",
-          "RO",
-          "IL",
-          "AE",
-          "US",
-          "CA",
-          "BR",
-          "AR",
-          "KR",
-          "JP",
-          "IN",
-          "AU",
-          "ID",
-          "SA"
-        ],
-        "no": [
-          "BY",
-          "RU",
-          "CN"
-        ]
-      }
+      "backloggdChecked": "2026-12-17"
     },
     {
       "title": "Will Glow the Wisp (itchio)",
@@ -1007,17 +959,125 @@
         "yes": [],
         "no": []
       }
+    },
+    {
+      "id": "ep-b5d4165634b946f2a40e5162a7b6288f",
+      "title": "My Time at Sandrock",
+      "store": "Epic Games",
+      "url": "https://store.epicgames.com/p/my-time-at-sandrock",
+      "cover": "https://cdn1.epicgames.com/offer/e65d8864e0e84d6eb7fe228b2041c15f/EGS_MyTimeatSandrock_PatheaGames_S1_2560x1440-12c91c4639a51adc5d9064f72a35efe5",
+      "worth": 0,
+      "end": "2026-12-18T16:00:00.000Z",
+      "source": "ep",
+      "published": "2026-12-17",
+      "ids": [
+        "ep-b5d4165634b946f2a40e5162a7b6288f"
+      ],
+      "slug": "my-time-at-sandrock",
+      "summary": "Отправляйтесь в пустыню Песчаного Взгорья и попробуйте себя в роли начинающего мастера! Собирайте ресурсы, стройте машины и механизмы и превратите заброшенную мастерскую в отлично отлаженную фабрику, чтобы вырвать город из когтей грозящего ему разорения!",
+      "appid": 1084600,
+      "missing": null,
+      "day": "2026-12-18",
+      "expired": false,
+      "steamFacts": {
+        "modes": [
+          "одиночная игра",
+          "кооператив",
+          "геймпад"
+        ],
+        "ram": "8 ГБ",
+        "disk": "50 ГБ",
+        "russian": true
+      },
+      "metacritic": 80,
+      "video": "https://video.akamai.steamstatic.com/store_trailers/1084600/616336/be754cae7bf8012e0d6a89c577deb973b4ac8949/1750614042/hls_264_master.m3u8?t=1696860595",
+      "shots": [
+        {
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1084600/ss_33a5396147ff4921f8fd2eeeb74c5b17a6bf6a09.1920x1080.jpg?t=1796035160",
+          "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1084600/ss_33a5396147ff4921f8fd2eeeb74c5b17a6bf6a09.600x338.jpg?t=1796035160"
+        },
+        {
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1084600/ss_9f8c7034285882bf9cfb8928215e8b8959e2f04b.1920x1080.jpg?t=1796035160",
+          "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1084600/ss_9f8c7034285882bf9cfb8928215e8b8959e2f04b.600x338.jpg?t=1796035160"
+        },
+        {
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1084600/ss_070e8400c4de493b6e98bd081958e882c69c4dc1.1920x1080.jpg?t=1796035160",
+          "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1084600/ss_070e8400c4de493b6e98bd081958e882c69c4dc1.600x338.jpg?t=1796035160"
+        },
+        {
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1084600/ss_7cf0ec2cb855b1cf29280e9c5ba9009561e6ec58.1920x1080.jpg?t=1796035160",
+          "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1084600/ss_7cf0ec2cb855b1cf29280e9c5ba9009561e6ec58.600x338.jpg?t=1796035160"
+        }
+      ],
+      "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1084600/header.jpg?t=1796035160",
+      "genre": [
+        "Приключенческие игры",
+        "Казуальные игры",
+        "Инди"
+      ],
+      "developer": "Pathea Games",
+      "checked": "2026-12-17",
+      "releaseYear": 2023,
+      "reviews": 24384,
+      "posPct": 88,
+      "ratingsChecked": "2026-12-17",
+      "backloggd": {
+        "id": 140427,
+        "slug": "my-time-at-sandrock",
+        "score": 3.8,
+        "votes": 934
+      },
+      "backloggdChecked": "2026-12-17",
+      "regions": {
+        "campaign": "v2|ep-b5d4165634b946f2a40e5162a7b6288f|1084600|2026-12-17|2026-12-18T16:00:00.000Z|my-time-at-sandrock|Epic Games|https://store.epicgames.com/p/my-time-at-sandrock",
+        "checked": 1797524283982,
+        "yes": [
+          "BY",
+          "RU",
+          "KZ",
+          "UZ",
+          "AM",
+          "AZ",
+          "KG",
+          "TJ",
+          "MD",
+          "TM",
+          "UA",
+          "GE",
+          "LV",
+          "LT",
+          "EE",
+          "PL",
+          "DE",
+          "TR",
+          "CZ",
+          "FR",
+          "GB",
+          "IT",
+          "ES",
+          "NL",
+          "FI",
+          "RS",
+          "RO",
+          "IL",
+          "AE",
+          "US",
+          "CA",
+          "BR",
+          "AR",
+          "CN",
+          "KR",
+          "JP",
+          "IN",
+          "AU",
+          "ID",
+          "SA"
+        ],
+        "no": []
+      }
     }
   ],
   "upcoming": [
-    {
-      "title": "My Time at Sandrock",
-      "mystery": false,
-      "start": "2026-12-17T16:00:00.000Z",
-      "store": "Epic Games",
-      "url": "https://store.epicgames.com/p/my-time-at-sandrock",
-      "cover": "https://cdn1.epicgames.com/offer/e65d8864e0e84d6eb7fe228b2041c15f/EGS_MyTimeatSandrock_PatheaGames_S1_2560x1440-12c91c4639a51adc5d9064f72a35efe5"
-    },
     {
       "title": "Секретная игра Epic Games",
       "mystery": true,
@@ -1053,6 +1113,7 @@
     "242110": "2026-12-17",
     "247080": "2026-12-17",
     "258520": "2026-12-17",
+    "260730": "2026-12-17",
     "282070": "2026-12-17",
     "289520": "2026-12-17",
     "299950": "2026-12-17",
