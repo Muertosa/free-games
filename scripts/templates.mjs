@@ -99,7 +99,7 @@ function spotlight(games,upcoming,now){
   const slides=chosen?`<article class="feature" data-gallery="${esc(chosen.slug)}" data-feature-end="${chosen.showUntil||chosen.end||''}">
     ${coverImage(chosen,true)}
     <div class="feature-copy"><span class="feature-tag"><span aria-hidden="true">✦</span> ${chosen.freeSince?'Стала бесплатной навсегда':'Раздача дня'}</span>
-    <div class="feature-text"><span class="feature-store">${esc(placeName(chosen))}${listPrice(chosen)?' · до акции '+listPrice(chosen):''}${chosen.end?' · до '+esc(when(chosen.end))+' МСК':''}</span>
+    <div class="feature-text"><span class="feature-store">${esc(placeName(chosen))}${listPrice(chosen)?` · <s data-feature-price="${esc(chosen.id)}">$${chosen.worth.toFixed(2).replace('.',',')}</s>`:''}${chosen.end?' · до '+esc(when(chosen.end))+' МСК':''}</span>
     <h2>${info(chosen)}</h2>
     ${regionSlot(chosen)}
     <div class="feature-actions">${link(chosen)}</div></div></div></article>`:'';

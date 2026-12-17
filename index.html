@@ -594,7 +594,7 @@ html.theme-reveal::view-transition-new(root){animation:none;mix-blend-mode:norma
     body.light .top.frame nav a.news-nav{background:#fffaedec;color:#162338}
   }
 </style>
-<meta name="zd-publication" content="da84bb1c19c40811d9a2" data-page="/"><script defer src="/free-games/catalog-live.js?v=1"></script>
+<meta name="zd-publication" content="5ec03f8fbeb678de44c8" data-page="/"><script defer src="/free-games/catalog-live.js?v=1"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -1197,9 +1197,6 @@ function epicRegion(prices){
   var cis=!priceCountry||['BY','UZ','AM','AZ','KG','TJ','MD','TM','GE'].includes(priceCountry);
   return prices.CIS&&(cis||!prices.US)?'CIS':'US';
 }
-function priceLabel(game){
-  return formatUsd(priceCents(game.worth))+(game.priceRegion==='CIS'?' · СНГ':game.priceRegion==='US'?' · США':'');
-}
 // The header and the saved list use the same prices, aliases and visibility rules.
 const homeCounter=(()=>{
   const box=$('home-money'),scene=box.closest('.scene'),amount=$('home-amount');
@@ -1433,7 +1430,7 @@ function renderHero(activeList){
   var claim=window.ZD?.match(top.id)?.claim;
   var badges=giveawayStore(top);
   if(top.freeSince)badges+='<span class="badge b-new">Стала бесплатной навсегда</span>';
-  else if(top.worth>0)badges+='<span class="badge b-val">'+priceLabel(top)+'</span>';
+  else if(top.worth>0)badges+='<span class="badge b-val">'+formatUsd(priceCents(top.worth))+'</span>';
   if(top.hot)badges+='<span class="badge b-hot">🔥 HOT</span>';
   if(isEn(top))badges+='<span class="badge b-ending">⚡ СКОРО КОНЧИТСЯ</span>';
   var cdHtml='';
@@ -1542,7 +1539,7 @@ function buildShareText(g){
     var sn={epic:'в Epic Games',steam:'в Steam',gog:'на GOG',itchio:'на itch.io'}[g.store];
     if(sn)msg+=' '+sn;
   }
-  if(g.worth>0)msg+=' (обычно '+priceLabel(g)+')';
+  if(g.worth>0)msg+=' (обычно '+formatUsd(priceCents(g.worth))+')';
   msg+='!';
   if(dateOnly(g))return msg+' '+dayLabel(g)+'.';
   var c=cdF(g.end);
@@ -1686,10 +1683,9 @@ function fCard(g,i){
   var b='';
   var cents=priceCents(g.worth);
   if(g.freeSince)b+='<span class="badge b-new">Стала бесплатной навсегда</span>';
-  else if(cents)b+='<span class="badge b-val">'+(fTab==='taken'?'Экономия ':record?.claim?'Цена до акции ':g.priceRegion?'Было ':'')+(fTab==='taken'?formatUsd(cents):priceLabel(g))+'</span>';
+  else if(cents)b+='<span class="badge b-val">'+(fTab==='taken'?'Экономия ':record?.claim?'Цена до акции ':'')+formatUsd(cents)+'</span>';
   else if(fTab==='taken')b+='<span class="badge">Цена неизвестна</span>';
-  if(en&&!xp)b+='<span class="badge b-ending">⚡ СКОРО КОНЧИТСЯ</span>';
-  else if(!g.freeSince&&isNw(g))b+='<span class="badge b-new">Новая</span>';
+  if(!en&&!xp&&!g.freeSince&&isNw(g))b+='<span class="badge b-new">Новая</span>';
   if(xp)b+='<span class="badge b-expired">⏰ ИСТЕКЛО</span>';
   if(tk&&fTab!=='taken')b+='<span class="badge b-taken">✓ ЗАБРАНО</span>';
   var cdH='';
@@ -1743,6 +1739,11 @@ function renF(){
   var act=FG.filter(function(g){return !isX(g)&&gameVisible(g)});
   // Hero-блок — топ-раздача наверху
   renderHero(act);
+  var featuredPrice=document.querySelector('[data-feature-price]');
+  if(featuredPrice){
+    var featured=act.find(function(game){return game.id===featuredPrice.dataset.featurePrice});
+    if(featured)featuredPrice.textContent=formatUsd(priceCents(featured.worth));
+  }
   syncCatalog();
   var saved=visibleTaken();
   renderSavings(saved);
@@ -1905,8 +1906,7 @@ function renD(){
 function catalogGame(g){
   var store={'IndieGala':'indiegala','STOVE':'stove'}[g.store]||mapSt(g.store);
   var game=nrm({...g,store:store,desc:g.summary,img:g.poster||g.cover,hot:g.worth>15,ts:Date.parse(g.published)||seen[g.id]?.ts||Date.now()});
-  game.priceRegion=epicRegion(g.epicUsd);
-  if(game.priceRegion)game.worth=g.epicUsd[game.priceRegion];
+  if(g.epicUsd)game.worth=g.epicUsd[epicRegion(g.epicUsd)];
   game.aliases=g.ids;
   if(g.ids.length>1)g.ids.forEach(function(id){savedAliases.set(id,g.ids)});
   return game;
@@ -1928,8 +1928,7 @@ window.addEventListener('zd-region-changed',function(event){
   for(const game of FG){
     var prices=window.ZD?.timing(game.id)?.epicUsd;
     if(!prices)continue;
-    game.priceRegion=epicRegion(prices);
-    game.worth=prices[game.priceRegion];
+    game.worth=prices[epicRegion(prices)];
   }
   renF();
 });
