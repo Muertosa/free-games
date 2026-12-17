@@ -77,7 +77,9 @@ function createPicker(){
     if(pick||event.target.closest('.region-reset')){
       preferred=pick?.dataset.country||'';
       try{if(preferred)localStorage.setItem(choiceKey,preferred);else localStorage.removeItem(choiceKey)}catch{}
-      mount();el.close();
+      el.close();
+      window.dispatchEvent(new CustomEvent('zd-region-changed',{detail:preferred}));
+      mount();
     }else if(event.target.closest('.region-close'))el.close();
     else if(event.target===el){
       const b=el.getBoundingClientRect();
@@ -161,6 +163,7 @@ document.addEventListener('click',event=>{
 window.addEventListener('storage',event=>{
   if(event.key!==choiceKey&&event.key!==null)return;
   preferred=countries.includes(event.newValue)?event.newValue:'';
+  window.dispatchEvent(new CustomEvent('zd-region-changed',{detail:preferred}));
   mount();
   if(dialog?.open)syncDialog();
 });

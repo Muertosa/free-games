@@ -89,7 +89,7 @@ for(const [path,html] of pages){
   if(!html.includes(`rel="canonical" href="${origin+path}"`))throw Error('Bad canonical for '+path);
   const file=path+'index.html';
   let rendered=withMove(path?shared(html):html,path)
-    .replace(/<script src="(?:\/free-games\/)?discovery\.js\?v=/,tag=>controls+tag).replace(/[ \t]+$/gm,'');
+    .replace(/<script src="(?:\/free-games\/)?discovery\.js\?v=/,tag=>(path?controls:controls.replace('regions.js?v=controls6','regions.js?v=controls7'))+tag).replace(/[ \t]+$/gm,'');
   if(!path||['games/','steam/','steam/keys/','epic-games/','epic-games/calendar/'].includes(path)){
     // The homepage is also the build template. Replace its previous marker before hashing.
     rendered=rendered.replace(/<meta name="zd-publication"[^>]+><script defer src="[^"]*catalog-live\.js[^"]*"><\/script>\n?/,'');

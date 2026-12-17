@@ -1,4 +1,5 @@
 import {isKeyOffer,keyOffer} from './key-offers.mjs';
+import {epicListPrice} from './epic-price.mjs';
 import {storefronts} from './storefronts.mjs';
 import {steamFacts} from './game-facts.mjs';
 import {lookupTitle,baseEditionTitle} from './game-title.mjs';
@@ -57,7 +58,16 @@ export async function collect(previous,editorial,now=Date.now()){
     const promo=k=>g.promotions?.[k]?.flatMap(gr=>gr.promotionalOffers||[]).filter(o=>o.discountSetting?.discountPercentage===0&&iso(o.startDate)&&iso(o.endDate))||[];
     for(const o of promo('promotionalOffers')){
       if((p.originalPrice>0||namedVault)&&p.discountPrice===0&&Date.parse(o.startDate)<=now&&Date.parse(o.endDate)>now&&g.offerType!=='ADD_ON'){
-        add({id:'ep-'+g.id,title:g.title,store:'Epic Games',url,cover,worth:Number.isFinite(p.originalPrice)&&p.originalPrice>0?p.originalPrice/100:0,end:iso(o.endDate),source:'ep',published:o.startDate.slice(0,10)},namedVault);
+        const id='ep-'+g.id,end=iso(o.endDate);
+        let worth=Number.isSafeInteger(p.originalPrice)&&p.originalPrice>0?p.originalPrice/100:0;
+        let epicUsd;
+        if(!worth&&namedVault){
+          // Reuse a verified price only within this exact giveaway.
+          const prior=previous?.games?.find(x=>x.id===id&&x.end===end&&x.url===url&&x.title===g.title);
+          epicUsd=prior?.epicUsd||await epicListPrice(slug,g.title);
+          worth=epicUsd?.CIS||epicUsd?.US||0;
+        }
+        add({id,title:g.title,store:'Epic Games',url,cover,worth,epicUsd,end,source:'ep',published:o.startDate.slice(0,10)},namedVault);
       }
     }
     for(const o of promo('upcomingPromotionalOffers')){
@@ -103,6 +113,15 @@ export async function collect(previous,editorial,now=Date.now()){
       row.published=old.published||row.published;
     }
     const record={...old,...row,slug,summary:row.summary||old?.summary||'',appid:row.appid||old?.appid||0,ids:[...new Set([...(old?.ids||[]),...row.ids])],missing:null};
+    if(!row.epicUsd){
+      // An aggregator can still report the same campaign if Epic is briefly offline.
+      if(old?.epicUsd&&row.source==='gp'&&row.end===old.end&&old.ids.includes(row.id)){
+        record.worth=old.worth;
+        record.id=old.id;
+        record.source=old.source;
+        record.url=old.url;
+      }else delete record.epicUsd;
+    }
     if(!record.summary)record.descriptionSource=record.ids.map(id=>descriptions.get(id)).find(Boolean);
     if(row.store==='Epic Games'&&old?.url?.startsWith('https://store.epicgames.com/p/')&&
        row.url.startsWith('https://www.gamerpower.com/open/')&&row.id===old.id)record.url=old.url;

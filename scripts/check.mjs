@@ -9,6 +9,7 @@ import {fillDescriptions,gameplay} from './descriptions.mjs';
 import {latestNews,hasOfferWindow,origin,detail,steamKeys,epicCalendar,spotlight,ratingHtml} from './templates.mjs';
 import {steamTrailer,updateStoreData,updateSteamArchive} from './store-data.mjs';
 import {collect} from './collect.mjs';
+import {epicListPrice} from './epic-price.mjs';
 import {readBackloggd,updateBackloggd} from './backloggd.mjs';
 import {steamFacts} from './game-facts.mjs';
 import {inspectOffer} from './offer-page.mjs';
@@ -480,6 +481,29 @@ try{
   const preserved=await collect(priced,{},now);
   assert.equal(preserved.games[0].worth,10);assert.equal(preserved.games[0].id,priced.games[0].id);
   assert.equal(preserved.games[0].published,priced.games[0].published||start.slice(0,10));
+  // The actual product has a different ID from the free holiday placeholder.
+  const product={id:'b'.repeat(32),namespace:'game',offerType:'BASE_GAME',title:offer.title,productSlug:offer.productSlug};
+  const regional=(region,originalPrice)=>({currentPrice:{region,offerId:product.id,namespace:product.namespace,price:{currencyCode:'USD',originalPrice}}});
+  const table={CIS:regional('CIS',3499),US:regional('US',3999)};
+  const priceFeed=(info=product,prices=table)=>async url=>url.endsWith('/regional-price')?prices:url.includes('/offer-by-slug/')?{id:product.id}:info;
+  for(const bad of [{offerType:'ADD_ON'},{title:'Vault release Deluxe'},{productSlug:'other'},{id:offer.id},{isCodeRedemptionOnly:true}]){
+    assert.equal(await epicListPrice(offer.productSlug,offer.title,priceFeed({...product,...bad})),null);
+  }
+  for(const bad of [{region:'UA'},{offerId:offer.id},{namespace:'other'},{price:{currencyCode:'KZT',originalPrice:3499}},{price:{currencyCode:'USD',originalPrice:0}}]){
+    assert.equal(await epicListPrice(offer.productSlug,offer.title,priceFeed(product,{CIS:{currentPrice:{...table.CIS.currentPrice,...bad}}})),null);
+  }
+  const sources=vaultFeeds([{...fixture,title:'Vault release (Epic Games) Giveaway',platforms:'PC, Epic Games'}]);
+  globalThis.fetch=async url=>url.startsWith('https://api.egdata.app/')?{ok:true,json:()=>priceFeed()(url)}:sources(url);
+  const vaultPriced=await collect(onlyEpic,{},now);
+  assert.equal(vaultPriced.games.length,1);
+  assert.equal(vaultPriced.games[0].id,'ep-'+offer.id);
+  assert.equal(vaultPriced.games[0].worth,34.99);
+  assert.deepEqual(vaultPriced.games[0].epicUsd,{CIS:34.99,US:39.99});
+  assert(vaultPriced.games[0].ids.includes('gp-'+fixture.id));
+  globalThis.fetch=sources;
+  assert.equal((await collect(vaultPriced,{},now+60000)).games[0].worth,34.99);
+  const history=spotlight([{...vaultPriced.games[0],expired:true}],[],now+3*day).data.ended;
+  assert.equal(history[0].epicUsd.CIS,34.99);
   const gogGame={id:5,title:'Gift',storeLink:'https://www.gog.com/en/game/gift',productType:'game'};
   const prices=[[20,0],[20,5],[0,0],[20,null]];
   const products=prices.map(([base,final],i)=>({...gogGame,id:i+1,title:'Gift '+i,price:{baseMoney:{amount:base},finalMoney:{amount:final}}}));

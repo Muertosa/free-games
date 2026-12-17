@@ -79,6 +79,12 @@ export function hasOfferWindow(g){
   return /^\d{4}-\d{2}-\d{2}$/.test(g.day)&&Number.isFinite(Date.parse(g.day))&&new Date(g.day).toISOString().slice(0,10)===g.day;
 }
 const byStore=(a,b)=>storeRank(a)-storeRank(b)||b.worth-a.worth;
+function listPrice(g){
+  if(g.expired||g.freeSince||!(g.worth>0))return '';
+  const usd=n=>'$'+n.toFixed(2).replace('.',',');
+  if(!g.epicUsd)return usd(g.worth);
+  return [g.epicUsd.CIS&&usd(g.epicUsd.CIS)+' (СНГ)',g.epicUsd.US&&usd(g.epicUsd.US)+' (США)'].filter(Boolean).join(' · ');
+}
 function spotlight(games,upcoming,now){
   const active=games.filter(g=>!g.expired).sort(byStore);
   const ending=active.filter(g=>g.end&&Date.parse(g.end)>now).sort((a,b)=>a.end.localeCompare(b.end));
@@ -93,7 +99,7 @@ function spotlight(games,upcoming,now){
   const slides=chosen?`<article class="feature" data-gallery="${esc(chosen.slug)}" data-feature-end="${chosen.showUntil||chosen.end||''}">
     ${coverImage(chosen,true)}
     <div class="feature-copy"><span class="feature-tag"><span aria-hidden="true">✦</span> ${chosen.freeSince?'Стала бесплатной навсегда':'Раздача дня'}</span>
-    <div class="feature-text"><span class="feature-store">${esc(placeName(chosen))}${chosen.end?' · до '+esc(when(chosen.end))+' МСК':''}</span>
+    <div class="feature-text"><span class="feature-store">${esc(placeName(chosen))}${listPrice(chosen)?' · до акции '+listPrice(chosen):''}${chosen.end?' · до '+esc(when(chosen.end))+' МСК':''}</span>
     <h2>${info(chosen)}</h2>
     ${regionSlot(chosen)}
     <div class="feature-actions">${link(chosen)}</div></div></div></article>`:'';
@@ -112,7 +118,8 @@ function spotlight(games,upcoming,now){
     <div class="zd-event-name"><small>${e.isStart?'Старт':'Конец раздачи'} · ${esc(placeName(e))}</small><h3>${e.isStart?`<a href="${esc(e.url)}" rel="noopener" target="_blank">${esc(e.title)}</a>`:info(e)}</h3></div></div>`).join('')}
     <p class="zd-none"${events.length?' hidden':''}>Подтверждённых дат пока нет. Следим за объявлениями магазинов.</p></div></section>`;
   const data={games:active.map(({genre,developer,checked,ratingsChecked,criticChecked,epicChecked,backloggdChecked,releaseYear,missing,steamFacts,...g})=>g),upcoming,
-    ended:games.filter(g=>g.expired&&g.end&&now-Date.parse(g.end)<86400000).map(({ids,end,day})=>({ids,end,day}))};
+    // Keep verified vault prices for collections saved before Epic revealed the price.
+    ended:games.filter(g=>g.expired&&g.end&&(g.epicUsd||now-Date.parse(g.end)<86400000)).map(({ids,end,day,epicUsd})=>({ids,end,day,epicUsd}))};
   return {featured,calendar,data};
 }
 function page({title,desc,path,html,photo,schema,game,symbols,upcoming=[],media=[]}){
@@ -198,7 +205,7 @@ function detail(g,symbols,games=[]){
     ${g.summary?`<p>${esc(g.summary)}</p>`:''}
     ${regionSlot(g)}
     ${ratingHtml(g)}
-    <div class="zd-terms">${g.developer?`<p>Разработчик <strong>${esc(g.developer)}</strong></p>`:''}${g.genre?.length?`<p>Жанр <strong>${esc(g.genre.join(', '))}</strong></p>`:''}
+    <div class="zd-terms">${listPrice(g)?`<p>Цена до раздачи <strong>${listPrice(g)}</strong></p>`:''}${g.developer?`<p>Разработчик <strong>${esc(g.developer)}</strong></p>`:''}${g.genre?.length?`<p>Жанр <strong>${esc(g.genre.join(', '))}</strong></p>`:''}
     <p>${!g.freeSince&&!g.expired&&!g.end&&!g.day?'Срок окончания не указан':g.freeSince?`<strong>Стала бесплатной навсегда</strong> · ${esc(day(g.published))}`:`${g.expired?'Завершена':'До'} <strong>${g.expired&&!g.end&&!g.day?'Дата не указана':esc(deadline(g))}</strong>`}</p></div>
     ${g.freeSince?'':`<div class="zd-ended"${g.expired?'':' hidden'}>Раздача завершена. <a href="${base}#games">Что можно забрать сейчас?</a></div>`}
     ${!g.expired&&g.claim?`<div class="zd-key-steps"><h2>${g.claim.indirect?'Условия на':'Ключ выдаёт'} ${esc(g.claim.domain)}</h2><ol>${g.claim.steps.map(step=>`<li>${esc(step)}</li>`).join('')}</ol></div>`:''}
