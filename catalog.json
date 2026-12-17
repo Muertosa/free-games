@@ -656,7 +656,7 @@
       ],
       "regions": {
         "campaign": "v2|gp-1482|640890|2026-12-11|2027-01-05||itch.io|https://www.gamerpower.com/open/will-glow-the-wisp-itchio",
-        "checked": 1797481080746,
+        "checked": 1797506283407,
         "kind": "claim",
         "yes": [],
         "no": []
@@ -840,7 +840,7 @@
       "backloggdChecked": "2026-12-17",
       "regions": {
         "campaign": "v2|st-590830|590830|2026-12-15|||Steam|https://store.steampowered.com/app/590830/",
-        "checked": 1797484680684,
+        "checked": 1797506283407,
         "yes": [
           "BY",
           "RU",
