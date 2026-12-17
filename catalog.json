@@ -1011,9 +1011,17 @@
   ],
   "upcoming": [
     {
+      "title": "My Time at Sandrock",
+      "mystery": false,
+      "start": "2026-12-17T16:00:00.000Z",
+      "store": "Epic Games",
+      "url": "https://store.epicgames.com/p/my-time-at-sandrock",
+      "cover": "https://cdn1.epicgames.com/offer/e65d8864e0e84d6eb7fe228b2041c15f/EGS_MyTimeatSandrock_PatheaGames_S1_2560x1440-12c91c4639a51adc5d9064f72a35efe5"
+    },
+    {
       "title": "Секретная игра Epic Games",
       "mystery": true,
-      "start": "2026-12-17T16:00:00.000Z",
+      "start": "2026-12-18T16:00:00.000Z",
       "store": "Epic Games",
       "url": "https://store.epicgames.com/ru/free-games",
       "cover": ""
