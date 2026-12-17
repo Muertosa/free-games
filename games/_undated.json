@@ -45,7 +45,7 @@
       "Симуляторы"
     ],
     "developer": "Hograung Studio",
-    "checked": "2026-12-10",
+    "checked": "2026-12-17",
     "steamFacts": {
       "modes": [
         "одиночная игра"
@@ -56,19 +56,19 @@
     },
     "reviews": 118,
     "posPct": 74,
-    "criticChecked": "2026-12-10",
+    "criticChecked": "2026-12-17",
     "releaseYear": 2019,
-    "ratingsChecked": "2026-12-16",
+    "ratingsChecked": "2026-12-17",
     "backloggd": {
       "id": 125397,
       "slug": "best-plumber",
       "score": null,
       "votes": 2
     },
-    "backloggdChecked": "2026-12-16",
+    "backloggdChecked": "2026-12-17",
     "regions": {
       "campaign": "v2|gp-3328|1166580|2026-09-25|||IndieGala|https://www.gamerpower.com/open/best-plumber-pc-giveaway",
-      "checked": 1797463084660,
+      "checked": 1797466684304,
       "kind": "library",
       "yes": [],
       "no": []
@@ -120,7 +120,7 @@
       "Казуальные игры"
     ],
     "developer": "Quantum Forge Studios",
-    "checked": "2026-12-10",
+    "checked": "2026-12-17",
     "steamFacts": {
       "modes": [
         "одиночная игра"
@@ -131,19 +131,19 @@
     },
     "reviews": 981,
     "posPct": 74,
-    "criticChecked": "2026-12-10",
+    "criticChecked": "2026-12-17",
     "releaseYear": 2021,
-    "ratingsChecked": "2026-12-16",
+    "ratingsChecked": "2026-12-17",
     "backloggd": {
       "id": 150804,
       "slug": "last-room",
       "score": null,
       "votes": 4
     },
-    "backloggdChecked": "2026-12-16",
+    "backloggdChecked": "2026-12-17",
     "regions": {
       "campaign": "v2|gp-3331|1334010|2026-10-19|||IndieGala|https://www.gamerpower.com/open/last-room-pc-giveaway",
-      "checked": 1797463084660,
+      "checked": 1797466684304,
       "kind": "library",
       "yes": [],
       "no": []
@@ -195,7 +195,7 @@
       "Симуляторы"
     ],
     "developer": "Runic Rise Games",
-    "checked": "2026-12-10",
+    "checked": "2026-12-17",
     "steamFacts": {
       "modes": [
         "одиночная игра",
@@ -207,7 +207,7 @@
     },
     "reviews": 2211,
     "posPct": 85,
-    "criticChecked": "2026-12-10",
+    "criticChecked": "2026-12-17",
     "releaseYear": 2023,
     "backloggd": {
       "id": 132780,
@@ -215,11 +215,11 @@
       "score": 2.2,
       "votes": 69
     },
-    "ratingsChecked": "2026-12-16",
-    "backloggdChecked": "2026-12-16",
+    "ratingsChecked": "2026-12-17",
+    "backloggdChecked": "2026-12-17",
     "regions": {
       "campaign": "v2|gp-3324|1262060|2026-09-02|||IndieGala|https://www.gamerpower.com/open/battle-ram-pc-giveaway",
-      "checked": 1797463084660,
+      "checked": 1797466684304,
       "kind": "library",
       "yes": [],
       "no": []
@@ -271,7 +271,7 @@
       "Инди"
     ],
     "developer": "Passion Republic Games",
-    "checked": "2026-12-10",
+    "checked": "2026-12-17",
     "steamFacts": {
       "modes": [
         "одиночная игра",
@@ -285,7 +285,7 @@
     },
     "reviews": 2006,
     "posPct": 95,
-    "criticChecked": "2026-12-10",
+    "criticChecked": "2026-12-17",
     "releaseYear": 2022,
     "backloggd": {
       "id": 136977,
@@ -293,11 +293,11 @@
       "score": 3.4,
       "votes": 411
     },
-    "ratingsChecked": "2026-12-16",
-    "backloggdChecked": "2026-12-16",
+    "ratingsChecked": "2026-12-17",
+    "backloggdChecked": "2026-12-17",
     "regions": {
       "campaign": "v2|gp-3446|1546400|2026-01-01|||STOVE|https://www.gamerpower.com/open/gigabash-pc-giveaway",
-      "checked": 1797463084660,
+      "checked": 1797466684304,
       "kind": "sale",
       "yes": [],
       "no": []
@@ -345,7 +345,7 @@
     "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2015240/header.jpg?t=1796213597",
     "genre": [],
     "developer": "Crater Studios",
-    "checked": "2026-12-10",
+    "checked": "2026-12-17",
     "steamFacts": {
       "modes": [
         "одиночная игра",
@@ -355,9 +355,9 @@
       "disk": "10 ГБ",
       "russian": true
     },
-    "reviews": 2885,
+    "reviews": 2886,
     "posPct": 80,
-    "criticChecked": "2026-12-10",
+    "criticChecked": "2026-12-17",
     "releaseYear": 2024,
     "backloggd": {
       "id": 215873,
@@ -365,8 +365,8 @@
       "score": 2.7,
       "votes": 38
     },
-    "ratingsChecked": "2026-12-16",
-    "backloggdChecked": "2026-12-16",
+    "ratingsChecked": "2026-12-17",
+    "backloggdChecked": "2026-12-17",
     "claim": {
       "provider": "Alienware Arena",
       "domain": "alienwarearena.com",
@@ -423,7 +423,7 @@
       "Инди"
     ],
     "developer": "PhoenixFire Games",
-    "checked": "2026-12-10",
+    "checked": "2026-12-17",
     "steamFacts": {
       "modes": [
         "одиночная игра"
@@ -434,13 +434,13 @@
     },
     "reviews": 15,
     "posPct": 66,
-    "criticChecked": "2026-12-10",
+    "criticChecked": "2026-12-17",
     "releaseYear": 2021,
-    "ratingsChecked": "2026-12-16",
-    "backloggdChecked": "2026-12-16",
+    "ratingsChecked": "2026-12-17",
+    "backloggdChecked": "2026-12-17",
     "regions": {
       "campaign": "v2|gp-3340|1341620|2026-10-26|||IndieGala|https://www.gamerpower.com/open/ancient-evil-pc-giveaway",
-      "checked": 1797463084660,
+      "checked": 1797466684304,
       "kind": "library",
       "yes": [],
       "no": []
@@ -489,7 +489,7 @@
       "Инди"
     ],
     "developer": "Fasu Studio",
-    "checked": "2026-12-16",
+    "checked": "2026-12-17",
     "steamFacts": {
       "modes": [
         "одиночная игра"
@@ -499,19 +499,19 @@
     },
     "reviews": 29,
     "posPct": 68,
-    "criticChecked": "2026-12-10",
+    "criticChecked": "2026-12-17",
     "releaseYear": 2022,
-    "ratingsChecked": "2026-12-16",
+    "ratingsChecked": "2026-12-17",
     "backloggd": {
       "id": 226038,
       "slug": "my-darkest-witch",
       "score": null,
       "votes": 1
     },
-    "backloggdChecked": "2026-12-16",
+    "backloggdChecked": "2026-12-17",
     "regions": {
       "campaign": "v2|gp-3346|2207120|2026-10-30|||IndieGala|https://www.gamerpower.com/open/my-darkest-witch-pc-giveaway",
-      "checked": 1797463084660,
+      "checked": 1797466684304,
       "kind": "library",
       "yes": [],
       "no": []
@@ -561,7 +561,7 @@
       "Казуальные игры"
     ],
     "developer": "PixelLeap Games",
-    "checked": "2026-12-16",
+    "checked": "2026-12-17",
     "steamFacts": {
       "modes": [
         "одиночная игра"
@@ -572,13 +572,13 @@
     },
     "reviews": 34,
     "posPct": 73,
-    "criticChecked": "2026-12-10",
+    "criticChecked": "2026-12-17",
     "releaseYear": 2020,
-    "ratingsChecked": "2026-12-16",
-    "backloggdChecked": "2026-12-16",
+    "ratingsChecked": "2026-12-17",
+    "backloggdChecked": "2026-12-17",
     "regions": {
       "campaign": "v2|gp-3316|1495670|2026-08-26|||IndieGala|https://www.gamerpower.com/open/leaper-pc-giveaway",
-      "checked": 1797463084660,
+      "checked": 1797466684304,
       "kind": "library",
       "yes": [],
       "no": []
@@ -630,7 +630,7 @@
       "Симуляторы"
     ],
     "developer": "Galen Games",
-    "checked": "2026-12-10",
+    "checked": "2026-12-17",
     "steamFacts": {
       "modes": [
         "одиночная игра"
@@ -641,19 +641,19 @@
     },
     "reviews": 47,
     "posPct": 80,
-    "criticChecked": "2026-12-10",
+    "criticChecked": "2026-12-17",
     "releaseYear": 2023,
-    "ratingsChecked": "2026-12-16",
+    "ratingsChecked": "2026-12-17",
     "backloggd": {
       "id": 238546,
       "slug": "dual-chroma-academy-carols",
       "score": 2.9,
       "votes": 7
     },
-    "backloggdChecked": "2026-12-16",
+    "backloggdChecked": "2026-12-17",
     "regions": {
       "campaign": "v2|gp-2204|2299730|2023-01-17|||itch.io|https://www.gamerpower.com/open/dual-chroma-academy-carols-itch-io-giveaway",
-      "checked": 1797463084660,
+      "checked": 1797466684304,
       "kind": "download",
       "yes": [],
       "no": []
@@ -682,30 +682,30 @@
     "video": "https://video.akamai.steamstatic.com/store_trailers/1848150/423971/3e0c5969f055ad1d5214013a4e3dce56c91ca98c/1751038312/hls_264_master.m3u8?t=1724591283",
     "shots": [
       {
-        "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1848150/ss_f5a0b9185975002115bae18e851600dcd4632010.1920x1080.jpg?t=1724594622",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1848150/ss_f5a0b9185975002115bae18e851600dcd4632010.600x338.jpg?t=1724594622"
+        "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1848150/ss_f5a0b9185975002115bae18e851600dcd4632010.1920x1080.jpg?t=1797264717",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1848150/ss_f5a0b9185975002115bae18e851600dcd4632010.600x338.jpg?t=1797264717"
       },
       {
-        "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1848150/ss_63561052d5f50805abbd8e221eeb296a79c0fda4.1920x1080.jpg?t=1724594622",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1848150/ss_63561052d5f50805abbd8e221eeb296a79c0fda4.600x338.jpg?t=1724594622"
+        "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1848150/ss_63561052d5f50805abbd8e221eeb296a79c0fda4.1920x1080.jpg?t=1797264717",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1848150/ss_63561052d5f50805abbd8e221eeb296a79c0fda4.600x338.jpg?t=1797264717"
       },
       {
-        "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1848150/ss_3f1b6e149a7004ffff9eb1ce7e0ffc664aa8ce48.1920x1080.jpg?t=1724594622",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1848150/ss_3f1b6e149a7004ffff9eb1ce7e0ffc664aa8ce48.600x338.jpg?t=1724594622"
+        "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1848150/ss_3f1b6e149a7004ffff9eb1ce7e0ffc664aa8ce48.1920x1080.jpg?t=1797264717",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1848150/ss_3f1b6e149a7004ffff9eb1ce7e0ffc664aa8ce48.600x338.jpg?t=1797264717"
       },
       {
-        "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1848150/ss_84e000be74baa1edaa19df45f8f95b1c30df7164.1920x1080.jpg?t=1724594622",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1848150/ss_84e000be74baa1edaa19df45f8f95b1c30df7164.600x338.jpg?t=1724594622"
+        "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1848150/ss_84e000be74baa1edaa19df45f8f95b1c30df7164.1920x1080.jpg?t=1797264717",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1848150/ss_84e000be74baa1edaa19df45f8f95b1c30df7164.600x338.jpg?t=1797264717"
       }
     ],
-    "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1848150/header.jpg?t=1724594622",
+    "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1848150/header.jpg?t=1797264717",
     "genre": [
       "Приключенческие игры",
       "Казуальные игры",
       "Инди"
     ],
     "developer": "ShadowGate Studios",
-    "checked": "2026-12-10",
+    "checked": "2026-12-17",
     "steamFacts": {
       "modes": [
         "одиночная игра"
@@ -716,13 +716,13 @@
     },
     "reviews": 23,
     "posPct": 91,
-    "criticChecked": "2026-12-10",
+    "criticChecked": "2026-12-17",
     "releaseYear": 2021,
-    "ratingsChecked": "2026-12-16",
-    "backloggdChecked": "2026-12-16",
+    "ratingsChecked": "2026-12-17",
+    "backloggdChecked": "2026-12-17",
     "regions": {
       "campaign": "v2|gp-3334|1848150|2026-11-27|||IndieGala|https://www.gamerpower.com/open/mysterious-house-pc-giveaway",
-      "checked": 1797463084660,
+      "checked": 1797466684304,
       "kind": "library",
       "yes": [],
       "no": []
