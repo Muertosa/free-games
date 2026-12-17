@@ -300,7 +300,7 @@
       "backloggdChecked": "2026-12-17",
       "regions": {
         "campaign": "v2|gp-3861|5057050|2026-11-27|2026-12-31||itch.io|https://www.gamerpower.com/open/rulebound-itch-io-giveaway",
-        "checked": 1797502684026,
+        "checked": 1797531483157,
         "kind": "claim",
         "yes": [],
         "no": []
@@ -1080,6 +1080,28 @@
         "CIS": 34.99,
         "US": 39.99
       }
+    },
+    {
+      "title": "The Dark Meadow (Mobile)",
+      "store": "Epic Games",
+      "id": "gp-3889",
+      "source": "gp",
+      "worth": 5.99,
+      "end": null,
+      "day": "2026-12-24",
+      "appid": 0,
+      "summary": "",
+      "url": "https://www.gamerpower.com/open/the-dark-meadow-mobile-giveaway",
+      "cover": "https://www.gamerpower.com/offers/1b/6b24205b9fe59.jpg",
+      "keys": false,
+      "published": "2026-12-17",
+      "ids": [
+        "gp-3889"
+      ],
+      "slug": "the-dark-meadow-mobile",
+      "missing": null,
+      "expired": false,
+      "checked": "2026-12-17"
     }
   ],
   "upcoming": [
@@ -1240,8 +1262,10 @@
     "2101960": "2026-12-17",
     "2143680": "2026-12-17",
     "2162820": "2026-12-17",
+    "2184080": "2026-12-17",
     "2187290": "2026-12-17",
     "2221490": "2026-12-17",
+    "2361770": "2026-12-17",
     "2402680": "2026-12-17",
     "2478970": "2026-12-17",
     "2825110": "2026-12-17",
