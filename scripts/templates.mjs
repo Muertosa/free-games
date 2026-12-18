@@ -256,15 +256,30 @@ const cutoff=g=>g.showUntil||g.end||(g.day?g.day+'T21:00:00.000Z':'');
 function availableList(games){
   return listing(games)+'<p class="zd-muted" data-empty-list hidden>Акция завершилась. Здесь появятся новые раздачи после проверки.</p>';
 }
-function currentOffers(games){
-  if(!games.length||games.length>2)return '';
-  return games.map(g=>{
-    const action=g.freeSince?'Стала бесплатной навсегда':g.keys?'Ключ для Steam':'Бесплатно в '+esc(g.store);
-    const until=g.end?' до '+esc(deadline(g)):g.day?' до '+esc(day(g.day)):'';
-    return `<p data-zd-title="${esc(g.title)}" data-deadline="${esc(cutoff(g))}">${action} — ${info(g)}${until}.</p>`;
+// Keep the nearest deadlines visible in the initial HTML even in a busy sale.
+function endingSoon(games,now){
+  return games.filter(g=>!g.expired&&!g.freeSince&&Date.parse(cutoff(g))>now)
+    .sort((a,b)=>Date.parse(cutoff(a))-Date.parse(cutoff(b)));
+}
+function offerSummary(offers){
+  return offers.map(g=>{
+    let answer;
+    if(g.freeSince)answer=`Игра ${info(g)} стала бесплатной в ${esc(g.store)}. Срока окончания нет.`;
+    else{
+      const place=g.keys?(g.claim?.provider?' у '+esc(g.claim.provider):' у организатора'):' в '+esc(g.store);
+      const what=g.keys?'Ключ '+esc(g.store)+' для '+info(g):info(g);
+      const until=g.end?` до <strong>${atTime(g.end)}</strong>`:`. Акция заканчивается <time datetime="${esc(g.day)}">${esc(day(g.day))}</time>`;
+      answer=`${what} можно забрать${place}${until}.`;
+    }
+    return `<p data-zd-title="${esc(g.title)}" data-deadline="${esc(cutoff(g))}">${answer}</p>`;
   }).join('');
 }
-function hub(store,games,symbols,upcoming=[]){
+function currentOffers(games,now){
+  const limited=endingSoon(games,now);
+  const offers=limited.length?limited:games.filter(g=>g.freeSince&&Date.parse(cutoff(g))>now);
+  return offerSummary(offers.slice(0,2));
+}
+function hub(store,games,symbols,upcoming=[],now=Date.now()){
   const entries=games.filter(g=>!store||g.store===store);
   const active=entries.filter(g=>!g.expired).sort(store?(a,b)=>(a.end||a.day||'z').localeCompare(b.end||b.day||'z'):byStore);
   const past=entries.filter(g=>g.expired).sort((a,b)=>(b.end||b.day||'').localeCompare(a.end||a.day||''));
@@ -274,7 +289,7 @@ function hub(store,games,symbols,upcoming=[]){
     title='Раздачи бесплатных игр в Steam сегодня';
     desc='Какие игры сейчас раздают в Steam? Забери игру прямо в библиотеку или получи ключ у организатора. Условия, сроки акций и активация.';
     const permanent=active.filter(g=>g.freeSince),direct=active.filter(g=>!g.keys&&!g.freeSince),keys=active.filter(g=>g.keys);
-    body=`${currentOffers(active)}<p>${direct.length?'Выбери игру и добавь её на аккаунт в Steam до конца акции.':'Сейчас в Steam нет подтверждённых раздач с прямым добавлением в библиотеку.'} ${keys.length?'За ключом нужно перейти на сайт организатора. В карточке игры есть инструкция.':'Новые предложения появятся здесь после проверки.'}</p></div>
+    body=`${currentOffers(active,now)}<p>${direct.length?'Выбери игру и добавь её на аккаунт в Steam до конца акции.':'Сейчас в самом Steam нет раздач платных игр.'} ${keys.length?'За ключом нужно перейти на сайт организатора. В карточке игры есть инструкция.':'Новые предложения появятся здесь после проверки.'}</p></div>
     ${direct.length?'<h2 class="zd-archive">Что можно забрать в Steam без ключа</h2>'+availableList(direct):''}
     ${permanent.length?'<h2 class="zd-archive">Перешли на бесплатную модель</h2><p>Показываем эти игры в ленте семь дней. Играть бесплатно можно и позже.</p>'+listing(permanent):''}
     <h2 class="zd-archive">Раздачи ключей Steam</h2>
@@ -289,15 +304,28 @@ function hub(store,games,symbols,upcoming=[]){
     title='Бесплатные игры Epic Games Store сегодня';
     desc='Что сейчас раздают в Epic Games Store на ПК и до какого числа можно забрать игры. Следующая бесплатная игра, даты и время по Москве.';
     const teaser=nextEpic(epicEvents(upcoming)[0]);
-    body=`${currentOffers(active)}<p>${active.length?'Выбери свою страну в карточке игры. В магазине нажми «Получить» и проверь, что сумма заказа равна нулю.':'Пока нет подтверждённых раздач. Проверь ближайшие даты в календаре.'}</p></div>
+    body=`${currentOffers(active,now)}<p>${active.length?'Выбери свою страну в карточке игры. В магазине нажми «Получить» и проверь, что сумма заказа равна нулю.':'Пока нет подтверждённых раздач. Проверь ближайшие даты в календаре.'}</p></div>
     ${active.length?'<h2 class="zd-archive">Какие игры раздают в Epic Games?</h2>'+availableList(active):''}
     <section class="zd-explain"><h2>Что раздадут в Epic Games дальше?</h2>${teaser}
     <p>В <a href="${base}epic-games/calendar/">календаре раздач Epic Games</a> собраны анонсы магазина. Если название игры пока скрыто, в календаре уже можно посмотреть дату и время начала акции.</p>
     <h2>Где найти игру после получения?</h2><p>Оформи заказ с нулевой суммой и открой библиотеку в Epic Games Launcher. Если игра не появилась, сверь аккаунт с адресом в чеке и открой <a href="https://www.epicgames.com/account/transactions" rel="noopener" target="_blank">историю транзакций Epic Games</a>. Скачивание можно отложить.</p></section>`;
   }else{
-    title='Каталог игр на ПК и архив раздач';
-    desc='Найди игру по названию, проверь, действует ли раздача, и открой её страницу со сроками, условиями и скриншотами. Завершённые акции собраны отдельно.';
-    body=`<p>Прошедшие акции собраны внизу. Для поиска по названию открой <a href="${base}#games">поиск игр на главной</a>.</p></div>${listing(active)}`;
+    title='Сроки раздач игр на ПК и архив';
+    desc='Какие раздачи игр заканчиваются сегодня и в ближайшие дни? Смотри даты, время по Москве, магазины и условия получения. Прошедшие акции собраны в архиве.';
+    const timed=endingSoon(active,now);
+    const date=when(now,{dateStyle:'short'});
+    // A date-only offer is displayed until the following midnight in Moscow.
+    const today=timed.filter(g=>when(g.end||g.day+'T12:00:00Z',{dateStyle:'short'})===date);
+    const first=today.length?today:timed.slice(0,2);
+    const label=today.length?'Какие раздачи заканчиваются сегодня?':'Ближайшие сроки';
+    const intro=first.length?`<section id="deadlines" data-list-end="${esc(cutoff(first.at(-1)))}"><h2>${esc(label)}</h2>${offerSummary(first)}</section>`:'';
+    body=`${intro}<p>Найти игру по названию можно <a href="${base}#games">на главной</a>.</p></div>
+    ${active.length?'<h2 class="zd-archive">Что можно забрать бесплатно</h2>'+availableList(active):listing([])}
+    <section class="zd-explain" id="alerts"><h2>Как не пропустить бесплатные игры в Steam и Epic Games?</h2>
+    <p>На <a href="${base}#game-alerts">главной странице</a> найди «Уведомления о новых раздачах», нажми «Включить» и разреши уведомления в браузере. Если появится сообщение «Вкладку можно закрыть», новые раздачи будут приходить и после закрытия сайта.</p>
+    <p>На iPhone и iPad открой сайт в Safari, нажми «Поделиться» → «На экран Домой». Запусти Zero Drop с экрана «Домой» и включи уведомления.</p>
+    <h2>Как узнать, сколько я сэкономил на играх?</h2>
+    <p>После получения игры в магазине нажми плюс на обложке в <a href="${base}#games">списке раздач</a>. В разделе «Забрано» Zero Drop сложит известные цены отмеченных игр до акций. Чтобы видеть свою коллекцию и сумму на другом устройстве, войди через Telegram.</p></section>`;
   }
   const older=past.filter(g=>g.freeSince),ended=past.filter(g=>!g.freeSince);
   const archive=(ended.length?`<h2 class="zd-archive">Прошедшие раздачи</h2>${listing(ended)}`:'')+(older.length?`<h2 class="zd-archive">Стали бесплатными ранее</h2>${listing(older)}`:'');

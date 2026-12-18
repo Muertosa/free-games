@@ -6,7 +6,7 @@ import {publicText} from './public-site.mjs';
 import '../visibility.js';
 import assert from 'node:assert/strict';
 import {fillDescriptions,gameplay} from './descriptions.mjs';
-import {latestNews,hasOfferWindow,origin,detail,steamKeys,epicCalendar,spotlight,ratingHtml} from './templates.mjs';
+import {latestNews,hasOfferWindow,origin,detail,steamKeys,epicCalendar,spotlight,ratingHtml,hub} from './templates.mjs';
 import {steamTrailer,updateStoreData,updateSteamArchive} from './store-data.mjs';
 import {collect} from './collect.mjs';
 import {epicListPrice} from './epic-price.mjs';
@@ -281,6 +281,26 @@ assert.match(home,/<!--\/zd:list--><\/div>\s*<aside id="game-alerts"/);
 assert.deepEqual(steamFacts({}),{modes:[],ram:undefined,disk:undefined,russian:undefined});
 const specs=steamFacts({categories:[{id:2}],supported_languages:'English, русский',pc_requirements:{minimum:'<strong>Memory:</strong>2 GB RAM<br>Hard Drive: 5 GB'}});
 assert.deepEqual(specs,{modes:['одиночная игра'],ram:'2 ГБ',disk:'5 ГБ',russian:true});
+{
+  const time=Date.parse('2026-12-18T15:00:00Z');
+  const games=['2026-12-19T13:00Z','2026-12-18T18:00Z','2026-12-18T16:00Z','2026-12-18T15:00Z']
+    .map((end,i)=>({store:'Epic Games',id:'eg-'+i,ids:['eg-'+i],slug:'sample-'+i,title:'Sample '+i,end}));
+  const intro=(store,list,clock=time)=>hub(store,list,'',[],clock).split('<div class="zd-heading">')[1].split('</div>')[0];
+  const epic=intro('Epic Games',games);
+  assert.match(epic,/Sample 2[\s\S]*Sample 1/);
+  assert(!epic.includes('Sample 0')&&!epic.includes('Sample 3'));
+  const dayOnly={...games[0],end:null,day:'2026-12-18',title:'Title <special>'};
+  const today=intro('',[...games,dayOnly]);
+  assert.match(today,/заканчиваются сегодня/);
+  assert(today.includes('Title &lt;special&gt;')&&today.includes('<time datetime="2026-12-18">18 декабря</time>'));
+  assert(!today.includes('Sample 0')&&!today.includes('Sample 3'));
+  const midnight=intro('',[...games,dayOnly],Date.parse('2026-12-18T21:00Z'));
+  assert(midnight.includes('Sample 0')&&!midnight.includes('special')&&!midnight.includes('Sample 1'));
+  const free={...games[0],freeSince:'2026-12-15T10:00Z',showUntil:'2026-12-22T10:00Z',end:null};
+  assert(!intro('',[free]).includes('id="deadlines"'));
+  assert(intro('Epic Games',[free]).includes('Срока окончания нет'));
+  assert(!intro('',[]).includes('id="deadlines"'));
+}
 const snapshot=home.split('<!--zd:list-->')[1].split('<!--/zd:list-->')[0];
 for(const list of [snapshot,read('games/index.html').split(/<h2 class="zd-archive">(?:Прошедшие раздачи|Стали бесплатными ранее)/)[0]]){
   assert.deepEqual(Array.from(list.matchAll(/class="zd-tile-media" data-gallery="([^"]+)"/g),m=>m[1]),active.map(g=>g.slug));

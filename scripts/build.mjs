@@ -76,7 +76,7 @@ for(const [k,content] of Object.entries({collection:`<script type="application/l
   if(!block.test(root))throw Error('Missing slot '+k);
   root=root.replace(block,()=>`<!--zd:${k}-->\n${content}\n<!--/zd:${k}-->`);
 }
-const pages=new Map([['',root],['steam/',hub('Steam',games,symbols)],['epic-games/',hub('Epic Games',games,symbols,upcoming)],['games/',hub('',games,symbols)]]);
+const pages=new Map([['',root],['steam/',hub('Steam',games,symbols,[],now)],['epic-games/',hub('Epic Games',games,symbols,upcoming,now)],['games/',hub('',games,symbols,[],now)]]);
 if(data.games.some(g=>g.slug==='telegram'))throw Error('Reserved channel path');
 pages.set('games/telegram/',telegramPage(symbols));
 pages.set('steam/keys/',steamKeys(games,symbols));
