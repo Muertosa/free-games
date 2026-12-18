@@ -1,4 +1,4 @@
-import {isKeyOffer,keyOffer} from './key-offers.mjs';
+import {isKeyOffer,keyOffer,resolveStoreLink} from './key-offers.mjs';
 import {epicListPrice} from './epic-price.mjs';
 import {storefronts} from './storefronts.mjs';
 import {steamFacts} from './game-facts.mjs';
@@ -42,6 +42,9 @@ export async function collect(previous,editorial,now=Date.now()){
     if(keys)title=title.replace(/\s+(?:Steam|GOG|Epic Games)$/i,'');
     const [app,summary,link,until,terms]=editorial[g.id]||[];
     const offer=keys?await keyOffer(g,store,link,terms):{url:link||g.open_giveaway_url};
+    const platforms=String(g.platforms||'');
+    if(/\((?:mobile|android|ios)(?:\s+only)?\)/i.test(title)||
+      (/\b(?:mobile|android|ios)\b/i.test(platforms)&&!/\b(?:pc|windows|mac|linux)\b/i.test(platforms)))offer.mobile=true;
     const endDay=/^\d{4}-\d\d-\d\d /.test(g.end_date||'')?g.end_date.slice(0,10):'';
     const end=until?.startsWith(endDay)&&endDay?iso(until):null;
     add({title,store,id:'gp-'+g.id,source:'gp',worth:parseFloat(String(g.worth).replace(/[^\d.]/g,'')),end,day:endDay,appid:app||0,summary:summary||'',...offer,cover:g.image||g.thumbnail,keys,published:String(g.published_date||'').slice(0,10)});
@@ -128,6 +131,7 @@ export async function collect(previous,editorial,now=Date.now()){
     delete record.freeSince;
     delete record.showUntil;
     if(row.source!=='gp')delete record.keys;
+    if(!row.mobile)delete record.mobile;
     if(!record.keys)delete record.claim;
     // A verified app ID can arrive after an unsuccessful title search.
     if(row.appid&&row.appid!==old?.appid){
@@ -146,6 +150,8 @@ export async function collect(previous,editorial,now=Date.now()){
     }
   }
   const games=[...map.values()];
+  const referrals=games.filter(g=>!g.expired&&!g.keys&&g.url.startsWith('https://www.gamerpower.com/open/'));
+  for(let i=0;i<referrals.length;i+=4)await Promise.all(referrals.slice(i,i+4).map(game=>resolveStoreLink(game)));
   await enrichCatalog(games,now);
   const calendar=available.ep?upcoming:previous.upcoming||[];
   return {games,upcoming:calendar.filter(x=>Date.parse(x.start)>now).sort((a,b)=>a.start.localeCompare(b.start))};

@@ -249,7 +249,7 @@
       "day": "2026-12-31",
       "appid": 5057050,
       "summary": "В Rulebound нужно одновременно наращивать счётчик и следить за странными событиями вокруг. Стоит сосредоточиться на одной задаче, и другая может выйти из-под контроля.",
-      "url": "https://www.gamerpower.com/open/rulebound-itch-io-giveaway",
+      "url": "https://garagemonke.itch.io/rulebound",
       "cover": "https://www.gamerpower.com/offers/1b/6b0a0de4276dc.jpg",
       "keys": false,
       "published": "2026-11-27",
@@ -299,8 +299,8 @@
       "ratingsChecked": "2026-12-18",
       "backloggdChecked": "2026-12-18",
       "regions": {
-        "campaign": "v2|gp-3861|5057050|2026-11-27|2026-12-31||itch.io|https://www.gamerpower.com/open/rulebound-itch-io-giveaway",
-        "checked": 1797599885765,
+        "campaign": "v2|gp-3861|5057050|2026-11-27|2026-12-31||itch.io|https://garagemonke.itch.io/rulebound",
+        "checked": 1797602652345,
         "kind": "claim",
         "yes": [],
         "no": []
@@ -549,7 +549,7 @@
       "day": "2027-01-05",
       "appid": 640890,
       "summary": "Пробирайтесь по лабиринтам с психоделическим уклоном под холодные электронические ритмы. Представьте себе смесь Super Meat Boy и Geometry Wars.",
-      "url": "https://www.gamerpower.com/open/will-glow-the-wisp-itchio",
+      "url": "https://parttimeindie.itch.io/will-glow-the-wisp",
       "cover": "https://www.gamerpower.com/offers/1b/626ffdf25e02f.jpg",
       "keys": false,
       "published": "2026-12-11",
@@ -607,8 +607,8 @@
         "Инди"
       ],
       "regions": {
-        "campaign": "v2|gp-1482|640890|2026-12-11|2027-01-05||itch.io|https://www.gamerpower.com/open/will-glow-the-wisp-itchio",
-        "checked": 1797589091094,
+        "campaign": "v2|gp-1482|640890|2026-12-11|2027-01-05||itch.io|https://parttimeindie.itch.io/will-glow-the-wisp",
+        "checked": 1797602652345,
         "kind": "claim",
         "yes": [],
         "no": []
@@ -885,7 +885,7 @@
       "day": "2026-12-20",
       "appid": 4503570,
       "summary": "Отправься в проклятый город в этом беспощадном survival horror от первого лица. Благодаря гиперреалистичной атмосфере и экстремальной механике выживания, тебе придется экономить ресурсы в инвентаре и столкнуться лицом к лицу со своими худшими кошмарами, чтобы спасти жену и дочь.",
-      "url": "https://www.gamerpower.com/open/molokaust-itch-io-giveaway",
+      "url": "https://elp3luca.itch.io/molokaust",
       "cover": "https://www.gamerpower.com/offers/1b/6ae25ef1a9917.jpg",
       "keys": false,
       "published": "2026-10-28",
@@ -934,8 +934,8 @@
       "criticChecked": "2026-12-16",
       "backloggdChecked": "2026-12-18",
       "regions": {
-        "campaign": "v2|gp-3829|4503570|2026-10-28|2026-12-20||itch.io|https://www.gamerpower.com/open/molokaust-itch-io-giveaway",
-        "checked": 1797596284494,
+        "campaign": "v2|gp-3829|4503570|2026-10-28|2026-12-20||itch.io|https://elp3luca.itch.io/molokaust",
+        "checked": 1797602652345,
         "kind": "claim",
         "yes": [],
         "no": []
@@ -1072,7 +1072,7 @@
       "day": "2026-12-24",
       "appid": 0,
       "summary": "",
-      "url": "https://www.gamerpower.com/open/the-dark-meadow-mobile-giveaway",
+      "url": "https://store.epicgames.com/mobile",
       "cover": "https://www.gamerpower.com/offers/1b/6b24205b9fe59.jpg",
       "keys": false,
       "published": "2026-12-17",
@@ -1082,7 +1082,8 @@
       "slug": "the-dark-meadow-mobile",
       "missing": null,
       "expired": false,
-      "checked": "2026-12-18"
+      "checked": "2026-12-18",
+      "mobile": true
     }
   ],
   "upcoming": [

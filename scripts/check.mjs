@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import './check-transitions.mjs';
+import './check-claim-links.mjs';
 import {recommended,coverOptions,curate} from './deal-quality.mjs';
 import {refreshDealMedia} from './deal-media.mjs';
 import {publicText} from './public-site.mjs';

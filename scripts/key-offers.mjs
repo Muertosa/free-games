@@ -9,17 +9,30 @@ export function isKeyOffer(g){
     /\b(?:claim|unlock|receive|get|redeem)\s+(?:a |your |the )?(?:free )?steam (?:key|code)\b/i.test(g.instructions||'');
 }
 
+async function destination(source,request){
+  if(!referral.test(source))return source;
+  try{
+    const response=await request(source,{redirect:'manual',signal:AbortSignal.timeout(6000)});
+    const target=response.status>=300&&response.status<400?response.headers.get('location')||'':'';
+    await response.body?.cancel();
+    return target;
+  }catch{return ''}
+}
+
+export async function resolveStoreLink(game,request=fetch){
+  if(game.keys||game.expired||!referral.test(game.url)||!['itch.io','Epic Games'].includes(game.store))return;
+  const target=await destination(game.url,request);
+  if(game.store==='itch.io'&&/^https:\/\/[a-z0-9-]+\.itch\.io\/[a-z0-9_-]+\/?$/i.test(target))game.url=target;
+  if(game.store==='Epic Games'){
+    if(/^https:\/\/store\.epicgames\.com\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?p\/[a-z0-9_-]+\/?$/i.test(target))game.url=target;
+    if(game.mobile&&/^https:\/\/store\.epicgames\.com\/mobile\/?(?:\?lang=[a-z-]+)?$/i.test(target))game.url='https://store.epicgames.com/mobile';
+  }
+}
+
 export async function keyOffer(g,store,link,terms={},request=fetch){
   const source=link||g.open_giveaway_url;
   const slug=referral.exec(source)?.[1];
-  let target=source;
-  if(slug){
-    try{
-      const response=await request(source,{redirect:'manual',signal:AbortSignal.timeout(6000)});
-      target=response.status>=300&&response.status<400?response.headers.get('location')||'':'';
-      await response.body?.cancel();
-    }catch{target=''}
-  }
+  const target=await destination(source,request);
   const last=store==='PC'?'Активируй ключ по инструкции организатора.':store==='Steam'?'В Steam открой «Игры» → «Активировать в Steam» и введи ключ.':
     'Введи ключ в разделе активации '+store+'.';
   const hints=g.instructions||'';

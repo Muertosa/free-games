@@ -59,7 +59,13 @@ const mediaOf=({slug,title,video,videoAudio,poster,cover,appid,shots,regions,sto
 const regionSlot=g=>g.expired?'':'<div data-zd-regions="'+esc(g.slug)+'"></div>';
 const channelButton=label=>'<a class="zd-btn zd-channel" href="https://t.me/+eai5H1pXvK44YmJi" data-channel-link target="_blank" rel="noopener noreferrer" aria-label="'+label+' — канал Zero Drop"><i class="tg-plane" aria-hidden="true"></i>'+label+'</a>';
 const channel=channelButton('Раздачи в Telegram');
-const placeName=g=>g.claim?g.claim.provider+' · ключ для '+g.store+(g.claim.cost?' · '+g.claim.cost:''):g.store;
+const placeName=g=>(g.claim?g.claim.provider+' · ключ для '+g.store+(g.claim.cost?' · '+g.claim.cost:''):g.store)+(g.mobile?' · Для телефона':'');
+const cardTitle=g=>g.mobile?g.title.replace(/\s+\(mobile\)$/i,''):g.title;
+function claimHint(g){
+  if(g.expired||g.keys)return;
+  if(/^https:\/\/(?:www\.)?gamerpower\.com\//i.test(g.url))return 'Сначала откроется GamerPower';
+  if(g.url==='https://store.epicgames.com/mobile')return 'Ищи игру в разделе бесплатных игр Epic на телефоне';
+}
 const link=(g,label='Забрать игру')=>`<a class="zd-btn grab" href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">${g.keys?'Забрать':label} <span aria-hidden="true">↗</span></a>`;
 const hubLinks=`<div class="zd-hubs"><a href="${base}steam/">Раздачи Steam</a><a href="${base}steam/keys/">Ключи Steam</a><a href="${base}epic-games/">Раздачи Epic Games</a><a href="${base}epic-games/calendar/">Расписание Epic Games</a><a href="${base}games/">Все игры и архив</a></div>`;
 const picture=(g,lazy=true)=>`<img src="${esc(image(g))}" alt="" ${lazy?'loading="lazy"':''} referrerpolicy="no-referrer">`;
@@ -101,7 +107,7 @@ function spotlight(games,upcoming,now){
     <div class="feature-copy"><span class="feature-tag"><span aria-hidden="true">✦</span> ${chosen.freeSince?'Стала бесплатной навсегда':'Раздача дня'}</span>
     <div class="feature-text"><span class="feature-store">${esc(placeName(chosen))}${listPrice(chosen)?` · <s data-feature-price="${esc(chosen.id)}">$${chosen.worth.toFixed(2).replace('.',',')}</s>`:''}${chosen.end?' · до '+esc(when(chosen.end))+' МСК':''}</span>
     <h2>${info(chosen)}</h2>
-    ${regionSlot(chosen)}
+    ${regionSlot(chosen)}${claimHint(chosen)?`<small>${esc(claimHint(chosen))}</small>`:''}
     <div class="feature-actions">${link(chosen)}</div></div></div></article>`:'';
   const featured=`<div class="zd-highlights">${slides}
    <div class="zd-side"><div class="zd-row"><h2>Последний шанс</h2><a class="jump-date" href="#calendar">${navCalendar}Календарь</a></div>
@@ -117,7 +123,7 @@ function spotlight(games,upcoming,now){
     ${e.mystery?'<div class="zd-mystery" aria-hidden="true">?</div>':picture(e)}
     <div class="zd-event-name"><small>${e.isStart?'Старт':'Конец раздачи'} · ${esc(placeName(e))}</small><h3>${e.isStart?`<a href="${esc(e.url)}" rel="noopener" target="_blank">${esc(e.title)}</a>`:info(e)}</h3></div></div>`).join('')}
     <p class="zd-none"${events.length?' hidden':''}>Подтверждённых дат пока нет. Следим за объявлениями магазинов.</p></div></section>`;
-  const data={games:active.map(({genre,developer,checked,ratingsChecked,criticChecked,epicChecked,backloggdChecked,releaseYear,missing,steamFacts,...g})=>g),upcoming,
+  const data={games:active.map(({genre,developer,checked,ratingsChecked,criticChecked,epicChecked,backloggdChecked,releaseYear,missing,steamFacts,...g})=>({...g,cardTitle:g.mobile?cardTitle(g):undefined,claimHint:claimHint(g)})),upcoming,
     // Keep verified vault prices for collections saved before Epic revealed the price.
     ended:games.filter(g=>g.expired&&g.end&&(g.epicUsd||now-Date.parse(g.end)<86400000)).map(({ids,end,day,epicUsd})=>({ids,end,day,epicUsd}))};
   return {featured,calendar,data};
@@ -163,12 +169,13 @@ function gameMetadata(g){
   const long=g.expired?`${name} — прошедшая раздача в ${place}`:g.keys?`${name} — ключ для ${g.store}`:`${name} бесплатно в ${place}`;
   const title=long.length<=48?long:`${name} — ${action}`;
   const first=g.claim&&!g.expired?`Ключ для ${g.store} на ${g.claim.domain}. Как получить и активировать ${name}.`:g.expired?`Раздача ${name} в ${place} завершена.`:g.keys?`Где получить ключ Steam для ${name} и как его активировать.`:`Как забрать ${name} бесплатно в ${place}${g.end?' до '+deadline(g):g.day?' до '+day(g.day):''}.`;
-  const fallback=g.expired?'Посмотри другие игры, которые ещё можно забрать на ПК.':g.keys?'Проверь условия акции и наличие кодов у организатора.':g.video?'Условия раздачи, трейлер и скриншоты игры на ПК.':'Проверь условия акции и перейди на страницу игры в магазине.';
+  const fallback=g.expired?'Посмотри другие игры, которые ещё можно забрать на ПК.':g.keys?'Проверь условия акции и наличие кодов у организатора.':g.mobile?'Раздача для телефона.':g.video?'Условия раздачи, трейлер и скриншоты игры на ПК.':'Проверь условия акции и перейди на страницу игры в магазине.';
   const sentence=g.summary?.match(/^.+?[.!?](?=\s|$)/u)?.[0];
   const extra=[sentence,fallback].find(t=>t&&first.length+t.length<=154);
   return {title,desc:extra?`${first} ${extra}`:first};
 }
 function gameHelp(g){
+  if(g.mobile)return '';
   const note=notes[g.id]||g.ids?.map(id=>notes[id]).find(Boolean);
   const offerHelp=note&&!g.keys?`<section class="zd-explain"><h2>${esc(note[0])}</h2><p>${esc(note[1])} <a href="${esc(g.url)}" rel="noopener" target="_blank">Страница игры в ${esc(g.store)}</a></p></section>`:'';
   const f=g.steamFacts;
@@ -191,9 +198,10 @@ function relatedGames(game,games){
   return `<section class="zd-explain zd-more"><h2>Другие раздачи в ${esc(game.store)}</h2>${items?`<ul>${items}</ul>`:''}${link}</section>`;
 }
 function detail(g,symbols,games=[]){
+  if(g.mobile)g={...g,title:cardTitle(g)};
   const instructions=g.freeSince?'Открой страницу в Steam и нажми «Играть». Игра перешла на бесплатную модель. Добавлять её в библиотеку до определённой даты не нужно.':g.keys?'Открой страницу акции, проверь условия и получи ключ. В клиенте Steam выбери «Игры» → «Активировать в Steam» и введи его.':({
     'Steam':'Войди в Steam и найди предложение с нулевой ценой. Нажми «Добавить на аккаунт» и проверь, появилась ли игра в библиотеке.',
-    'Epic Games':'Открой Epic Games Store, войди в аккаунт и нажми «Получить». Перед подтверждением проверь, что сумма заказа равна нулю.',
+    'Epic Games':g.mobile?'Открой приложение Epic Games Store на телефоне. Найди игру в бесплатных раздачах, нажми «Получить» и проверь, что цена равна нулю.':'Открой Epic Games Store, войди в аккаунт и нажми «Получить». Перед подтверждением проверь, что сумма заказа равна нулю.',
     'IndieGala':'Войди в IndieGala. На странице раздачи нажми «Add to Library», затем открой раздел «My Library» для загрузки игры.',
     'STOVE':'Войди в аккаунт STOVE и добавь игру в корзину. Проверь, что итоговая цена равна нулю, и заверши заказ.',
     'itch.io':g.regions?.kind==='download'?'Нажми «Download Now». Если itch.io предложит выбрать цену, можно перейти сразу к скачиванию без оплаты. Сохрани файлы игры на своём устройстве.':'На странице itch.io выбери «Download or Claim». Войди в свой аккаунт и сохрани игру в библиотеке, если доступна кнопка «Claim».'
@@ -201,7 +209,7 @@ function detail(g,symbols,games=[]){
   const {title,desc}=gameMetadata(g);
   const html=`<article class="zd-detail" data-expiry="${g.expired?'':g.end||''}"><div class="detail-art">
     <div class="zd-shot" data-gallery="${esc(g.slug)}">${coverImage(g)}</div>
-    </div><div class="detail-content"><div class="feature-store">${esc(placeName(g))} · ПК</div><h1>${esc(g.title)}</h1>
+    </div><div class="detail-content"><div class="feature-store">${esc(placeName(g))}${g.mobile?'':' · ПК'}</div><h1>${esc(g.title)}</h1>
     ${g.summary?`<p>${esc(g.summary)}</p>`:''}
     ${regionSlot(g)}
     ${ratingHtml(g)}
@@ -209,10 +217,10 @@ function detail(g,symbols,games=[]){
     <p>${!g.freeSince&&!g.expired&&!g.end&&!g.day?'Срок окончания не указан':g.freeSince?`<strong>Стала бесплатной навсегда</strong> · ${esc(day(g.published))}`:`${g.expired?'Завершена':'До'} <strong>${g.expired&&!g.end&&!g.day?'Дата не указана':esc(deadline(g))}</strong>`}</p></div>
     ${g.freeSince?'':`<div class="zd-ended"${g.expired?'':' hidden'}>Раздача завершена. <a href="${base}#games">Что можно забрать сейчас?</a></div>`}
     ${!g.expired&&g.claim?`<div class="zd-key-steps"><h2>${g.claim.indirect?'Условия на':'Ключ выдаёт'} ${esc(g.claim.domain)}</h2><ol>${g.claim.steps.map(step=>`<li>${esc(step)}</li>`).join('')}</ol></div>`:''}
-    <div class="feature-actions">${g.freeSince&&g.expired?`<a class="zd-btn" href="${esc(g.url)}" rel="noopener" target="_blank">Открыть Steam</a>`:g.freeSince?link(g,'Играть в Steam'):g.expired?'':link(g,'Забрать в '+esc(g.store))}${channel}</div></div></article>
+    ${claimHint(g)?`<p class="zd-muted">${esc(claimHint(g))}</p>`:''}<div class="feature-actions">${g.freeSince&&g.expired?`<a class="zd-btn" href="${esc(g.url)}" rel="noopener" target="_blank">Открыть Steam</a>`:g.freeSince?link(g,'Играть в Steam'):g.expired?'':link(g,claimHint(g)?'Забрать':'Забрать в '+esc(g.store))}${channel}</div></div></article>
     ${g.expired||g.claim?'':`<section class="zd-explain zd-claim"><h2>Как забрать ${esc(g.title)} бесплатно</h2><p>${esc(instructions)}</p></section>`}
     ${gameHelp(g)}${relatedGames(g,games)}`;
-  return page({title,desc,path:'games/'+g.slug+'/',html,photo:g.poster||g.cover,game:g,symbols,schema:{mainEntity:{'@type':'VideoGame',name:g.title,gamePlatform:'PC',image:g.poster||g.cover,genre:g.genre,description:g.summary||undefined}}});
+  return page({title,desc,path:'games/'+g.slug+'/',html,photo:g.poster||g.cover,game:g,symbols,schema:{mainEntity:{'@type':'VideoGame',name:g.title,gamePlatform:g.mobile?'Mobile':'PC',image:g.poster||g.cover,genre:g.genre,description:g.summary||undefined}}});
 }
 function telegramPage(symbols){
   const title='Раздачи игр в Telegram';
