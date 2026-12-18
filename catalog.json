@@ -1306,6 +1306,118 @@
           "SA"
         ]
       }
+    },
+    {
+      "title": "Vampire Party",
+      "store": "Steam",
+      "id": "gp-3896",
+      "source": "gp",
+      "worth": 1.99,
+      "end": null,
+      "day": "2026-12-20",
+      "appid": 5711280,
+      "summary": "",
+      "url": "https://www.gamerpower.com/open/vampire-party-steam-giveaway",
+      "cover": "https://www.gamerpower.com/offers/1b/6b256a77eb1bf.jpg",
+      "keys": false,
+      "published": "2026-12-18",
+      "ids": [
+        "gp-3896"
+      ],
+      "slug": "vampire-party",
+      "missing": null,
+      "expired": false,
+      "steamFacts": {
+        "modes": [
+          "одиночная игра",
+          "сетевые матчи",
+          "игра на одном экране",
+          "кооператив",
+          "геймпад"
+        ],
+        "ram": "4 ГБ",
+        "disk": "2 ГБ",
+        "russian": false
+      },
+      "video": "https://video.akamai.steamstatic.com/store_trailers/5711280/1851532690/522babf8387f45044f148ecbb0fa8429f7602f2c/1797589398/hls_264_master.m3u8?t=1797591494",
+      "shots": [
+        {
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5711280/ec9bc14da12260c1c1d17312efbf55a6c2154c03/ss_ec9bc14da12260c1c1d17312efbf55a6c2154c03.1920x1080.jpg?t=1797614179",
+          "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5711280/ec9bc14da12260c1c1d17312efbf55a6c2154c03/ss_ec9bc14da12260c1c1d17312efbf55a6c2154c03.600x338.jpg?t=1797614179"
+        },
+        {
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5711280/d9c3f71245e6285944b9a7743730f711623e04ca/ss_d9c3f71245e6285944b9a7743730f711623e04ca.1920x1080.jpg?t=1797614179",
+          "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5711280/d9c3f71245e6285944b9a7743730f711623e04ca/ss_d9c3f71245e6285944b9a7743730f711623e04ca.600x338.jpg?t=1797614179"
+        },
+        {
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5711280/14fa82dfffbc9cbf71fd0b1820c6a6b68bd2c627/ss_14fa82dfffbc9cbf71fd0b1820c6a6b68bd2c627.1920x1080.jpg?t=1797614179",
+          "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5711280/14fa82dfffbc9cbf71fd0b1820c6a6b68bd2c627/ss_14fa82dfffbc9cbf71fd0b1820c6a6b68bd2c627.600x338.jpg?t=1797614179"
+        },
+        {
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5711280/fb09c561ff1b3ecabaa0167239af696cd1f9f144/ss_fb09c561ff1b3ecabaa0167239af696cd1f9f144.1920x1080.jpg?t=1797614179",
+          "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5711280/fb09c561ff1b3ecabaa0167239af696cd1f9f144/ss_fb09c561ff1b3ecabaa0167239af696cd1f9f144.600x338.jpg?t=1797614179"
+        }
+      ],
+      "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5711280/621a051d00730c1833ef5745e105aeb2fa2803b2/header.jpg?t=1797614179",
+      "genre": [
+        "Экшены",
+        "Казуальные игры"
+      ],
+      "developer": "poncle",
+      "checked": "2026-12-18",
+      "releaseYear": 2026,
+      "reviews": 2,
+      "posPct": 100,
+      "ratingsChecked": "2026-12-18",
+      "criticChecked": "2026-12-18",
+      "backloggdChecked": "2026-12-18",
+      "regions": {
+        "campaign": "v2|gp-3896|5711280|2026-12-18|2026-12-20||Steam|https://www.gamerpower.com/open/vampire-party-steam-giveaway",
+        "checked": 1797617886595,
+        "yes": [
+          "BY",
+          "RU",
+          "KZ",
+          "UZ",
+          "AM",
+          "AZ",
+          "KG",
+          "TJ",
+          "MD",
+          "TM",
+          "UA",
+          "GE",
+          "LV",
+          "LT",
+          "EE",
+          "PL",
+          "DE",
+          "TR",
+          "CZ",
+          "FR",
+          "GB",
+          "IT",
+          "ES",
+          "NL",
+          "FI",
+          "RS",
+          "RO",
+          "IL",
+          "AE",
+          "US",
+          "CA",
+          "BR",
+          "AR",
+          "CN",
+          "KR",
+          "JP",
+          "IN",
+          "AU",
+          "ID",
+          "SA"
+        ],
+        "no": []
+      }
     }
   ],
   "upcoming": [
