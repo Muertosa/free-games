@@ -691,7 +691,7 @@
       "backloggdChecked": "2026-12-18",
       "regions": {
         "campaign": "v2|gp-3886||2026-12-14|2026-12-31|bunnyhop-a179fb|Epic Games|https://store.epicgames.com/p/bunnyhop-a179fb",
-        "checked": 1797578289737,
+        "checked": 1797603493406,
         "yes": [],
         "no": [
           "RU",
@@ -1084,6 +1084,153 @@
       "expired": false,
       "checked": "2026-12-18",
       "mobile": true
+    },
+    {
+      "title": "Breathedge",
+      "store": "Steam",
+      "id": "gp-2994",
+      "source": "gp",
+      "worth": 24.99,
+      "end": null,
+      "day": "2026-12-19",
+      "appid": 738520,
+      "summary": "Погрузитесь в историю простого мужика с простыми потребностями, пытающегося выжить в пучинах открытого космоса. Исследуйте, стройте, пинайте трупы и тычьте во всё курицей.",
+      "url": "https://www.fanatical.com/en/game/breathedge",
+      "claim": {
+        "provider": "Fanatical",
+        "domain": "fanatical.com",
+        "steps": [
+          "Войди на Fanatical и подпишись на рассылку.",
+          "Привяжи аккаунт Steam.",
+          "Добавь игру в корзину, оформи бесплатный заказ и скопируй ключ.",
+          "В Steam открой «Игры» → «Активировать в Steam» и введи ключ."
+        ]
+      },
+      "cover": "https://www.gamerpower.com/offers/1b/6747512096284.jpg",
+      "keys": true,
+      "published": "2026-12-18",
+      "ids": [
+        "gp-2994"
+      ],
+      "slug": "breathedge",
+      "missing": null,
+      "expired": false,
+      "steamFacts": {
+        "modes": [
+          "одиночная игра",
+          "геймпад"
+        ],
+        "ram": "8 ГБ",
+        "disk": "7 ГБ",
+        "russian": true
+      },
+      "metacritic": 71,
+      "video": "https://video.akamai.steamstatic.com/store_trailers/738520/347479/59679662b1c1ef010b0577def835a1a500740a34/1750576889/hls_264_master.m3u8?t=1613071240",
+      "shots": [
+        {
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/738520/ss_be835729e27b73bdd38394c3aed1b4e1faa5258a.1920x1080.jpg?t=1788188445",
+          "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/738520/ss_be835729e27b73bdd38394c3aed1b4e1faa5258a.600x338.jpg?t=1788188445"
+        },
+        {
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/738520/ss_e81cfce7684ed47116e7b38acb950cd2dfc50cb7.1920x1080.jpg?t=1788188445",
+          "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/738520/ss_e81cfce7684ed47116e7b38acb950cd2dfc50cb7.600x338.jpg?t=1788188445"
+        },
+        {
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/738520/ss_d37ef9a75a94e7b3212698d2ca2d562d29809e10.1920x1080.jpg?t=1788188445",
+          "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/738520/ss_d37ef9a75a94e7b3212698d2ca2d562d29809e10.600x338.jpg?t=1788188445"
+        },
+        {
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/738520/ss_61161823f629462c8c11a0d20359b800095f9288.1920x1080.jpg?t=1788188445",
+          "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/738520/ss_61161823f629462c8c11a0d20359b800095f9288.600x338.jpg?t=1788188445"
+        }
+      ],
+      "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/738520/header.jpg?t=1788188445",
+      "genre": [
+        "Экшены",
+        "Приключенческие игры",
+        "Инди"
+      ],
+      "developer": "RedRuins Softworks",
+      "checked": "2026-12-18",
+      "releaseYear": 2021,
+      "reviews": 15016,
+      "posPct": 82,
+      "ratingsChecked": "2026-12-18",
+      "backloggd": {
+        "id": 89326,
+        "slug": "breathedge",
+        "score": 2.7,
+        "votes": 810
+      },
+      "backloggdChecked": "2026-12-18"
+    },
+    {
+      "title": "Circle Empires",
+      "store": "GOG",
+      "id": "gp-3894",
+      "source": "gp",
+      "worth": 8.99,
+      "end": null,
+      "day": "2026-12-21",
+      "appid": 834740,
+      "summary": "Вселенная Circle Empires состоит из взаимопересекающихся кругов, в каждом из которых полно врагов и добычи. Вы — богоподобный глава крошечного королевства на пути к власти.",
+      "url": "https://www.gamerpower.com/open/circle-empires-gog-giveaway",
+      "cover": "https://www.gamerpower.com/offers/1b/6b253db08cc1f.jpg",
+      "keys": false,
+      "published": "2026-12-18",
+      "ids": [
+        "gp-3894"
+      ],
+      "slug": "circle-empires",
+      "missing": null,
+      "expired": false,
+      "steamFacts": {
+        "modes": [
+          "одиночная игра"
+        ],
+        "ram": "3 ГБ",
+        "disk": "1 ГБ",
+        "russian": true
+      },
+      "video": "https://video.akamai.steamstatic.com/store_trailers/834740/173971/839c93da806d39767de29d4de9a76b80ed307e44/1751150370/hls_264_master.m3u8?t=1532006320",
+      "shots": [
+        {
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/834740/ss_0282585ae17f5e5924fa69e2d0d4ca9e7afd9314.1920x1080.jpg?t=1786344647",
+          "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/834740/ss_0282585ae17f5e5924fa69e2d0d4ca9e7afd9314.600x338.jpg?t=1786344647"
+        },
+        {
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/834740/ss_d252cbbc09f2dd7adfc299212c4695aaf59c18db.1920x1080.jpg?t=1786344647",
+          "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/834740/ss_d252cbbc09f2dd7adfc299212c4695aaf59c18db.600x338.jpg?t=1786344647"
+        },
+        {
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/834740/ss_9f6022ec130bcc0272db3157275add5e7d119b63.1920x1080.jpg?t=1786344647",
+          "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/834740/ss_9f6022ec130bcc0272db3157275add5e7d119b63.600x338.jpg?t=1786344647"
+        },
+        {
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/834740/ss_4f6a8e66ba4dc1c48e439f7b8a487024219930de.1920x1080.jpg?t=1786344647",
+          "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/834740/ss_4f6a8e66ba4dc1c48e439f7b8a487024219930de.600x338.jpg?t=1786344647"
+        }
+      ],
+      "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/834740/header.jpg?t=1786344647",
+      "genre": [
+        "Казуальные игры",
+        "Инди",
+        "Стратегии"
+      ],
+      "developer": "Luminous",
+      "checked": "2026-12-18",
+      "releaseYear": 2018,
+      "reviews": 3765,
+      "posPct": 89,
+      "ratingsChecked": "2026-12-18",
+      "criticChecked": "2026-12-18",
+      "backloggd": {
+        "id": 104937,
+        "slug": "circle-empires",
+        "score": 2.9,
+        "votes": 114
+      },
+      "backloggdChecked": "2026-12-18"
     }
   ],
   "upcoming": [
@@ -1312,6 +1459,7 @@
     "699170": "2026-12-18",
     "700160": "2026-12-18",
     "710920": "2026-12-18",
+    "727530": "2026-12-18",
     "738540": "2026-12-18",
     "752590": "2026-12-18",
     "757300": "2026-12-18",
@@ -1414,6 +1562,7 @@
     "1466230": "2026-12-18",
     "1466640": "2026-12-18",
     "1472660": "2026-12-18",
+    "1500940": "2026-12-18",
     "1517180": "2026-12-18",
     "1525660": "2026-12-18",
     "1578650": "2026-12-18",
@@ -1422,6 +1571,7 @@
     "1619520": "2026-12-18",
     "1623730": "2026-12-18",
     "1668190": "2026-12-18",
+    "1668690": "2026-12-18",
     "1681430": "2026-12-18",
     "1693980": "2026-12-18",
     "1726120": "2026-12-18",
