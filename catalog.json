@@ -300,7 +300,7 @@
       "backloggdChecked": "2026-12-18",
       "regions": {
         "campaign": "v2|gp-3861|5057050|2026-11-27|2026-12-31||itch.io|https://www.gamerpower.com/open/rulebound-itch-io-giveaway",
-        "checked": 1797574696516,
+        "checked": 1797599885765,
         "kind": "claim",
         "yes": [],
         "no": []
@@ -461,7 +461,7 @@
       ],
       "regions": {
         "campaign": "v2|gp-3878||2026-12-09|2026-12-22||STOVE|https://store.onstove.com/en/games/107166",
-        "checked": 1797574696516,
+        "checked": 1797599885765,
         "kind": "sale",
         "yes": [],
         "no": []
@@ -773,7 +773,7 @@
       "backloggdChecked": "2026-12-18",
       "regions": {
         "campaign": "v2|st-590830|590830|2026-12-15|||Steam|https://store.steampowered.com/app/590830/",
-        "checked": 1797574696516,
+        "checked": 1797599885765,
         "yes": [
           "BY",
           "RU",
@@ -864,27 +864,8 @@
       "backloggdChecked": "2026-12-18",
       "regions": {
         "campaign": "v2|gp-3887||2026-12-15|2027-01-03|courier-of-the-dead-a4dcd9|Epic Games|https://store.epicgames.com/p/courier-of-the-dead-a4dcd9",
-        "checked": 1797574696516,
-        "yes": [
-          "KZ",
-          "UZ",
-          "UA",
-          "PL",
-          "TR",
-          "CZ",
-          "RS",
-          "RO",
-          "IL",
-          "AE",
-          "US",
-          "CA",
-          "BR",
-          "AR",
-          "CN",
-          "JP",
-          "IN",
-          "AU"
-        ],
+        "checked": 1797599885765,
+        "yes": [],
         "no": [
           "RU",
           "DE",
