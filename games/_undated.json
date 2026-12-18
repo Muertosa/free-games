@@ -58,17 +58,17 @@
     "posPct": 74,
     "criticChecked": "2026-12-17",
     "releaseYear": 2019,
-    "ratingsChecked": "2026-12-17",
+    "ratingsChecked": "2026-12-18",
     "backloggd": {
       "id": 125397,
       "slug": "best-plumber",
       "score": null,
       "votes": 2
     },
-    "backloggdChecked": "2026-12-17",
+    "backloggdChecked": "2026-12-18",
     "regions": {
       "campaign": "v2|gp-3328|1166580|2026-09-25|||IndieGala|https://www.gamerpower.com/open/best-plumber-pc-giveaway",
-      "checked": 1797549481937,
+      "checked": 1797553084444,
       "kind": "library",
       "yes": [],
       "no": []
@@ -133,17 +133,17 @@
     "posPct": 74,
     "criticChecked": "2026-12-17",
     "releaseYear": 2021,
-    "ratingsChecked": "2026-12-17",
+    "ratingsChecked": "2026-12-18",
     "backloggd": {
       "id": 150804,
       "slug": "last-room",
       "score": null,
       "votes": 4
     },
-    "backloggdChecked": "2026-12-17",
+    "backloggdChecked": "2026-12-18",
     "regions": {
       "campaign": "v2|gp-3331|1334010|2026-10-19|||IndieGala|https://www.gamerpower.com/open/last-room-pc-giveaway",
-      "checked": 1797549481937,
+      "checked": 1797553084444,
       "kind": "library",
       "yes": [],
       "no": []
@@ -215,11 +215,11 @@
       "score": 2.2,
       "votes": 69
     },
-    "ratingsChecked": "2026-12-17",
-    "backloggdChecked": "2026-12-17",
+    "ratingsChecked": "2026-12-18",
+    "backloggdChecked": "2026-12-18",
     "regions": {
       "campaign": "v2|gp-3324|1262060|2026-09-02|||IndieGala|https://www.gamerpower.com/open/battle-ram-pc-giveaway",
-      "checked": 1797549481937,
+      "checked": 1797553084444,
       "kind": "library",
       "yes": [],
       "no": []
@@ -291,13 +291,13 @@
       "id": 136977,
       "slug": "gigabash",
       "score": 3.4,
-      "votes": 411
+      "votes": 410
     },
-    "ratingsChecked": "2026-12-17",
-    "backloggdChecked": "2026-12-17",
+    "ratingsChecked": "2026-12-18",
+    "backloggdChecked": "2026-12-18",
     "regions": {
       "campaign": "v2|gp-3446|1546400|2026-01-01|||STOVE|https://www.gamerpower.com/open/gigabash-pc-giveaway",
-      "checked": 1797549481937,
+      "checked": 1797553084444,
       "kind": "sale",
       "yes": [],
       "no": []
@@ -365,8 +365,8 @@
       "score": 2.7,
       "votes": 38
     },
-    "ratingsChecked": "2026-12-17",
-    "backloggdChecked": "2026-12-17",
+    "ratingsChecked": "2026-12-18",
+    "backloggdChecked": "2026-12-18",
     "claim": {
       "provider": "Alienware Arena",
       "domain": "alienwarearena.com",
@@ -436,11 +436,11 @@
     "posPct": 66,
     "criticChecked": "2026-12-17",
     "releaseYear": 2021,
-    "ratingsChecked": "2026-12-17",
-    "backloggdChecked": "2026-12-17",
+    "ratingsChecked": "2026-12-18",
+    "backloggdChecked": "2026-12-18",
     "regions": {
       "campaign": "v2|gp-3340|1341620|2026-10-26|||IndieGala|https://www.gamerpower.com/open/ancient-evil-pc-giveaway",
-      "checked": 1797549481937,
+      "checked": 1797553084444,
       "kind": "library",
       "yes": [],
       "no": []
@@ -489,7 +489,7 @@
       "Инди"
     ],
     "developer": "Fasu Studio",
-    "checked": "2026-12-17",
+    "checked": "2026-12-18",
     "steamFacts": {
       "modes": [
         "одиночная игра"
@@ -501,17 +501,17 @@
     "posPct": 68,
     "criticChecked": "2026-12-17",
     "releaseYear": 2022,
-    "ratingsChecked": "2026-12-17",
+    "ratingsChecked": "2026-12-18",
     "backloggd": {
       "id": 226038,
       "slug": "my-darkest-witch",
       "score": null,
       "votes": 1
     },
-    "backloggdChecked": "2026-12-17",
+    "backloggdChecked": "2026-12-18",
     "regions": {
       "campaign": "v2|gp-3346|2207120|2026-10-30|||IndieGala|https://www.gamerpower.com/open/my-darkest-witch-pc-giveaway",
-      "checked": 1797549481937,
+      "checked": 1797553084444,
       "kind": "library",
       "yes": [],
       "no": []
@@ -561,7 +561,7 @@
       "Казуальные игры"
     ],
     "developer": "PixelLeap Games",
-    "checked": "2026-12-17",
+    "checked": "2026-12-18",
     "steamFacts": {
       "modes": [
         "одиночная игра"
@@ -574,11 +574,11 @@
     "posPct": 73,
     "criticChecked": "2026-12-17",
     "releaseYear": 2020,
-    "ratingsChecked": "2026-12-17",
-    "backloggdChecked": "2026-12-17",
+    "ratingsChecked": "2026-12-18",
+    "backloggdChecked": "2026-12-18",
     "regions": {
       "campaign": "v2|gp-3316|1495670|2026-08-26|||IndieGala|https://www.gamerpower.com/open/leaper-pc-giveaway",
-      "checked": 1797549481937,
+      "checked": 1797553084444,
       "kind": "library",
       "yes": [],
       "no": []
@@ -643,17 +643,17 @@
     "posPct": 80,
     "criticChecked": "2026-12-17",
     "releaseYear": 2023,
-    "ratingsChecked": "2026-12-17",
+    "ratingsChecked": "2026-12-18",
     "backloggd": {
       "id": 238546,
       "slug": "dual-chroma-academy-carols",
       "score": 2.9,
       "votes": 7
     },
-    "backloggdChecked": "2026-12-17",
+    "backloggdChecked": "2026-12-18",
     "regions": {
       "campaign": "v2|gp-2204|2299730|2023-01-17|||itch.io|https://www.gamerpower.com/open/dual-chroma-academy-carols-itch-io-giveaway",
-      "checked": 1797545882609,
+      "checked": 1797553084444,
       "kind": "download",
       "yes": [],
       "no": []
@@ -718,11 +718,11 @@
     "posPct": 91,
     "criticChecked": "2026-12-17",
     "releaseYear": 2021,
-    "ratingsChecked": "2026-12-17",
-    "backloggdChecked": "2026-12-17",
+    "ratingsChecked": "2026-12-18",
+    "backloggdChecked": "2026-12-18",
     "regions": {
       "campaign": "v2|gp-3334|1848150|2026-11-27|||IndieGala|https://www.gamerpower.com/open/mysterious-house-pc-giveaway",
-      "checked": 1797549481937,
+      "checked": 1797553084444,
       "kind": "library",
       "yes": [],
       "no": []
