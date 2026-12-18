@@ -958,9 +958,9 @@
       "slug": "my-time-at-sandrock",
       "summary": "Отправляйтесь в пустыню Песчаного Взгорья и попробуйте себя в роли начинающего мастера! Собирайте ресурсы, стройте машины и механизмы и превратите заброшенную мастерскую в отлично отлаженную фабрику, чтобы вырвать город из когтей грозящего ему разорения!",
       "appid": 1084600,
-      "missing": null,
+      "missing": "2026-12-18T16:18:19.840Z",
       "day": "2026-12-18",
-      "expired": false,
+      "expired": true,
       "steamFacts": {
         "modes": [
           "одиночная игра",
@@ -1010,53 +1010,6 @@
         "votes": 935
       },
       "backloggdChecked": "2026-12-18",
-      "regions": {
-        "campaign": "v2|ep-b5d4165634b946f2a40e5162a7b6288f|1084600|2026-12-17|2026-12-18T16:00:00.000Z|my-time-at-sandrock|Epic Games|https://store.epicgames.com/p/my-time-at-sandrock",
-        "checked": 1797592686297,
-        "yes": [
-          "BY",
-          "RU",
-          "KZ",
-          "UZ",
-          "AM",
-          "AZ",
-          "KG",
-          "TJ",
-          "MD",
-          "TM",
-          "UA",
-          "GE",
-          "LV",
-          "LT",
-          "EE",
-          "PL",
-          "DE",
-          "TR",
-          "CZ",
-          "FR",
-          "GB",
-          "IT",
-          "ES",
-          "NL",
-          "FI",
-          "RS",
-          "RO",
-          "IL",
-          "AE",
-          "US",
-          "CA",
-          "BR",
-          "AR",
-          "CN",
-          "KR",
-          "JP",
-          "IN",
-          "AU",
-          "ID",
-          "SA"
-        ],
-        "no": []
-      },
       "epicUsd": {
         "CIS": 34.99,
         "US": 39.99
@@ -1231,17 +1184,131 @@
         "votes": 114
       },
       "backloggdChecked": "2026-12-18"
+    },
+    {
+      "title": "PlateUp!",
+      "store": "Epic Games",
+      "id": "ep-7b086ec5e2da42aa95a0197c4bea79e2",
+      "source": "ep",
+      "worth": 8.99,
+      "end": "2026-12-19T16:00:00.000Z",
+      "day": "2026-12-19",
+      "appid": 1599600,
+      "summary": "Готовьте и подавайте собственные блюда, продумывайте дизайн и декор своих ресторанов и расширяйте границы своей кулинарной империи, разблокируя новые функции, возможности и блюда в локациях на базе процедурной генерации. Классическая кулинарная игра с постоянным прогрессом по принципу roguelite.",
+      "url": "https://store.epicgames.com/p/plateup-a99631",
+      "cover": "https://cdn1.epicgames.com/spt-assets/c77b556bacac4a69b76989c30e1731a7/plateup-komv5.png",
+      "published": "2026-12-18",
+      "ids": [
+        "gp-3895",
+        "ep-7b086ec5e2da42aa95a0197c4bea79e2"
+      ],
+      "epicUsd": {
+        "CIS": 8.99,
+        "US": 19.99
+      },
+      "slug": "plateup",
+      "missing": null,
+      "expired": false,
+      "steamFacts": {
+        "modes": [
+          "одиночная игра",
+          "кооператив",
+          "геймпад"
+        ],
+        "ram": "8 ГБ",
+        "disk": "2 ГБ",
+        "russian": true
+      },
+      "video": "https://video.akamai.steamstatic.com/store_trailers/1599600/484890/dce6b069ede6b19aa823a43e88aeeb3d13408202/1750705040/hls_264_master.m3u8?t=1659620731",
+      "shots": [
+        {
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1599600/ss_8c944c593113598b6446b6b5d07962a10fe79ec6.1920x1080.jpg?t=1796928077",
+          "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1599600/ss_8c944c593113598b6446b6b5d07962a10fe79ec6.600x338.jpg?t=1796928077"
+        },
+        {
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1599600/ss_2fb45e66d1b4e8c3d8fe6743fad278bcc082c2d5.1920x1080.jpg?t=1796928077",
+          "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1599600/ss_2fb45e66d1b4e8c3d8fe6743fad278bcc082c2d5.600x338.jpg?t=1796928077"
+        },
+        {
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1599600/ss_833de2e09f19972bb9e7db021c793da6afdab8a0.1920x1080.jpg?t=1796928077",
+          "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1599600/ss_833de2e09f19972bb9e7db021c793da6afdab8a0.600x338.jpg?t=1796928077"
+        },
+        {
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1599600/ss_5cdb7d8147767fece03a9a69a10af64a2e0c5e47.1920x1080.jpg?t=1796928077",
+          "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1599600/ss_5cdb7d8147767fece03a9a69a10af64a2e0c5e47.600x338.jpg?t=1796928077"
+        }
+      ],
+      "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1599600/fb43872161bed61b812c1875810f5a7b5f120ef9/header_alt_assets_21.jpg?t=1796928077",
+      "genre": [
+        "Экшены",
+        "Казуальные игры",
+        "Инди"
+      ],
+      "developer": "It's happening",
+      "checked": "2026-12-18",
+      "releaseYear": 2022,
+      "reviews": 19577,
+      "posPct": 94,
+      "ratingsChecked": "2026-12-18",
+      "criticChecked": "2026-12-18",
+      "backloggd": {
+        "id": 151353,
+        "slug": "plateup",
+        "score": 3.4,
+        "votes": 3686
+      },
+      "backloggdChecked": "2026-12-18",
+      "regions": {
+        "campaign": "v2|ep-7b086ec5e2da42aa95a0197c4bea79e2|1599600|2026-12-18|2026-12-19T16:00:00.000Z|plateup-a99631|Epic Games|https://store.epicgames.com/p/plateup-a99631",
+        "checked": 1797610699840,
+        "yes": [
+          "BY",
+          "RU",
+          "KZ",
+          "UZ",
+          "AM",
+          "AZ",
+          "KG",
+          "TJ",
+          "MD",
+          "TM",
+          "UA",
+          "GE",
+          "LV",
+          "LT",
+          "EE",
+          "PL",
+          "DE",
+          "TR",
+          "CZ",
+          "FR",
+          "GB",
+          "IT",
+          "ES",
+          "NL",
+          "FI",
+          "RS",
+          "RO",
+          "IL",
+          "AE",
+          "US",
+          "CA",
+          "BR",
+          "AR",
+          "CN",
+          "KR",
+          "JP",
+          "IN",
+          "AU",
+          "ID"
+        ],
+        "no": [
+          "SA"
+        ]
+      }
     }
   ],
   "upcoming": [
-    {
-      "title": "PlateUp!",
-      "mystery": false,
-      "start": "2026-12-18T16:00:00.000Z",
-      "store": "Epic Games",
-      "url": "https://store.epicgames.com/p/plateup-a99631",
-      "cover": "https://cdn1.epicgames.com/spt-assets/c77b556bacac4a69b76989c30e1731a7/plateup-komv5.png"
-    },
     {
       "title": "Секретная игра Epic Games",
       "mystery": true,
