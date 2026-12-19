@@ -91,20 +91,23 @@ function listPrice(g){
   if(!g.epicUsd)return usd(g.worth);
   return [g.epicUsd.CIS&&usd(g.epicUsd.CIS)+' (СНГ)',g.epicUsd.US&&usd(g.epicUsd.US)+' (США)'].filter(Boolean).join(' · ');
 }
+// Compare all stores on the same basis. Never count the same audience twice.
+const audience=g=>g.reviews||g.backloggd?.votes||0;
+const support=g=>g.reviews?g.reviews*(g.posPct??0)/100:audience(g)*(g.backloggd?.score??0)/5;
+const hasGallery=g=>Boolean(g.video&&g.shots?.length);
 function spotlight(games,upcoming,now){
   const active=games.filter(g=>!g.expired).sort(byStore);
   const ending=active.filter(g=>g.end&&Date.parse(g.end)>now).sort((a,b)=>a.end.localeCompare(b.end));
   const last=ending.filter(g=>Date.parse(g.end)-now<=86400000);
-  // Rotate within the highest-priority store that has a suitable gallery.
-  const candidates=active.filter(g=>g.video&&g.shots?.length&&(!g.end||Date.parse(g.end)>now+3600000));
-  const pool=candidates.filter(g=>storeRank(g)===storeRank(candidates[0])).sort((a,b)=>Number(!!b.end)-Number(!!a.end)||b.worth-a.worth||a.slug.localeCompare(b.slug));
-  const short=pool.filter(g=>g.end).length||Math.min(pool.length,5);
-  const chosen=pool[Math.floor((now+10800000)/86400000)%short]||active[0];
+  const candidates=active.filter(g=>!cutoff(g)||Date.parse(cutoff(g))>now);
+  const chosen=candidates.filter(g=>audience(g)>=100)
+    .sort((a,b)=>support(b)-support(a)||Number(hasGallery(b))-Number(hasGallery(a))||a.slug.localeCompare(b.slug))[0]
+    ||candidates.find(g=>!audience(g)&&hasGallery(g))||candidates.find(g=>!audience(g));
   const side=last.length?last:ending.slice(0,3);
   const events=[...upcoming.map(e=>({...e,time:e.start,isStart:true})),...ending.map(g=>({...g,time:g.end}))].sort((a,b)=>a.time.localeCompare(b.time));
-  const slides=chosen?`<article class="feature" data-gallery="${esc(chosen.slug)}" data-feature-end="${chosen.showUntil||chosen.end||''}">
+  const slides=chosen?`<article class="feature" data-gallery="${esc(chosen.slug)}" data-feature-end="${esc(cutoff(chosen))}">
     ${coverImage(chosen,true)}
-    <div class="feature-copy"><span class="feature-tag"><span aria-hidden="true">✦</span> ${chosen.freeSince?'Стала бесплатной навсегда':'Раздача дня'}</span>
+    <div class="feature-copy"><span class="feature-tag"><span aria-hidden="true">✦</span> ${chosen.freeSince?'Стала бесплатной навсегда':audience(chosen)?'Раздача дня':'Сейчас бесплатно'}</span>
     <div class="feature-text"><span class="feature-store">${esc(placeName(chosen))}${listPrice(chosen)?` · <s data-feature-price="${esc(chosen.id)}">$${chosen.worth.toFixed(2).replace('.',',')}</s>`:''}${chosen.end?' · до '+esc(when(chosen.end))+' МСК':''}</span>
     <h2>${info(chosen)}</h2>
     ${regionSlot(chosen)}${claimHint(chosen)?`<small>${esc(claimHint(chosen))}</small>`:''}

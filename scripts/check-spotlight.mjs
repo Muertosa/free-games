@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import {spotlight} from './templates.mjs';
+
+const now=Date.UTC(2026,11,19);
+const game={store:'Steam',worth:20,video:'trailer',shots:[{}],day:'2026-12-20'};
+const small={...game,slug:'small',worth:2,reviews:3,posPct:100};
+const popular={...game,slug:'popular',reviews:15016,posPct:82};
+const winner={...game,slug:'winner',store:'Epic Games',worth:9,reviews:19589,posPct:94,end:'2026-12-19T16:00:00Z'};
+const result=spotlight([small,popular,winner],[],now);
+assert.match(result.featured,/class="feature" data-gallery="winner"/);
+assert.match(result.featured,/class="zd-ending" href="[^"]*games\/winner\/"/);
+assert.deepEqual(result.data.games.map(g=>g.slug),['popular','small','winner']);
+const pick=(games,at=now)=>spotlight(games,[],at).featured.match(/class="feature" data-gallery="([^"]+)"/)?.[1];
+assert.equal(pick([small]),undefined);
+assert.equal(pick([small,{...winner,video:null,shots:[]}]),'winner');
+assert.equal(pick([winner,popular],Date.parse(winner.end)-1),'winner');
+assert.equal(pick([winner,popular],Date.parse(winner.end)),'popular');
+assert.equal(pick([{...winner,expired:true},popular]),'popular');
+assert.equal(pick([{...winner,posPct:50},popular]),'popular');
+assert.equal(pick([small,{...game,slug:'community',backloggd:{votes:700,score:4}}]),'community');
+assert.equal(pick([popular],Date.parse('2026-12-20T21:00:00Z')),undefined);
+assert.doesNotMatch(spotlight([{...game,slug:'new'}],[],now).featured,/Раздача дня/);
+console.log('OK: cross-store spotlight, rating volume, gallery fallback and expiry.');
