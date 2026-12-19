@@ -1,3 +1,75 @@
+// The catalog, store lists and game pages use one collection and one saved price.
+window.ZDCollection=(()=>{
+function safeWebURL(value){
+  if(typeof value!=='string'||!/^https:\/\//i.test(value))return '';
+  try{
+    const url=new URL(value);
+    return url.protocol==='https:'&&!url.username&&!url.password?url.href:'';
+  }catch{return ''}
+}
+function savedGame(id,item){
+  if(!/^(?:ep|gp|st|gog)-[a-zA-Z0-9_-]{1,100}$/.test(id)||!item||typeof item!=='object'||Array.isArray(item))return null;
+  return {ts:Number(item.ts)||0,w:priceCents(item.w)/100,title:String(item.title||''),desc:String(item.desc||''),
+    img:safeWebURL(item.img),url:safeWebURL(item.url)||'#',store:typeof item.store==='string'&&/^[a-z0-9_-]{1,32}$/.test(item.store)?item.store:'other'};
+}
+function guestList(){
+  try{
+    const value=JSON.parse(localStorage.getItem('gv_t')||'{}');
+    if(value&&typeof value==='object'&&!Array.isArray(value))return value;
+  }catch{}
+  return {};
+}
+function save(taken,library,addedId){
+  if(library?.save(addedId))return true;
+  try{localStorage.setItem('gv_t',JSON.stringify(taken))}catch{return false}
+  if(addedId)window.dispatchEvent(new CustomEvent('zd-game-added',{detail:addedId}));
+  return true;
+}
+function priceCents(value){
+  if(typeof value==='string')value=Number(value.trim().replace(',','.'));
+  if(!Number.isFinite(value)||value<=0)return 0;
+  var cents=Math.round(value*100);
+  return Number.isSafeInteger(cents)?cents:0;
+}
+function mapSt(p){p=(p||'').toLowerCase();if(p.indexOf('epic')>=0)return'epic';if(p.indexOf('steam')>=0)return'steam';if(p.indexOf('gog')>=0)return'gog';if(p.indexOf('itch')>=0)return'itchio';if(p==='indiegala'||p==='stove')return p;return'other'}
+function region(prices,priceCountry){
+  if(!prices)return '';
+  // Only USD reference prices enter the dollar savings total.
+  var cis=!priceCountry||['BY','UZ','AM','AZ','KG','TJ','MD','TM','GE'].includes(priceCountry);
+  return prices.CIS&&(cis||!prices.US)?'CIS':'US';
+}
+function toggle(taken,ids,game,library,notify){
+  const before=ids.filter(id=>taken[id]).map(id=>[id,taken[id]]);
+  if(!before.length&&!game)return;
+  if(library?.deferMark(ids,game,!before.length))return;
+  if(before.length){
+    for(const [id] of before)delete taken[id];
+  }else{
+    taken[game.id]={ts:Date.now(),w:game.worth||0,title:game.title,desc:game.desc||'',
+      img:game.img||'',url:game.url||'#',store:game.store||'other'};
+  }
+  if(!save(taken,library,before.length?null:game.id)){
+    if(!before.length)delete taken[game.id];
+    for(const [id,item] of before)taken[id]=item;
+    notify('Не удалось сохранить отметку в браузере','err');
+    return;
+  }
+  notify(before.length?'Убрано из забранных':'✓ Забрано!',before.length?'info':'ok');
+}
+function paint(isTaken){
+  for(const button of document.querySelectorAll('button[data-zd-mark]')){
+    const on=isTaken(button.dataset.zdMark);
+    const label=(on?'Убрать из забранных':'Отметить как забранную')+' · '+button.dataset.gameTitle;
+    button.title=label;
+    button.setAttribute('aria-label',label);
+    button.setAttribute('aria-pressed',String(on));
+    button.firstElementChild.textContent=on?'Забрано':'Я забрал';
+    button.hidden=false;
+  }
+}
+return {safeWebURL,savedGame,guestList,save,toggle,priceCents,mapSt,region,paint};
+})();
+
 // Telegram returns only a status marker. The server verifies the session.
 (()=>{
 if(window!==top||location.origin!=='https://zerodrop.download')return;
@@ -12,7 +84,7 @@ window.ZDLibrary=function(model){
   const accountTitle=account('title'),accountCopy=account('copy');
   let confirmation;
   const guestTitle=accountTitle?.textContent,guestCopy=accountCopy?.textContent;
-  // A revision hint saves repeat list downloads on game pages. Only the server decides sign-in.
+  // Pages without collection controls can check sign-in with just a revision hint.
   const hintKey='zd.library.revision';
   function remember(tag,revision){
     try{
@@ -32,6 +104,13 @@ window.ZDLibrary=function(model){
   let tag='',revision=-1,baseline={},pending={},busy=false,failed=false,lastCheck=0;
   // Track only explicit new marks, never a restored collection or a bulk import.
   const marked=new Map();
+  // A tap before the session arrives must not write an account game to the guest list.
+  const earlyMarks=new Map();
+  function deferMark(ids,game,wanted){
+    if(lastCheck)return false;
+    earlyMarks.set(game?.id||ids[0],{ids,game,wanted});
+    return true;
+  }
   const dirty=()=>Object.keys(pending).length>0;
   const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('zd-library'):null;
   function additions(){
@@ -278,6 +357,14 @@ window.ZDLibrary=function(model){
     }finally{
       busy=false;show(message);
       if(again)setTimeout(()=>run(),80);
+      if(earlyMarks.size&&lastCheck){
+        const list=get();
+        for(const {ids,game,wanted} of earlyMarks.values()){
+          if(ids.some(id=>!!list[id])!==wanted)window.ZDCollection.toggle(list,ids,game,{save,deferMark},notify);
+        }
+        earlyMarks.clear();
+        replace(list);
+      }
     }
   }
   async function manage(scope){
@@ -371,7 +458,11 @@ window.ZDLibrary=function(model){
   const refresh=()=>{if(!document.hidden&&!busy)run()};
   if(channel)channel.onmessage=refresh;
   window.addEventListener('online',refresh);
-  window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
+  window.addEventListener('pageshow',e=>{
+    if(!e.persisted)return;
+    if(model&&!tag)replace(guest());
+    refresh();
+  });
   document.addEventListener('visibilitychange',()=>{if(tag||Date.now()-lastCheck>60000)refresh()});
   window.addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue=''}});
   if(box)setInterval(()=>{if(tag&&!box.hidden&&!failed&&Date.now()-lastCheck>25000)refresh()},30000);
@@ -400,13 +491,60 @@ window.ZDLibrary=function(model){
       });
     });
   }else run();
-  return {save,active:()=>!!tag,visible(on){
+  return {save,deferMark,active:()=>!!tag,visible(on){
     const opened=on&&box.hidden;
     box.hidden=!on;
     if(opened&&lastCheck&&Date.now()-lastCheck>3000&&!failed)refresh();
   }};
 };
+// On detail and store pages bind the same session and guest storage as the main catalog.
+function bindListings(){
+  const {guestList,savedGame,priceCents,mapSt,region,paint,toggle}=window.ZDCollection;
+  const byId=new Map();
+  let taken=guestList(),library,timer;
+  const keys=id=>byId.get(id)?.ids||[id];
+  const isTaken=id=>keys(id).some(key=>!!taken[key]);
+  function index(){
+    const data=JSON.parse(document.getElementById('zd-data').textContent);
+    byId.clear();
+    for(const g of [...data.games,...(data.media||[])]){
+      for(const id of g.ids||[g.id])byId.set(id,g);
+    }
+    paint(isTaken);
+  }
+  const status=document.createElement('div');
+  status.className='zd-mark-status';
+  status.setAttribute('role','status');
+  document.body.append(status);
+  function notify(message){
+    status.textContent=message;
+    clearTimeout(timer);
+    timer=setTimeout(()=>{status.textContent=''},2600);
+  }
+  library=window.ZDLibrary({get:()=>taken,guest:guestList,valid:savedGame,isTaken,notify,
+    replace:list=>{taken=list;paint(isTaken)}});
+  index();
+  window.addEventListener('zd-catalog-updated',index);
+  window.addEventListener('storage',e=>{
+    if(!library.active()&&(e.key==='gv_t'||e.key===null)){taken=guestList();paint(isTaken)}
+  });
+  document.addEventListener('click',e=>{
+    const button=e.target.closest('button[data-zd-mark]');
+    if(!button)return;
+    const g=byId.get(button.dataset.zdMark);
+    if(!g)return;
+    let country='';
+    try{country=localStorage.getItem('zd_region_v1')||''}catch{}
+    const worth=g.epicUsd?.[region(g.epicUsd,country)]??g.worth;
+    const game={id:g.id,title:g.title,worth:priceCents(worth)/100,store:mapSt(g.store),
+      img:g.poster||g.cover,desc:g.summary,url:g.url};
+    toggle(taken,keys(g.id),game,library,notify);
+    paint(isTaken);
+  });
+}
 document.addEventListener('DOMContentLoaded',()=>{
-  if(document.getElementById('account-trigger')&&!document.getElementById('library-box'))window.ZDLibrary();
+  if(!document.getElementById('account-trigger')||document.getElementById('library-box'))return;
+  if(document.querySelector('main.zd-main')&&document.getElementById('zd-data'))bindListings();
+  else window.ZDLibrary();
 });
 })();

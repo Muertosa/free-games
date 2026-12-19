@@ -443,3 +443,50 @@ body :is(a,button,input,select,summary,[tabindex]):focus-visible {
 @media(max-width:640px) {
   .zd-footer .brand {font-size:min(1.3rem,9vw)}
 }
+
+/* A mark is independent of the store link and stays reachable over the gallery. */
+.zd-deadline-row,.detail-art,.zd-event:has(.zd-mark){position:relative}
+.zd-mark[hidden],.zd-deadline-row:has(.zd-ending[hidden]){display:none}
+.zd-mark{
+  position:absolute;z-index:5;right:.55rem;top:0;min-width:46px;min-height:46px;
+  display:inline-flex;align-items:center;justify-content:center;gap:.45rem;
+  background:none;color:#101727;padding:0;border:0;cursor:pointer;
+  font:650 .9rem/1.2 Golos,Arial,sans-serif;--mark-bg:#fff1d9;touch-action:manipulation
+}
+.zd-mark[aria-pressed=true]{--mark-bg:#ffb74e}
+.zd-mark:focus-visible{outline:3px solid #549eff;outline-offset:2px}
+.zd-mark::before{
+  content:"";position:absolute;z-index:-1;inset:0 auto auto;width:32px;height:40px;
+  border-radius:0 0 3px 3px;background:var(--mark-bg);clip-path:polygon(0 0,100% 0,100% 100%,50% 77%,0 100%)
+}
+.zd-mark::after{
+  content:"";position:absolute;top:9px;width:14px;height:14px;
+  background:linear-gradient(currentColor,currentColor) center/2px 100% no-repeat,
+    linear-gradient(currentColor,currentColor) center/100% 2px no-repeat
+}
+.zd-mark[aria-pressed=true]::after{
+  width:13px;height:8px;top:11px;background:none;border:solid currentColor;
+  border-width:0 0 2.5px 2.5px;transform:rotate(-45deg)
+}
+.zd-mark span{display:none}
+.feature .zd-mark,.detail-art .zd-mark{
+  top:.8rem;right:.8rem;min-height:44px;padding:.5rem .85rem .5rem 2.1rem;
+  background:var(--mark-bg);border-radius:2rem;box-shadow:0 2px 7px #04081252
+}
+.feature .zd-mark span,.detail-art .zd-mark span{display:block}
+.feature .zd-mark::before,.detail-art .zd-mark::before{display:none}
+.feature .zd-mark::after,.detail-art .zd-mark::after{top:calc(50% - 7px);left:.82rem}
+.feature .zd-mark[aria-pressed=true]::after,.detail-art .zd-mark[aria-pressed=true]::after{top:calc(50% - 6px)}
+.feature:has(.zd-mark) .feature-tag{max-width:calc(100% - 7rem)}
+.zd-deadline-row .zd-ending,.zd-event:has(.zd-mark){padding-right:3rem}
+.zd-deadline-row .zd-mark,.zd-event .zd-mark{right:0;top:50%;transform:translateY(-50%)}
+.zd-mark-status:not(:empty){
+  position:fixed;z-index:30;bottom:calc(1.25rem + env(safe-area-inset-bottom));left:50%;
+  transform:translateX(-50%);border-radius:1.6rem;padding:.8rem 1.2rem;max-width:90%;
+  background:#fff1d9;color:#101727;font-weight:650;pointer-events:none
+}
+@media(max-width:420px){
+  .feature .zd-mark,.detail-art .zd-mark{right:.65rem;top:.72rem;font-size:.81rem}
+  .zd-event:has(.zd-mark){grid-template-columns:3.3rem 3.2rem minmax(0,1fr);gap:.45rem}
+  .zd-deadline-row .zd-ending{gap:.65rem}
+}

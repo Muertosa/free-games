@@ -3,6 +3,7 @@ import './check-transitions.mjs';
 import './check-claim-links.mjs';
 import './check-share.mjs';
 import './check-spotlight.mjs';
+import './check-marks.mjs';
 import {recommended,coverOptions,curate} from './deal-quality.mjs';
 import {refreshDealMedia} from './deal-media.mjs';
 import {publicText} from './public-site.mjs';
